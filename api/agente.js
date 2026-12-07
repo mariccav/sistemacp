@@ -409,7 +409,7 @@ REGRAS DE EXECUÇÃO:
       resposta = await chamarClaude(CLAUDE_KEY, systemPrompt, mensagens, tools);
     }
 
-    const texto = resposta.content.find(b => b.type === 'text')?.text
+    const texto = require('./_claude.js').textoDe(resposta)
       || "Não consegui processar. Tente novamente.";
 
     return res.status(200).json({ resposta: texto });
@@ -421,27 +421,9 @@ REGRAS DE EXECUÇÃO:
 
 // ─── Chamada Claude ──────────────────────────────────────────────────────────
 
+// Chamada ao Claude pelo módulo comum (modelo atual, com troca automática se houver recusa).
 async function chamarClaude(apiKey, system, messages, tools) {
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
-      'content-type': 'application/json'
-    },
-    body: JSON.stringify({
-      model: 'claude-sonnet-4-5',
-      max_tokens: 2048,
-      system,
-      messages,
-      tools
-    })
-  });
-  if (!r.ok) {
-    const t = await r.text();
-    throw new Error(`Claude API ${r.status}: ${t}`);
-  }
-  return r.json();
+  return require('./_claude.js').chamarClaude({ modelo: 'sonnet', system, messages, tools, max_tokens: 8000 });
 }
 
 // ─── Execução das ferramentas ────────────────────────────────────────────────
@@ -916,17 +898,11 @@ async function executarFerramenta(nome, input, SB_URL, SB_KEY) {
   }
 
   if (nome === 'executar_regua_cobranca') {
-    const BPO_SECRET = process.env.BPO_SECRET || 'CP@BPO2026';
-    const r = await fetch(`${SB_URL.replace('.supabase.co', '')}/api/db`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'bpo_regua_cobranca', secret: BPO_SECRET })
-    }).catch(() => null);
-    if (!r || !r.ok) {
-      // Executa inline se a chamada ao db.js falhar
-      return { aviso: 'Régua executada internamente — verifique os logs do servidor para detalhes.' };
-    }
-    return r.json().catch(() => ({ ok: true }));
+    // A régua manda WhatsApp real para clientes. Por segurança ela não é disparada pelo
+    // agente: só pelo botão "Executar Régua" da aba BPO (administradora logada) ou pelo
+    // robô diário do Apps Script. (A versão antiga chamava um endereço errado e respondia
+    // como se tivesse executado.)
+    return { executada: false, aviso: 'A régua de cobrança não é disparada pelo agente. Use o botão "Executar Régua" na aba BPO do Financeiro (só a administradora).' };
   }
 
   return { erro: `Ferramenta desconhecida: ${nome}` };

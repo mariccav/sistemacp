@@ -55,6 +55,21 @@ async function telefoneDoUsuario(SERVICE_KEY, nome) {
   return EMAILS_EQUIPE[nome] || null;
 }
 
+// ── BPO: quem pode disparar a régua e o relatório mensal (ambos mandam WhatsApp real) ──
+// 1) a administradora logada no sistema (botão "Executar Régua"), ou
+// 2) o robô do Google Apps Script, com a senha BPO_SECRET guardada só na Vercel e no
+//    Apps Script. Não existe mais senha padrão escrita no código: sem BPO_SECRET
+//    configurada, só a administradora logada consegue disparar.
+async function bpoAutorizado(req, body) {
+  const segredo = process.env.BPO_SECRET;
+  if (segredo && segredo.length >= 16 && typeof body.secret === 'string') {
+    const a = Buffer.from(body.secret), b = Buffer.from(segredo);
+    if (a.length === b.length && require('crypto').timingSafeEqual(a, b)) return true;
+  }
+  const usuario = await require('./_sessao.js').validarSessao(req);
+  return !!(usuario && usuario.is_admin);
+}
+
 // Link temporário (assinado) para arquivo no bucket privado
 async function linkArquivo(SERVICE_KEY, path, expiresIn = 3600) {
   if (!path) return null;
@@ -570,8 +585,7 @@ module.exports = async (req, res) => {
 
   // ── Rota especial: BPO — Régua de Cobrança (Apps Script, diária 9h) ────
   if (body.action === 'bpo_regua_cobranca') {
-    const BPO_SECRET = process.env.BPO_SECRET || 'CP@BPO2026';
-    if (body.secret !== BPO_SECRET) return res.status(401).json({ erro: 'Acesso negado.' });
+    if (!(await bpoAutorizado(req, body))) return res.status(401).json({ erro: 'Acesso negado. Entre no sistema com o usuário da administradora.' });
     const SHb = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
     const ASAAS_BASE = 'https://api.asaas.com';
     const KEY_P = process.env.ASAAS_KEY_PESSOAL;
@@ -671,8 +685,7 @@ module.exports = async (req, res) => {
 
   // ── Rota especial: BPO — Relatório Mensal (Apps Script, dia 1º às 8h) ──
   if (body.action === 'bpo_relatorio_mensal') {
-    const BPO_SECRET = process.env.BPO_SECRET || 'CP@BPO2026';
-    if (body.secret !== BPO_SECRET) return res.status(401).json({ erro: 'Acesso negado.' });
+    if (!(await bpoAutorizado(req, body))) return res.status(401).json({ erro: 'Acesso negado. Entre no sistema com o usuário da administradora.' });
     const SHb = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
     const ASAAS_BASE = 'https://api.asaas.com';
     const KEY_P = process.env.ASAAS_KEY_PESSOAL;
@@ -1417,7 +1430,7 @@ module.exports = async (req, res) => {
       aging[faixa] += (p.value||0);
       total_overdue += (p.value||0);
       const cli = clienteMap[p.customer] || {};
-      return { id: p.id, customer: p.customer, nome: cli.nome || p.customerName || p.customer, contato: cli.contato || null, valor: p.value||0, vencimento: p.dueDate, dias_atraso: dias, faixa, conta: p.conta, descricao: p.description || '' };
+      return { id: p.id, customer: p.customer, nome: cli.nome || p.customerName || p.customer, contato: cli.contato || null, valor: p.value||0, vencimento: p.dueDate, dias_atraso: dias, faixa, conta: p.conta, descricao: p.description || '', mensalidade: !!p.subscription, link: p.invoiceUrl || null, boleto: p.bankSlipUrl || null };
     }).filter(Boolean).sort((a, b) => b.dias_atraso - a.dias_atraso);
 
     // Agrupar inadimplência por tipo de serviço
@@ -1481,7 +1494,7 @@ module.exports = async (req, res) => {
       const key = fmtD(ini);
       if (!semanas[key]) semanas[key] = { semana_inicio: key, total: 0, cobrancas: [] };
       semanas[key].total += (p.value||0);
-      semanas[key].cobrancas.push({ id: p.id, nome: clienteMap[p.customer] || p.customerName || p.customer, valor: p.value||0, vencimento: p.dueDate, conta: p.conta });
+      semanas[key].cobrancas.push({ id: p.id, nome: clienteMap[p.customer] || p.customerName || p.customer, valor: p.value||0, vencimento: p.dueDate, conta: p.conta, mensalidade: !!p.subscription, link: p.invoiceUrl || null, boleto: p.bankSlipUrl || null });
       total_a_receber += (p.value||0);
     });
 

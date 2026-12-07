@@ -42,26 +42,9 @@ FORMATO: respostas em markdown quando útil (negrito, listas).`;
   ];
 
   try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'x-api-key': CHAVE,
-        'anthropic-version': '2023-06-01',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: 'claude-opus-4-5',
-        max_tokens: 1500,
-        system: systemPrompt,
-        messages: mensagens
-      })
-    });
-    if (!r.ok) {
-      const err = await r.text();
-      return res.status(500).json({ erro: 'Erro na API Claude: ' + err });
-    }
-    const data = await r.json();
-    const resposta = data.content?.[0]?.text || '';
+    const { chamarClaude, textoDe } = require('./_claude.js');
+    const data = await chamarClaude({ modelo: 'opus', system: systemPrompt, messages: mensagens, max_tokens: 4000 });
+    const resposta = textoDe(data);
     return res.status(200).json({ resposta });
   } catch (e) {
     return res.status(500).json({ erro: e.message });

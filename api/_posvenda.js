@@ -6,7 +6,6 @@ const PERSONAS = require('./_personas.js');
 
 const SB_URL = 'https://svwwmxapmppjkmbazhul.supabase.co';
 const ASAAS = 'https://api.asaas.com/v3';
-const MODELOS = ['claude-sonnet-5-5', 'claude-sonnet-4-5'];
 
 const sb = (caminho) => {
   const K = process.env.SUPABASE_SERVICE_KEY;
@@ -44,24 +43,65 @@ async function cobrancasVencidas() {
 
 async function situacaoPagamentos(usuario) {
   const clientes = await sb('clientes?asaas_id=not.is.null&status_relacionamento=neq.Cancelado&select=id,asaas_id&limit=1000');
-  const vencidas = await cobrancasVencidas();
+  const [vencidas, assinaturas] = await Promise.all([
+    cobrancasVencidas(),
+    require('./_assinaturas.js').assinaturasComClientes().catch(() => [])
+  ]);
   const hoje = new Date(hojeBahia() + 'T12:00:00');
-  const porCustomer = {};
+  // Cliente de cada cobrança: pelo cadastro do Asaas ou, se for mensalidade, pela assinatura.
+  const porAsaasId = {};
+  clientes.forEach(c => { porAsaasId[c.asaas_id] = c.id; });
+  const porAssinatura = {};
+  assinaturas.forEach(a => { if (a.cliente_id) porAssinatura[a.assinatura_id] = a.cliente_id; });
+  const ids = new Set(clientes.map(c => c.id));
+  assinaturas.forEach(a => { if (a.cliente_id) ids.add(a.cliente_id); });
+
+  const porCliente = {};
   vencidas.forEach(p => {
-    const a = porCustomer[p.customer] || (porCustomer[p.customer] = { valor: 0, qtd: 0, maisAntiga: p.dueDate });
+    const id = porAsaasId[p.customer] || (p.subscription && porAssinatura[p.subscription]);
+    if (!id) return;
+    const a = porCliente[id] || (porCliente[id] = { valor: 0, qtd: 0, maisAntiga: p.dueDate, itens: [] });
     a.valor += Number(p.value || 0); a.qtd += 1;
     if (p.dueDate < a.maisAntiga) a.maisAntiga = p.dueDate;
+    a.itens.push({ vencimento: p.dueDate, valor: Number(p.value || 0), mensalidade: !!p.subscription,
+      link: p.invoiceUrl || null, boleto: p.bankSlipUrl || null });
   });
   const out = {};
-  clientes.forEach(c => {
-    const a = porCustomer[c.asaas_id];
-    if (!a) { out[c.id] = { selo: 'em_dia' }; return; }
-    out[c.id] = usuario.is_admin
+  ids.forEach(id => {
+    const a = porCliente[id];
+    if (!a) { out[id] = { selo: 'em_dia' }; return; }
+    out[id] = usuario.is_admin
       ? { selo: 'atrasado', valor: Math.round(a.valor * 100) / 100, cobrancas: a.qtd,
-          dias: Math.max(0, Math.round((hoje - new Date(a.maisAntiga + 'T12:00:00')) / 86400000)) }
+          dias: Math.max(0, Math.round((hoje - new Date(a.maisAntiga + 'T12:00:00')) / 86400000)),
+          itens: a.itens.sort((x, y) => x.vencimento.localeCompare(y.vencimento)) }
       : { selo: 'atrasado' }; // gestoras veem só o selo (decisão da Mariana, 03/11/2026)
   });
   return out;
+}
+
+// Mensalidades (assinaturas ativas do Asaas) com o cliente do sistema, próximo
+// vencimento e link do boleto/Pix de cada cobrança em aberto. Só administradora.
+async function mensalidades(body) {
+  const A = require('./_assinaturas.js');
+  const lista = await A.assinaturasComClientes({ semCache: !!body.atualizar });
+  const clientes = await A.clientesDoSistema();
+  const comAssinatura = new Set(lista.map(a => a.cliente_id).filter(Boolean));
+  const telefone = {};
+  clientes.forEach(c => { telefone[c.id] = c.contato || null; });
+  const assinaturas = lista.map(a => ({
+    ...a, telefone: (a.cliente_id && telefone[a.cliente_id]) || a.telefone_asaas || null
+  })).sort((x, y) => String(x.proximo_vencimento).localeCompare(String(y.proximo_vencimento)));
+  // Clientes de carteira ativos sem assinatura encontrada: conferir no Asaas.
+  const semAssinatura = clientes
+    .filter(c => c.gestora_titular && c.status_relacionamento !== 'Cancelado' && !comAssinatura.has(c.id))
+    .map(c => ({ id: c.id, nome: c.nome, asaas_id: c.asaas_id || null }));
+  return {
+    hoje: hojeBahia(),
+    total_mensal: Math.round(assinaturas.filter(a => a.ciclo === 'MONTHLY').reduce((s, a) => s + a.valor, 0) * 100) / 100,
+    assinaturas,
+    sem_vinculo: assinaturas.filter(a => !a.cliente_id).length,
+    carteira_sem_assinatura: semAssinatura
+  };
 }
 
 async function seloDoCliente(cliente) {
@@ -71,28 +111,11 @@ async function seloDoCliente(cliente) {
 }
 
 // ── Claude ─────────────────────────────────────────────────────────────────
-async function claude({ system, messages, tool, max_tokens = 2500 }) {
-  const key = process.env.CLAUDE_API_KEY;
-  if (!key) throw new Error('CLAUDE_API_KEY não configurada');
-  let ultimo;
-  for (const model of MODELOS) {
-    const corpo = { model, max_tokens, system, messages };
-    if (tool) { corpo.tools = [tool]; corpo.tool_choice = { type: 'tool', name: tool.name }; }
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify(corpo)
-    });
-    if (!r.ok) { ultimo = new Error(`Claude ${model} ${r.status}`); if (r.status === 404 || r.status === 400) continue; throw ultimo; }
-    const d = await r.json();
-    if (tool) {
-      const uso = (d.content || []).find(c => c.type === 'tool_use');
-      if (!uso) throw new Error('Resposta sem estrutura');
-      return uso.input;
-    }
-    return (d.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim();
-  }
-  throw ultimo;
+async function claude({ system, messages, tool, max_tokens = 4000 }) {
+  // Módulo comum: modelo atual e sem "tool_choice" obrigatório (os modelos novos recusam).
+  const C = require('./_claude.js');
+  if (tool) return C.chamarComFerramenta({ modelo: 'sonnet', system, messages, tool, max_tokens });
+  return C.textoDe(await C.chamarClaude({ modelo: 'sonnet', system, messages, max_tokens }));
 }
 
 // ── Cecília ────────────────────────────────────────────────────────────────
@@ -321,6 +344,10 @@ module.exports = async (req, res) => {
         }
       }
       return res.status(200).json(out);
+    }
+    if (body.acao === 'mensalidades') {
+      if (!usuario.is_admin) return res.status(403).json({ erro: 'Só a administradora.' });
+      return res.status(200).json(await mensalidades(body));
     }
     if (body.acao === 'agenda') { const r = await require('./_agenda.js').agenda(usuario, body); return res.status(r.status).json(r.json); }
     return res.status(400).json({ erro: 'Ação desconhecida.' });

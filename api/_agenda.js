@@ -72,27 +72,30 @@ function slotsSemVencimento(ano, mes, diaSemana) {
   return out;
 }
 
-async function assinaturaAtiva(asaasId) {
-  const chaves = [process.env.ASAAS_KEY_ESCRITORIO, process.env.ASAAS_KEY_PESSOAL].filter(Boolean);
-  for (const key of chaves) {
-    const r = await fetch(`${ASAAS}/subscriptions?customer=${encodeURIComponent(asaasId)}&status=ACTIVE&limit=10`, { headers: { access_token: key } }).catch(() => null);
-    if (!r || !r.ok) continue;
-    const d = await r.json();
-    const lista = (d.data || []).filter(s => s.nextDueDate);
-    if (lista.length) {
-      lista.sort((a, b) => String(a.nextDueDate).localeCompare(String(b.nextDueDate)));
-      const s = lista[0];
-      return { dia: Number(String(s.nextDueDate).slice(8, 10)), proximo: s.nextDueDate, valor: Number(s.value || 0), ciclo: s.cycle };
-    }
-  }
-  return null;
+// Assinatura ativa de cada cliente, lida de uma vez nas duas contas do Asaas.
+// O casamento é pelo asaas_id, depois CPF/CNPJ, depois nome exato (ver _assinaturas.js).
+// Antes a busca era só pelo asaas_id, e por isso os clientes de carteira caíam em "manual".
+async function assinaturasPorCliente(clientes) {
+  const A = require('./_assinaturas.js');
+  const lista = A.casarClientes(await A.assinaturasAtivas().catch(() => []), clientes);
+  const porCliente = {};
+  lista.filter(a => a.cliente_id && a.proximo_vencimento).forEach(a => {
+    const atual = porCliente[a.cliente_id];
+    if (!atual || a.proximo_vencimento < atual.proximo_vencimento) porCliente[a.cliente_id] = a;
+  });
+  const out = {};
+  Object.entries(porCliente).forEach(([id, a]) => {
+    out[id] = { dia: Number(String(a.proximo_vencimento).slice(8, 10)), proximo: a.proximo_vencimento,
+      valor: a.valor, ciclo: a.ciclo, vinculo: a.vinculo, conta: a.conta };
+  });
+  return out;
 }
 
 async function montar(usuario, mesTxt) {
   const ano = Number(mesTxt.slice(0, 4)), mes = Number(mesTxt.slice(5, 7)) - 1;
   const hoje = hojeBahia();
 
-  const base = 'clientes?status_relacionamento=neq.Cancelado&gestora_titular=not.is.null&order=nome.asc&limit=500&select=id,nome,gestora_titular,co_gestora,asaas_id';
+  const base = 'clientes?status_relacionamento=neq.Cancelado&gestora_titular=not.is.null&order=nome.asc&limit=500&select=id,nome,gestora_titular,co_gestora,asaas_id,cpf_cnpj';
   let clientes = await sb(base + ',dia_contato,dia_vencimento');
   let migracao = true, vencManual = true;
   if (!clientes) { vencManual = false; clientes = await sb(base + ',dia_contato'); }
@@ -107,8 +110,9 @@ async function montar(usuario, mesTxt) {
   }
 
   // Vencimentos no Asaas (em paralelo).
-  const venc = await Promise.all(clientes.map(async c => {
-    const a = c.asaas_id ? await assinaturaAtiva(c.asaas_id) : null;
+  const assin = await assinaturasPorCliente(clientes);
+  const venc = clientes.map(c => {
+    const a = assin[c.id];
     if (a) return { ...a, origem: 'Asaas' };
     // Vencimento informado à mão no cadastro, quando a assinatura não é achada no Asaas.
     const d = Number(c.dia_vencimento);
@@ -119,7 +123,7 @@ async function montar(usuario, mesTxt) {
       return { dia: d, proximo: iso(prox), valor: null, origem: 'manual' };
     }
     return null;
-  }));
+  });
 
   // Contatos da gestora numa janela que cobre o mês inteiro com folga.
   const ini = iso(somaDias(dataUTC(ano, mes, 1), -7));
@@ -186,6 +190,7 @@ async function montar(usuario, mesTxt) {
       dia_contato: c.dia_contato || null, dia_usado: DIAS[diaSemana], dia_sugerido: DIAS[sugerido],
       vencimento_dia: v ? v.dia : null, proximo_vencimento: v ? v.proximo : null, vencimento_origem: v ? v.origem : null,
       dia_vencimento: c.dia_vencimento || null,
+      assinatura_vinculo: v && v.vinculo ? v.vinculo : null,
       ...(usuario.is_admin && v && v.valor ? { mensalidade: v.valor } : {})
     });
   });

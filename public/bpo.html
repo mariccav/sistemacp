@@ -261,7 +261,6 @@ td{padding:12px 16px;font-size:13px;}
 </div>
 
 <script>
-const BPO_SECRET = 'CP@BPO2026';
 let chatHistorico = [];
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -400,8 +399,8 @@ async function executarRegua() {
   try {
     const r = await fetch('/api/db', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'bpo_regua_cobranca', secret: BPO_SECRET })
+      headers: { 'Content-Type': 'application/json', 'x-session-token': getToken() },
+      body: JSON.stringify({ action: 'bpo_regua_cobranca' })
     });
     const d = await r.json();
     if (d.ok || d.processados !== undefined) {

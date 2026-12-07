@@ -621,6 +621,7 @@ footer strong{color:var(--br);}
   <div class="bpo-tabs">
     <button class="bpo-tab active" onclick="ativarBpoTab('inad',this)">Inadimplência</button>
     <button class="bpo-tab" onclick="ativarBpoTab('receber',this)">Recebíveis</button>
+    <button class="bpo-tab" onclick="ativarBpoTab('mensal',this)">Mensalidades</button>
     <button class="bpo-tab" id="bpo-tab-cats-btn" onclick="ativarBpoTab('cats',this)">Categorização <span id="bpo-cats-badge-tab" style="font-size:10px;background:#c29b2e;color:#fff;padding:1px 6px;border-radius:10px;margin-left:4px;display:none">!</span></button>
     <button class="bpo-tab" onclick="ativarBpoTab('chat',this)">Agente BPO ✦</button>
   </div>
@@ -637,6 +638,16 @@ footer strong{color:var(--br);}
       <button class="bpo-btn" id="bpo-btn-regua" onclick="bpoConfirmarRegua()">⚡ Executar Régua</button>
     </div>
     <div id="bpo-tabela-inad"><div class="bpo-empty">Carregando dados do Asaas…</div></div>
+  </div>
+
+  <!-- Sub-painel: Mensalidades (assinaturas recorrentes do Asaas) -->
+  <div class="bpo-panel" id="bpo-panel-mensal">
+    <div class="bpo-sec-hd">
+      <h3>Mensalidades no Asaas</h3>
+      <button class="bpo-btn sec" onclick="bpoCarregarMensal(true)">↻ Atualizar</button>
+    </div>
+    <div id="bpo-mensal-resumo" style="font-size:12px;color:#666;margin-bottom:10px"></div>
+    <div id="bpo-lista-mensal"><div class="bpo-empty">Carregando…</div></div>
   </div>
 
   <!-- Sub-painel: Recebíveis -->
@@ -1730,7 +1741,6 @@ else {
 // ── BPO FINANCEIRO ───────────────────────────────────────────────────────────
 let bpoCarregado = false;
 let bpoChatHistorico = [];
-const BPO_SECRET = 'CP@BPO2026';
 
 function bpoFmt(v) {
   return 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
@@ -1768,6 +1778,9 @@ function ativarBpoTab(id, btn) {
   document.getElementById('bpo-panel-' + id).classList.add('show');
   if (id === 'receber' && document.getElementById('bpo-lista-receber').querySelector('.bpo-empty')) {
     bpoCarregarReceber();
+  }
+  if (id === 'mensal' && document.getElementById('bpo-lista-mensal').querySelector('.bpo-empty')) {
+    bpoCarregarMensal(false);
   }
 }
 
@@ -2057,7 +2070,7 @@ function bpoRenderInad(d) {
   }
   const fb = { '1-30': 'a1', '31-60': 'a2', '61-90': 'a3' };
   const rows = visiveis.map(c => `<tr>
-    <td><strong>${bpoEsc(c.nome)}</strong></td>
+    <td><strong>${bpoEsc(c.nome)}</strong>${c.mensalidade ? ' <span style="font-size:10px;color:#a7a897">mensalidade</span>' : ''}</td>
     <td style="font-size:11px;color:#666;max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${bpoEsc(c.descricao)}">${bpoEsc(c.descricao)||'—'}</td>
     <td style="font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:700;">${bpoFmt(c.valor)}</td>
     <td>${bpoFmtData(c.vencimento)}</td>
@@ -2065,7 +2078,8 @@ function bpoRenderInad(d) {
     <td><span class="bpo-faixa ${fb[c.faixa]||'a3'}">${c.faixa}</span></td>
     <td>${c.conta}</td>
     <td style="white-space:nowrap">
-      ${c.contato ? `<button class="bpo-cobrar-btn" onclick="bpoCobrarWA('${bpoEsc(c.nome)}','${bpoEsc(c.contato)}',${c.valor})">💬</button>` : ''}
+      ${c.link ? `<a class="bpo-cobrar-btn" style="text-decoration:none;margin-right:4px" href="${bpoEsc(c.link)}" target="_blank" rel="noopener" title="Abrir boleto/Pix">🔗</a>` : ''}
+      ${c.contato ? `<button class="bpo-cobrar-btn" onclick="bpoCobrarWA('${bpoEsc(c.nome)}','${bpoEsc(c.contato)}',${c.valor},'${bpoEsc(c.link || '')}')">💬</button>` : ''}
       <button class="bpo-cobrar-btn" title="Ocultar do radar" onclick="bpoOcultarInad('${c.id}')" style="background:#f5f5f5;color:#999;margin-left:4px">✕</button>
     </td>
   </tr>`).join('');
@@ -2086,10 +2100,12 @@ function bpoRestaurarInad() {
   if (_bpoInad) bpoRenderInad(_bpoInad);
 }
 
-function bpoCobrarWA(nome, fone, valor) {
+function bpoCobrarWA(nome, fone, valor, link) {
   const tel = fone.replace(/\D/g, '');
   const to = tel.startsWith('55') ? tel : '55' + tel;
-  const msg = encodeURIComponent(`Olá, ${nome}! Sua cobrança de ${bpoFmt(valor)} está em aberto. Para regularizar, entre em contato: (71) 99110-2804 — Cavalcante Pinheiro Advocacia`);
+  const msg = encodeURIComponent(link
+    ? `Olá, ${nome}! Sua cobrança de ${bpoFmt(valor)} está em aberto. Para pagar por boleto ou Pix: ${link} Qualquer dúvida, estamos à disposição. Cavalcante Pinheiro Advocacia`
+    : `Olá, ${nome}! Sua cobrança de ${bpoFmt(valor)} está em aberto. Para regularizar, entre em contato: (71) 99110-2804. Cavalcante Pinheiro Advocacia`);
   window.open(`https://wa.me/${to}?text=${msg}`, '_blank');
 }
 
@@ -2102,8 +2118,8 @@ async function bpoExecutarRegua() {
   try {
     const r = await fetch('/api/db', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'bpo_regua_cobranca', secret: BPO_SECRET })
+      headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() },
+      body: JSON.stringify({ action: 'bpo_regua_cobranca' })
     });
     const d = await r.json();
     alert(d.ok !== false
@@ -2111,6 +2127,46 @@ async function bpoExecutarRegua() {
       : 'Erro: ' + (d.erro || 'resposta inesperada'));
   } catch (e) { alert('Erro de conexão: ' + e.message); }
   btn.disabled = false; btn.innerHTML = '⚡ Executar Régua';
+}
+
+// Mensalidades: assinaturas ativas do Asaas, casadas com o cadastro de clientes.
+async function bpoCarregarMensal(atualizar) {
+  const lista = document.getElementById('bpo-lista-mensal');
+  lista.innerHTML = '<div class="bpo-empty">Buscando assinaturas no Asaas…</div>';
+  const d = await fetch('/api/posvenda', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() },
+    body: JSON.stringify({ acao: 'mensalidades', atualizar: !!atualizar })
+  }).then(r => r.json()).catch(() => null);
+  if (!d || d.erro) { lista.innerHTML = `<div class="bpo-empty">Não foi possível carregar: ${bpoEsc((d && d.erro) || 'erro de conexão')}</div>`; return; }
+  const vinc = { asaas_id: 'cadastro', cpf_cnpj: 'CPF/CNPJ', nome: 'nome' };
+  document.getElementById('bpo-mensal-resumo').innerHTML =
+    `${d.assinaturas.length} assinatura${d.assinaturas.length !== 1 ? 's' : ''} ativa${d.assinaturas.length !== 1 ? 's' : ''} · ${bpoFmt(d.total_mensal)} por mês`
+    + (d.sem_vinculo ? ` · <strong style="color:#b07a2a">${d.sem_vinculo} sem cliente correspondente no sistema</strong>` : '');
+  if (!d.assinaturas.length) { lista.innerHTML = '<div class="bpo-empty">Nenhuma assinatura ativa encontrada no Asaas.</div>'; return; }
+  const rows = d.assinaturas.map(a => {
+    const ab = a.cobrancas_abertas || [];
+    const prox = ab[0];
+    const cobr = ab.length
+      ? ab.map(c => `<div style="white-space:nowrap">${bpoFmtData(c.vencimento)} · <span style="color:${c.situacao === 'vencida' ? 'var(--c-des)' : 'inherit'}">${c.situacao}</span>${c.link ? ` · <a href="${bpoEsc(c.link)}" target="_blank" rel="noopener">boleto/Pix</a>` : ''}</div>`).join('')
+      : '<span style="color:#999">nenhuma gerada ainda</span>';
+    const cliente = a.cliente_nome
+      ? `<strong>${bpoEsc(a.cliente_nome)}</strong><div style="font-size:10px;color:#999">ligado por ${vinc[a.vinculo] || a.vinculo}</div>`
+      : `<strong>${bpoEsc(a.nome_asaas || a.customer)}</strong><div style="font-size:10px;color:#b07a2a">sem cliente no sistema</div>`;
+    return `<tr>
+      <td>${cliente}</td>
+      <td style="font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:700;">${bpoFmt(a.valor)}</td>
+      <td>${bpoFmtData(a.proximo_vencimento)}</td>
+      <td style="font-size:11px">${cobr}</td>
+      <td>${a.conta}</td>
+      <td style="white-space:nowrap">${a.telefone && prox ? `<button class="bpo-cobrar-btn" title="Mensagem com o link" onclick="bpoCobrarWA('${bpoEsc(a.cliente_nome || a.nome_asaas || '')}','${bpoEsc(a.telefone)}',${prox.valor},'${bpoEsc(prox.link || '')}')">💬</button>` : ''}</td>
+    </tr>`;
+  }).join('');
+  const faltam = (d.carteira_sem_assinatura || []);
+  lista.innerHTML = `<table class="bpo-table">
+    <thead><tr><th>Cliente</th><th>Mensalidade</th><th>Próximo vencimento</th><th>Cobranças em aberto</th><th>Conta</th><th></th></tr></thead>
+    <tbody>${rows}</tbody></table>`
+    + (faltam.length ? `<div style="font-size:12px;color:#666;margin-top:12px"><strong>Clientes de carteira sem assinatura achada no Asaas:</strong> ${faltam.map(c => bpoEsc(c.nome)).join(', ')}. Confira no Asaas se a assinatura existe e se o CPF/CNPJ do cadastro é o mesmo.</div>` : '');
 }
 
 async function bpoCarregarReceber() {
@@ -2122,7 +2178,7 @@ async function bpoCarregarReceber() {
   }
   const cards = d.por_semana.map(s => {
     const items = s.cobrancas.map(c => `<div class="bpo-si">
-      <div><div style="font-weight:600">${bpoEsc(c.nome)}</div><div style="font-size:11px;color:var(--bege)">${bpoFmtData(c.vencimento)} · ${c.conta}</div></div>
+      <div><div style="font-weight:600">${bpoEsc(c.nome)}</div><div style="font-size:11px;color:var(--bege)">${bpoFmtData(c.vencimento)} · ${c.conta}${c.mensalidade ? ' · mensalidade' : ''}${c.link ? ` · <a href="${bpoEsc(c.link)}" target="_blank" rel="noopener">boleto/Pix</a>` : ''}</div></div>
       <div class="bpo-si-val">${bpoFmt(c.valor)}</div></div>`).join('');
     return `<div class="bpo-semana-card">
       <div class="bpo-semana-hd"><h4>${bpoFmtSemana(s.semana_inicio)}</h4><div class="bpo-semana-total">${bpoFmt(s.total)}</div></div>

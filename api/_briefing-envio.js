@@ -8,7 +8,6 @@
 
 const { montarDados, chaveValida } = require('./_briefing.js');
 
-const MODELOS = ['claude-sonnet-5-5', 'claude-sonnet-4-5'];
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -87,20 +86,12 @@ async function escrever(dados, contexto, agoraTxt) {
   const key = process.env.CLAUDE_API_KEY;
   if (!key) throw new Error('CLAUDE_API_KEY ausente');
   const conteudo = `Agora: ${agoraTxt} (America/Bahia).\n\nDADOS DO SISTEMA:\n${JSON.stringify(dados)}\n\nAGENDA (hoje a 3 dias):\n${JSON.stringify(contexto.agenda || [])}\n\nE-MAILS RECENTES DA CAIXA DE ENTRADA:\n${JSON.stringify(contexto.emails || [])}`;
-  let ultimoErro;
-  for (const model of MODELOS) {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model, max_tokens: 8000, system: SISTEMA, tools: [FERRAMENTA], tool_choice: { type: 'tool', name: 'briefing' }, messages: [{ role: 'user', content: conteudo }] })
-    });
-    if (!r.ok) { ultimoErro = new Error(`Claude ${model} ${r.status}: ${(await r.text()).slice(0, 300)}`); if (r.status === 404 || r.status === 400) continue; throw ultimoErro; }
-    const d = await r.json();
-    const uso = (d.content || []).find(c => c.type === 'tool_use');
-    if (!uso) throw new Error('Claude não devolveu o briefing');
-    return uso.input;
-  }
-  throw ultimoErro;
+  // Módulo comum: modelo atual e sem "tool_choice" obrigatório (os modelos novos recusam;
+  // era isso que fazia o briefing cair no modelo antigo, aposentado em 30/11/2026).
+  return require('./_claude.js').chamarComFerramenta({
+    modelo: 'sonnet', system: SISTEMA, tool: FERRAMENTA, max_tokens: 12000,
+    messages: [{ role: 'user', content: conteudo }]
+  });
 }
 
 // ─── HTML (mesmos componentes de public/briefing-modelo.html) ────────────────

@@ -395,7 +395,7 @@ Transação tributária, Holding, Equiparação hospitalar, Isenção IR, ITIV, 
       resposta = await chamarClaude(CLAUDE_KEY, system, mensagens, tools);
     }
 
-    const texto = resposta.content.find(b => b.type === 'text')?.text || 'Não consegui processar. Tente novamente.';
+    const texto = require('./_claude.js').textoDe(resposta) || 'Não consegui processar. Tente novamente.';
 
     // Coletar posts sugeridos de todas as chamadas à ferramenta salvar_posts_calendario
     const postsSugeridos = [];
@@ -421,22 +421,7 @@ Transação tributária, Holding, Equiparação hospitalar, Isenção IR, ITIV, 
   }
 };
 
+// Chamada ao Claude pelo módulo comum (modelo atual, com troca automática se houver recusa).
 async function chamarClaude(apiKey, system, messages, tools) {
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
-      'content-type': 'application/json'
-    },
-    body: JSON.stringify({
-      model: 'claude-opus-4-5',
-      max_tokens: 4096,
-      system,
-      messages,
-      tools
-    })
-  });
-  if (!r.ok) { const t = await r.text(); throw new Error(`Claude ${r.status}: ${t}`); }
-  return r.json();
+  return require('./_claude.js').chamarClaude({ modelo: 'opus', system, messages, tools, max_tokens: 8000 });
 }

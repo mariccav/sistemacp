@@ -7,11 +7,13 @@
 //   enviarRelatorioMensal   → Time-driven → Day timer → 8h
 //
 // VARIÁVEL DE AMBIENTE (Propriedades do Script):
-//   BPO_SECRET = CP@BPO2026
+//   BPO_SECRET = a mesma senha longa (16 caracteres ou mais) cadastrada como
+//   BPO_SECRET nas variáveis de ambiente da Vercel. Nunca escreva a senha aqui no código.
 // ─────────────────────────────────────────────────────────────────
 
 var BASE_URL = 'https://sistemacp.vercel.app/api/db';
-var BPO_SECRET = PropertiesService.getScriptProperties().getProperty('BPO_SECRET') || 'CP@BPO2026';
+var BPO_SECRET = PropertiesService.getScriptProperties().getProperty('BPO_SECRET');
+if (!BPO_SECRET) throw new Error('Cadastre BPO_SECRET em Configurações do projeto > Propriedades do script.');
 
 /**
  * Executa a régua de cobrança diária.
