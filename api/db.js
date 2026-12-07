@@ -21,6 +21,7 @@ const EMAILS_EQUIPE = {
 };
 
 async function enviarEmail(para, assunto, corpo) {
+  return false; // notificações por e-mail desativadas
   if (!para) return false;
   try {
     await fetch(WEBHOOK_EMAIL_PORTAL, {
@@ -34,6 +35,13 @@ async function enviarEmail(para, assunto, corpo) {
     console.error('[Email] ERRO:', e.message);
     return false;
   }
+}
+
+async function notificarEquipe(assunto, corpo) {
+  await Promise.all([
+    enviarEmail('mariana@cavalcantepinheiroadv.com.br', assunto, corpo),
+    enviarEmail('diana@cavalcantepinheiroadv.com.br', assunto, corpo)
+  ]);
 }
 
 // Mantém compatibilidade: chama enviarEmail em vez de WhatsApp
@@ -72,7 +80,10 @@ const TABELAS_PERMITIDAS = new Set([
   'processos', 'processos_historico',
   'projetos_cp', 'projetos_etapas', 'projetos_docs', 'projetos_logs',
   'projetos_avaliacoes', 'projetos_checklist',
-  'diligencias'
+  'diligencias',
+  'carteira_contatos', 'carteira_mapa', 'carteira_demandas',
+  'leads_campanha', 'leads_campanha_eventos', 'leads_listas',
+  'notificacoes', 'artigos_site', 'marketing_config'
 ]);
 
 // Operações permitidas
@@ -80,6 +91,16 @@ const OPS_LEITURA  = new Set(['GET']);
 const OPS_ESCRITA  = new Set(['POST', 'PATCH', 'DELETE']);
 
 module.exports = async (req, res) => {
+  // Entrada pública de leads de campanha (/api/captura → /api/db?rota=captura, ver vercel.json).
+  // Fica dentro desta função porque o plano do Vercel limita o número de funções.
+  if (req.query && req.query.rota === 'captura') return require('./_captura.js')(req, res);
+  if (req.query && req.query.rota === 'relatorio') return require('./_relatorio.js')(req, res);
+  if (req.query && req.query.rota === 'briefing') return require('./_briefing.js')(req, res);
+  if (req.query && req.query.rota === 'briefing-envio') return require('./_briefing-envio.js')(req, res);
+  if (req.query && req.query.rota === 'posvenda') return require('./_posvenda.js')(req, res);
+  if (req.query && req.query.rota === 'docs') return require('./_docs.js')(req, res);
+  if (req.query && ['artigos', 'artigos-pautas', 'artigos-redigir', 'artigos-teste-comande', 'artigos-fila'].includes(req.query.rota)) return require('./_artigos.js')(req, res);
+
   res.setHeader('Access-Control-Allow-Origin', 'https://sistemacp.vercel.app');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-session-token');
@@ -127,8 +148,7 @@ module.exports = async (req, res) => {
     // Avisar a responsável no WhatsApp quando o cliente escreve
     if ((tipo || 'cliente') === 'cliente') {
       const proj = vArr[0];
-      const emailResp = await telefoneDoUsuario(SERVICE_KEY, proj.responsavel) || 'mariana@cavalcantepinheiroadv.com.br';
-      await enviarEmail(emailResp,
+      await notificarEquipe(
         `💬 Portal CP — mensagem de ${proj.cliente_nome}`,
         `O cliente ${proj.cliente_nome} enviou uma mensagem no projeto "${proj.nome}":\n\n${String(texto).slice(0, 500)}\n\nAcesse: https://sistemacp.vercel.app/colaborativo.html`);
     }
@@ -150,8 +170,7 @@ module.exports = async (req, res) => {
     // Avisar a responsável quando o cliente confirma envio por e-mail
     if (status === 'recebido') {
       const proj = vArr[0];
-      const emailResp2 = await telefoneDoUsuario(SERVICE_KEY, proj.responsavel) || 'mariana@cavalcantepinheiroadv.com.br';
-      await enviarEmail(emailResp2,
+      await notificarEquipe(
         `📥 Portal CP — documento confirmado por ${proj.cliente_nome}`,
         `O cliente ${proj.cliente_nome} confirmou o envio do documento "${dArr[0].titulo}" no projeto "${proj.nome}".\n\nVerifique o e-mail do cliente e acesse:\nhttps://sistemacp.vercel.app/colaborativo.html`);
     }
@@ -182,11 +201,10 @@ module.exports = async (req, res) => {
         autor: proj.cliente_nome, tipo: 'cliente'
       })
     });
-    const telResp = await telefoneDoUsuario(SERVICE_KEY, proj.responsavel) || process.env.WHATSAPP_EQUIPE;
-    if (telResp) {
-      await enviarWhatsApp(telResp,
-        `📥 *Portal CP* — ${proj.cliente_nome} confirmou o envio do documento "${dArr[0].titulo}" por e-mail (projeto "${proj.nome}"). Verifique a caixa de entrada.`);
-    }
+    await notificarEquipe(
+      `📥 Portal CP — ${proj.cliente_nome} confirmou envio de documento`,
+      `${proj.cliente_nome} confirmou o envio do documento "${dArr[0].titulo}" por e-mail no projeto "${proj.nome}".\n\nAcesse: https://sistemacp.vercel.app/colaborativo.html`
+    );
     return res.status(200).json({ ok: true });
   }
 
@@ -244,8 +262,7 @@ module.exports = async (req, res) => {
         autor: proj.cliente_nome, tipo: 'cliente'
       })
     });
-    const emailResp3 = await telefoneDoUsuario(SERVICE_KEY, proj.responsavel) || 'mariana@cavalcantepinheiroadv.com.br';
-    await enviarEmail(emailResp3, `📎 Portal CP — arquivo enviado por ${proj.cliente_nome}`,
+    await notificarEquipe(`📎 Portal CP — arquivo enviado por ${proj.cliente_nome}`,
         `📎 Portal CP — ${proj.cliente_nome} anexou o documento "${dArr[0].titulo}" no projeto "${proj.nome}". O arquivo já está disponível no colaborativo.`);
     return res.status(200).json({ ok: true });
   }
@@ -304,8 +321,7 @@ module.exports = async (req, res) => {
 
     // Notificar equipe se resposta do cliente
     if (tipoAutor === 'cliente' && projParaEmail) {
-      const emailResp = await telefoneDoUsuario(SERVICE_KEY, projParaEmail.responsavel) || 'mariana@cavalcantepinheiroadv.com.br';
-      await enviarEmail(emailResp,
+      await notificarEquipe(
         `💬 Portal CP — ${autorNome} respondeu`,
         `O cliente ${autorNome} respondeu a uma atualização no projeto "${projParaEmail.nome}":\n\n"${String(txR).slice(0, 400)}"\n\nAcesse: https://sistemacp.vercel.app/colaborativo.html`);
     }
@@ -403,11 +419,12 @@ module.exports = async (req, res) => {
       return res.status(200).json({ cliente: { id: cli.id, nome: cli.nome }, projetos: [], etapas: [], docs: [], logs: [] });
     }
     const ids = projetos.map(p => p.id).join(',');
-    const [etapas, docs, logs, checklist] = await Promise.all([
+    const [etapas, docs, logs, checklist, diligencias] = await Promise.all([
       fetch(`${SB_URL}/rest/v1/projetos_etapas?projeto_id=in.(${ids})&order=ordem.asc`, { headers: SHK }).then(r => r.json()).catch(() => []),
       fetch(`${SB_URL}/rest/v1/projetos_docs?projeto_id=in.(${ids})&order=criado_em.asc`, { headers: SHK }).then(r => r.json()).catch(() => []),
       fetch(`${SB_URL}/rest/v1/projetos_logs?projeto_id=in.(${ids})&or=(visivel_cliente.is.null,visivel_cliente.eq.true)&order=criado_em.asc`, { headers: SHK }).then(r => r.json()).catch(() => []),
-      fetch(`${SB_URL}/rest/v1/projetos_checklist?etapa_id=in.(select id from projetos_etapas where projeto_id=in.(${ids}))&order=ordem.asc`, { headers: SHK }).then(r => r.ok ? r.json() : []).catch(() => [])
+      fetch(`${SB_URL}/rest/v1/projetos_checklist?etapa_id=in.(select id from projetos_etapas where projeto_id=in.(${ids}))&order=ordem.asc`, { headers: SHK }).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${SB_URL}/rest/v1/diligencias?cliente_id=eq.${cli.id}&order=data_agendada.desc.nullslast,criado_em.desc`, { headers: SHK }).then(r => r.ok ? r.json() : []).catch(() => [])
     ]);
     // Buscar checklist de outra forma (join manual)
     const etapaIds = Array.isArray(etapas) ? etapas.map(e => e.id).join(',') : '';
@@ -419,7 +436,7 @@ module.exports = async (req, res) => {
         if (d.arquivo_path) d.arquivo_url = await linkArquivo(SERVICE_KEY, d.arquivo_path);
       }));
     }
-    return res.status(200).json({ cliente: { id: cli.id, nome: cli.nome }, isParceiro, parceiroNome, projetos, etapas, docs, logs, checklist: checklistReal });
+    return res.status(200).json({ cliente: { id: cli.id, nome: cli.nome }, isParceiro, parceiroNome, projetos, etapas, docs, logs, checklist: checklistReal, diligencias: diligencias || [] });
   }
 
   // ── Rota especial: ALERTAS FINANCEIROS RECORRENTES ─────────────────
@@ -551,6 +568,214 @@ module.exports = async (req, res) => {
     } catch (e) { return res.status(500).json({ erro: e.message }); }
   }
 
+  // ── Rota especial: BPO — Régua de Cobrança (Apps Script, diária 9h) ────
+  if (body.action === 'bpo_regua_cobranca') {
+    const BPO_SECRET = process.env.BPO_SECRET || 'CP@BPO2026';
+    if (body.secret !== BPO_SECRET) return res.status(401).json({ erro: 'Acesso negado.' });
+    const SHb = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
+    const ASAAS_BASE = 'https://api.asaas.com';
+    const KEY_P = process.env.ASAAS_KEY_PESSOAL;
+    const KEY_E = process.env.ASAAS_KEY_ESCRITORIO;
+    const TWILIO_SID = process.env.TWILIO_ACCOUNT_SID;
+    const TWILIO_TOKEN = process.env.TWILIO_AUTH_TOKEN;
+    const TWILIO_FROM = process.env.TWILIO_WHATSAPP_FROM;
+
+    async function _fetchOverdue(key, conta) {
+      try {
+        const r = await fetch(`${ASAAS_BASE}/v3/payments?status=OVERDUE&limit=100`, {
+          headers: { 'access_token': key, 'Content-Type': 'application/json' }
+        });
+        if (!r.ok) return [];
+        return ((await r.json()).data || []).map(p => ({ ...p, _conta: conta }));
+      } catch { return []; }
+    }
+
+    async function _sendWA(phone, msg) {
+      if (!TWILIO_SID || !TWILIO_TOKEN || !TWILIO_FROM || !phone) return false;
+      try {
+        const tel = String(phone).replace(/\D/g, '');
+        const to = tel.startsWith('55') ? `+${tel}` : `+55${tel}`;
+        const params = new URLSearchParams({ From: TWILIO_FROM, To: `whatsapp:${to}`, Body: msg });
+        const r = await fetch(
+          `https://api.twilio.com/2010-04-01/Accounts/${TWILIO_SID}/Messages.json`,
+          {
+            method: 'POST',
+            headers: {
+              Authorization: 'Basic ' + Buffer.from(`${TWILIO_SID}:${TWILIO_TOKEN}`).toString('base64'),
+              'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: params.toString()
+          }
+        );
+        return r.ok;
+      } catch { return false; }
+    }
+
+    const [pagP, pagE] = await Promise.all([
+      _fetchOverdue(KEY_P, 'pessoal'),
+      _fetchOverdue(KEY_E, 'escritorio')
+    ]);
+    const todosOverdue = [...pagP, ...pagE];
+
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    const alvos = todosOverdue.filter(p => {
+      const due = new Date(p.dueDate + 'T12:00:00');
+      const dias = Math.floor((hoje - due) / 86400000);
+      return dias === 3 || dias === 7 || dias === 15;
+    });
+
+    const rAdmin = await fetch(
+      `${SB_URL}/rest/v1/usuarios?is_admin=eq.true&select=telefone,nome&limit=1`,
+      { headers: SHb }
+    ).then(r => r.ok ? r.json() : []).catch(() => []);
+    const adminPhone = rAdmin?.[0]?.telefone || null;
+
+    const msgTemplates = {
+      3: (n, v) => `Olá, ${n}! 😊 Sua cobrança de *R$ ${v}* venceu há 3 dias. Se já realizou o pagamento, pode desconsiderar. Qualquer dúvida, estamos à disposição! — Cavalcante Pinheiro Advocacia`,
+      7: (n, v) => `Olá, ${n}! Sua cobrança de *R$ ${v}* está em aberto há 7 dias. Quando puder, regularize para evitar transtornos. — Cavalcante Pinheiro Advocacia`,
+      15: (n, v) => `${n}, sua cobrança de *R$ ${v}* está pendente há 15 dias. Pedimos que entre em contato com urgência para regularizar sua situação. — Cavalcante Pinheiro Advocacia`
+    };
+
+    const log = [];
+    for (const p of alvos) {
+      const due = new Date(p.dueDate + 'T12:00:00');
+      const dias = Math.floor((hoje - due) / 86400000);
+      const rCli = await fetch(
+        `${SB_URL}/rest/v1/clientes?asaas_id=eq.${p.customer}&select=nome,contato&limit=1`,
+        { headers: SHb }
+      ).then(r => r.ok ? r.json() : []).catch(() => []);
+      let cli = rCli?.[0];
+      if (!cli) {
+        const keyFallback = p._conta === 'escritorio' ? KEY_E : KEY_P;
+        try {
+          const rA = await fetch(`https://api.asaas.com/v3/customers/${p.customer}`, { headers: { 'access_token': keyFallback } });
+          if (rA.ok) { const ca = await rA.json(); if (ca.name) cli = { nome: ca.name, contato: ca.mobilePhone || ca.phone || null }; }
+        } catch {}
+      }
+      const nomeCli = cli?.nome || p.customerName || p.customer;
+      const foneCli = cli?.contato;
+      const valorFmt = (p.value || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+
+      let envCliente = false;
+      if (foneCli) {
+        envCliente = await _sendWA(foneCli, msgTemplates[dias](nomeCli, valorFmt));
+      }
+      if (adminPhone) {
+        await _sendWA(adminPhone, `🔔 BPO | ${nomeCli} — R$ ${valorFmt} — ${dias} dias vencido (${p._conta})`);
+      }
+      log.push({ cliente: nomeCli, dias, enviado_cliente: envCliente, conta: p._conta });
+    }
+
+    return res.status(200).json({ ok: true, processados: alvos.length, log });
+  }
+
+  // ── Rota especial: BPO — Relatório Mensal (Apps Script, dia 1º às 8h) ──
+  if (body.action === 'bpo_relatorio_mensal') {
+    const BPO_SECRET = process.env.BPO_SECRET || 'CP@BPO2026';
+    if (body.secret !== BPO_SECRET) return res.status(401).json({ erro: 'Acesso negado.' });
+    const SHb = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
+    const ASAAS_BASE = 'https://api.asaas.com';
+    const KEY_P = process.env.ASAAS_KEY_PESSOAL;
+    const KEY_E = process.env.ASAAS_KEY_ESCRITORIO;
+    const TWILIO_SID = process.env.TWILIO_ACCOUNT_SID;
+    const TWILIO_TOKEN = process.env.TWILIO_AUTH_TOKEN;
+    const TWILIO_FROM = process.env.TWILIO_WHATSAPP_FROM;
+
+    const agora = new Date();
+    const mesPrev = agora.getMonth() === 0 ? 12 : agora.getMonth();
+    const anoPrev = agora.getMonth() === 0 ? agora.getFullYear() - 1 : agora.getFullYear();
+    const mesStr = String(mesPrev).padStart(2, '0');
+    const dataIni = `${anoPrev}-${mesStr}-01`;
+    const dataFim = new Date(anoPrev, mesPrev, 0).toISOString().slice(0, 10);
+    const nomeMes = new Date(anoPrev, mesPrev - 1, 1).toLocaleString('pt-BR', { month: 'long' });
+
+    const [pagRecP, pagRecE, pagOvP, pagOvE, rLanc, rRep, rDesp, rAdmin] = await Promise.all([
+      fetch(`${ASAAS_BASE}/v3/payments?status=RECEIVED&paymentDateGte=${dataIni}&paymentDateLte=${dataFim}&limit=100`, { headers: { 'access_token': KEY_P } }).then(r => r.ok ? r.json().then(d => d.data || []) : []).catch(() => []),
+      fetch(`${ASAAS_BASE}/v3/payments?status=RECEIVED&paymentDateGte=${dataIni}&paymentDateLte=${dataFim}&limit=100`, { headers: { 'access_token': KEY_E } }).then(r => r.ok ? r.json().then(d => d.data || []) : []).catch(() => []),
+      fetch(`${ASAAS_BASE}/v3/payments?status=OVERDUE&limit=100`, { headers: { 'access_token': KEY_P } }).then(r => r.ok ? r.json().then(d => d.data || []) : []).catch(() => []),
+      fetch(`${ASAAS_BASE}/v3/payments?status=OVERDUE&limit=100`, { headers: { 'access_token': KEY_E } }).then(r => r.ok ? r.json().then(d => d.data || []) : []).catch(() => []),
+      fetch(`${SB_URL}/rest/v1/lancamentos_manuais?mes=eq.${mesPrev}&ano=eq.${anoPrev}`, { headers: SHb }).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${SB_URL}/rest/v1/repasses?mes=eq.${mesPrev}&ano=eq.${anoPrev}`, { headers: SHb }).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${SB_URL}/rest/v1/despesas?mes=eq.${mesPrev}&ano=eq.${anoPrev}`, { headers: SHb }).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${SB_URL}/rest/v1/usuarios?is_admin=eq.true&select=telefone,nome&limit=1`, { headers: SHb }).then(r => r.ok ? r.json() : []).catch(() => [])
+    ]);
+
+    const honorariosAsaas = [...(pagRecP||[]), ...(pagRecE||[])].reduce((s, p) => s + (p.value||0), 0);
+    const honorariosLanc = (rLanc||[]).reduce((s, l) => s + (l.valor||0), 0);
+    const totalHonorarios = honorariosAsaas + honorariosLanc;
+    const totalRepasses = (rRep||[]).reduce((s, r) => s + (r.valor||0), 0);
+    const totalDespesas = (rDesp||[]).filter(d => !d.excluido).reduce((s, d) => s + (d.valor||0), 0);
+    const resultado = totalHonorarios - totalRepasses - totalDespesas;
+
+    const hojeRel = new Date(); hojeRel.setHours(0, 0, 0, 0);
+    const todosOv = [...(pagOvP||[]).map(p => ({...p, _conta: 'pessoal'})), ...(pagOvE||[]).map(p => ({...p, _conta: 'escritorio'}))];
+    let totalInad = 0; let nInad = 0;
+    const topInad = [];
+    const inadIds = [...new Set(todosOv.map(p => p.customer).filter(Boolean))];
+    let inadMap = {};
+    if (inadIds.length) {
+      const rIC = await fetch(`${SB_URL}/rest/v1/clientes?asaas_id=in.(${inadIds.join(',')})&select=asaas_id,nome`, { headers: SHb }).then(r => r.ok ? r.json() : []).catch(() => []);
+      (rIC||[]).forEach(c => { inadMap[c.asaas_id] = c.nome; });
+      const faltandoInad = inadIds.filter(id => !inadMap[id]);
+      if (faltandoInad.length) {
+        const contaRel = {}; todosOv.forEach(p => { if (!contaRel[p.customer]) contaRel[p.customer] = p._conta; });
+        await Promise.all(faltandoInad.map(async id => {
+          const key = contaRel[id] === 'escritorio' ? KEY_E : KEY_P;
+          try {
+            const rc = await fetch(`https://api.asaas.com/v3/customers/${id}`, { headers: { 'access_token': key } });
+            if (rc.ok) { const c = await rc.json(); if (c.name) inadMap[id] = c.name; }
+          } catch {}
+        }));
+      }
+    }
+    todosOv.forEach(p => {
+      const due = new Date(p.dueDate + 'T12:00:00');
+      const dias = Math.floor((hojeRel - due) / 86400000);
+      if (dias <= 0) return;
+      totalInad += (p.value||0); nInad++;
+      topInad.push({ nome: inadMap[p.customer] || p.customerName || p.customer, valor: p.value||0, dias });
+    });
+    topInad.sort((a, b) => b.valor - a.valor);
+    const top3 = topInad.slice(0, 3);
+
+    const fmt = v => `R$ ${(v||0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+    const nomeCapit = nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1);
+    let waMsg = `📊 *BPO Financeiro | ${nomeCapit}/${anoPrev}*\n\n`;
+    waMsg += `*RESULTADO*\n`;
+    waMsg += `💰 Honorários: ${fmt(totalHonorarios)}\n`;
+    waMsg += `↩️ Repasses: -${fmt(totalRepasses)}\n`;
+    waMsg += `📤 Despesas: -${fmt(totalDespesas)}\n`;
+    waMsg += `✅ Líquido: ${fmt(resultado)}\n\n`;
+    waMsg += `*INADIMPLÊNCIA ATUAL*\n`;
+    waMsg += `${nInad} cliente${nInad !== 1 ? 's' : ''} | ${fmt(totalInad)}\n`;
+    top3.forEach(c => { waMsg += `• ${c.nome} — ${fmt(c.valor)} (${c.dias}d)\n`; });
+    waMsg += `\nRelatório: https://sistemacp.vercel.app/bpo.html`;
+
+    const adminPhone = rAdmin?.[0]?.telefone || null;
+    let waEnviado = false;
+    if (adminPhone && TWILIO_SID && TWILIO_TOKEN && TWILIO_FROM) {
+      try {
+        const tel = String(adminPhone).replace(/\D/g, '');
+        const to = tel.startsWith('55') ? `+${tel}` : `+55${tel}`;
+        const params = new URLSearchParams({ From: TWILIO_FROM, To: `whatsapp:${to}`, Body: waMsg });
+        const rWA = await fetch(
+          `https://api.twilio.com/2010-04-01/Accounts/${TWILIO_SID}/Messages.json`,
+          {
+            method: 'POST',
+            headers: {
+              Authorization: 'Basic ' + Buffer.from(`${TWILIO_SID}:${TWILIO_TOKEN}`).toString('base64'),
+              'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: params.toString()
+          }
+        );
+        waEnviado = rWA.ok;
+      } catch {}
+    }
+
+    return res.status(200).json({ ok: true, mes: mesPrev, ano: anoPrev, resultado, inadimplencia: { total: totalInad, n: nInad }, wa_enviado: waEnviado });
+  }
+
   // ── 1. Verificar sessão (equipe) OU portal_token (cliente colaborativo) ─
   let sessaoValida = false;
   let usuarioAtual = null;
@@ -642,11 +867,11 @@ module.exports = async (req, res) => {
     let link = `https://sistemacp.vercel.app/portal.html?token=${p.token_acesso}`;
     if (p.cliente_id) {
       try {
-        const rC = await fetch(`${SB_URL}/rest/v1/clientes?id=eq.${p.cliente_id}&select=contato,portal_token&limit=1`, { headers: SHK });
+        const rC = await fetch(`${SB_URL}/rest/v1/clientes?id=eq.${p.cliente_id}&select=contato,email,portal_token&limit=1`, { headers: SHK });
         const cArr = rC.ok ? await rC.json() : [];
         if (cArr.length) {
-          if (!telefone) telefone = cArr[0].contato || null;
-          if (cArr[0].portal_token) link = `https://sistemacp.vercel.app/portal-cliente.html?t=${cArr[0].portal_token}`;
+          if (!telefone) telefone = cArr[0].email || cArr[0].contato || null;
+          if (cArr[0].portal_token) link = `https://sistemacp.vercel.app/portal.html?t=${cArr[0].portal_token}`;
         }
       } catch {}
     }
@@ -660,7 +885,7 @@ module.exports = async (req, res) => {
     } else {
       msg = `Olá, ${nome}! 💬\n\nVocê tem uma nova atualização da equipe no portal do seu projeto *${p.nome}*.\n\nConfira:\n${link}\n\n_Cavalcante Pinheiro Advocacia_`;
     }
-    const enviado = await enviarWhatsApp(telefone, msg);
+    const enviado = await enviarEmail(telefone, '🔔 Portal CP — Atualização do seu processo', msg);
     return res.status(200).json({ ok: enviado });
   }
 
@@ -737,9 +962,8 @@ module.exports = async (req, res) => {
       try {
         const rPrEt = await fetch(`${SB_URL}/rest/v1/projetos_cp?id=eq.${pjEt}&select=nome,responsavel&limit=1`, { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` } });
         const prEtArr = rPrEt.ok ? await rPrEt.json() : [];
-        const emailDest = prEtArr.length ? (await telefoneDoUsuario(SERVICE_KEY, prEtArr[0].responsavel) || 'mariana@cavalcantepinheiroadv.com.br') : 'mariana@cavalcantepinheiroadv.com.br';
         const nomeProj = prEtArr.length ? prEtArr[0].nome : 'um processo';
-        await enviarEmail(emailDest, `📋 Portal CP — ${usuarioAtual.nome} adicionou atividade`, `${usuarioAtual.nome} adicionou a atividade "${titEt}" no processo "${nomeProj}".\n\nAcesse: https://sistemacp.vercel.app/colaborativo.html`);
+        await notificarEquipe(`📋 Portal CP — ${usuarioAtual.nome} adicionou atividade`, `${usuarioAtual.nome} adicionou a atividade "${titEt}" no processo "${nomeProj}".\n\nAcesse: https://sistemacp.vercel.app/colaborativo.html`);
       } catch {}
     }
     return res.status(200).json({ ok: true, etapa: Array.isArray(etArr) ? etArr[0] : etArr });
@@ -750,10 +974,41 @@ module.exports = async (req, res) => {
     const { etapa_id, campos: camposEt } = body;
     if (!etapa_id || !camposEt) return res.status(400).json({ erro: 'etapa_id e campos são obrigatórios.' });
     const SHKeu = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
+    const agora = new Date().toISOString();
     const permEt = ['titulo','descricao','status','ordem'];
-    const dadosEt = { atualizado_em: new Date().toISOString() };
+    const dadosEt = { atualizado_em: agora };
     permEt.forEach(k => { if (camposEt[k] !== undefined) dadosEt[k] = camposEt[k]; });
     await fetch(`${SB_URL}/rest/v1/projetos_etapas?id=eq.${etapa_id}`, { method: 'PATCH', headers: SHKeu, body: JSON.stringify(dadosEt) });
+
+    // Criar log visível ao cliente quando status muda para em_andamento ou concluido
+    if (camposEt.status && ['em_andamento','concluido'].includes(camposEt.status)) {
+      try {
+        const SHKl = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
+        const rEt = await fetch(`${SB_URL}/rest/v1/projetos_etapas?id=eq.${etapa_id}&select=titulo,descricao,projeto_id`, { headers: SHKl });
+        if (rEt.ok) {
+          const et = (await rEt.json())[0];
+          if (et) {
+            const dataFmt = new Date(agora).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+            const statusTexto = camposEt.status === 'concluido' ? 'concluída' : 'iniciada';
+            const icone = camposEt.status === 'concluido' ? '✅' : '🔄';
+            let textoLog = `${icone} Atividade ${statusTexto}: ${et.titulo}`;
+            if (et.descricao) textoLog += `\n\nObservações: ${et.descricao}`;
+            textoLog += `\n\n${camposEt.status === 'concluido' ? 'Concluída' : 'Iniciada'} em: ${dataFmt}`;
+            const SHKlog = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
+            await fetch(`${SB_URL}/rest/v1/projetos_logs`, {
+              method: 'POST', headers: SHKlog,
+              body: JSON.stringify({
+                projeto_id: et.projeto_id, etapa_id,
+                texto: textoLog, autor: usuarioAtual.nome,
+                tipo: usuarioAtual.cargo || 'equipe',
+                subtipo: 'etapa_status', visivel_cliente: true, criado_em: agora
+              })
+            });
+          }
+        }
+      } catch(e) { console.error('[etapa_update] erro ao criar log:', e.message); }
+    }
+
     return res.status(200).json({ ok: true });
   }
 
@@ -762,18 +1017,18 @@ module.exports = async (req, res) => {
     const { etapa_id: etComId, projeto_id: pjComId, texto: txCom } = body;
     if (!etComId || !pjComId || !txCom) return res.status(400).json({ erro: 'Dados incompletos.' });
     const SHKcom = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=representation' };
+    const visCli = body.visivel_cliente !== undefined ? !!body.visivel_cliente : true;
     const rCom = await fetch(`${SB_URL}/rest/v1/projetos_logs`, {
       method: 'POST', headers: SHKcom,
-      body: JSON.stringify({ projeto_id: pjComId, etapa_id: etComId, texto: txCom, autor: usuarioAtual.nome, tipo: usuarioAtual.cargo || 'equipe', subtipo: 'etapa_comentario', visivel_cliente: true, criado_em: new Date().toISOString() })
+      body: JSON.stringify({ projeto_id: pjComId, etapa_id: etComId, texto: txCom, autor: usuarioAtual.nome, tipo: usuarioAtual.cargo || 'equipe', subtipo: 'etapa_comentario', visivel_cliente: visCli, criado_em: new Date().toISOString() })
     });
     const comArr = rCom.ok ? await rCom.json() : [];
     if (usuarioAtual.cargo === 'cliente' || usuarioAtual.cargo === 'parceiro') {
       try {
         const rPrCom = await fetch(`${SB_URL}/rest/v1/projetos_cp?id=eq.${pjComId}&select=nome,responsavel&limit=1`, { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` } });
         const prComArr = rPrCom.ok ? await rPrCom.json() : [];
-        const emailDest = prComArr.length ? (await telefoneDoUsuario(SERVICE_KEY, prComArr[0].responsavel) || 'mariana@cavalcantepinheiroadv.com.br') : 'mariana@cavalcantepinheiroadv.com.br';
         const nomeProjCom = prComArr.length ? prComArr[0].nome : 'um processo';
-        await enviarEmail(emailDest, `💬 Portal CP — ${usuarioAtual.nome} comentou em uma atividade`, `${usuarioAtual.nome} adicionou um comentário em uma atividade do processo "${nomeProjCom}":\n\n"${String(txCom).slice(0,400)}"\n\nAcesse: https://sistemacp.vercel.app/colaborativo.html`);
+        await notificarEquipe(`💬 Portal CP — ${usuarioAtual.nome} comentou em uma atividade`, `${usuarioAtual.nome} adicionou um comentário em uma atividade do processo "${nomeProjCom}":\n\n"${String(txCom).slice(0,400)}"\n\nAcesse: https://sistemacp.vercel.app/colaborativo.html`);
       } catch {}
     }
     return res.status(200).json({ ok: true, log: Array.isArray(comArr) ? comArr[0] : comArr });
@@ -788,7 +1043,7 @@ module.exports = async (req, res) => {
     const ckArr = rCk.ok ? await rCk.json() : null;
     if (usuarioAtual.cargo === 'cliente' || usuarioAtual.cargo === 'parceiro') {
       try {
-        await enviarEmail('mariana@cavalcantepinheiroadv.com.br', `✅ Portal CP — ${usuarioAtual.nome} adicionou item de checklist`, `${usuarioAtual.nome} adicionou o item "${txtCk}" a uma atividade pelo portal.\n\nAcesse: https://sistemacp.vercel.app/colaborativo.html`);
+        await notificarEquipe(`✅ Portal CP — ${usuarioAtual.nome} adicionou item de checklist`, `${usuarioAtual.nome} adicionou o item "${txtCk}" a uma atividade pelo portal.\n\nAcesse: https://sistemacp.vercel.app/colaborativo.html`);
       } catch {}
     }
     return res.status(200).json({ ok: true, item: Array.isArray(ckArr) ? ckArr[0] : ckArr });
@@ -845,17 +1100,18 @@ module.exports = async (req, res) => {
       return res.status(200).json({ cliente: { id: cli2.id, nome: cli2.nome, criado_em: cli2.criado_em, portal_token: cli2.portal_token }, projetos: [], etapas: [], docs: [], logs: [] });
     }
     const ids2 = projetos2.map(p => p.id).join(',');
-    const [etapas2, docs2, logs2] = await Promise.all([
+    const [etapas2, docs2, logs2, dils2] = await Promise.all([
       fetch(`${SB_URL}/rest/v1/projetos_etapas?projeto_id=in.(${ids2})&order=ordem.asc`, { headers: SHK9 }).then(r => r.json()).catch(() => []),
       fetch(`${SB_URL}/rest/v1/projetos_docs?projeto_id=in.(${ids2})&order=criado_em.asc`, { headers: SHK9 }).then(r => r.json()).catch(() => []),
-      fetch(`${SB_URL}/rest/v1/projetos_logs?projeto_id=in.(${ids2})&order=criado_em.asc`, { headers: SHK9 }).then(r => r.json()).catch(() => [])
+      fetch(`${SB_URL}/rest/v1/projetos_logs?projeto_id=in.(${ids2})&order=criado_em.asc`, { headers: SHK9 }).then(r => r.json()).catch(() => []),
+      fetch(`${SB_URL}/rest/v1/diligencias?cliente_id=eq.${cli2.id}&order=data_agendada.desc.nullslast,criado_em.desc`, { headers: SHK9 }).then(r => r.ok ? r.json() : []).catch(() => [])
     ]);
     if (Array.isArray(docs2)) {
       await Promise.all(docs2.map(async d => {
         if (d.arquivo_path) d.arquivo_url = await linkArquivo(SERVICE_KEY, d.arquivo_path);
       }));
     }
-    return res.status(200).json({ cliente: { id: cli2.id, nome: cli2.nome, criado_em: cli2.criado_em, portal_token: cli2.portal_token }, projetos: projetos2, etapas: etapas2, docs: docs2, logs: logs2 });
+    return res.status(200).json({ cliente: { id: cli2.id, nome: cli2.nome, criado_em: cli2.criado_em, portal_token: cli2.portal_token }, projetos: projetos2, etapas: etapas2, docs: docs2, logs: logs2, diligencias: dils2 || [] });
   }
 
   // ── portal_criar_subprojeto — criar processo filho ───────────────────
@@ -902,7 +1158,7 @@ module.exports = async (req, res) => {
     }
     if (usuarioAtual.cargo === 'cliente' || usuarioAtual.cargo === 'parceiro') {
       try {
-        await enviarEmail('mariana@cavalcantepinheiroadv.com.br', `📁 Portal CP — ${usuarioAtual.nome} criou um novo assunto`, `${usuarioAtual.nome} abriu o assunto "${nomeSub}" pelo portal.\n\nAcesse: https://sistemacp.vercel.app/colaborativo.html`);
+        await notificarEquipe(`📁 Portal CP — ${usuarioAtual.nome} criou um novo assunto`, `${usuarioAtual.nome} abriu o assunto "${nomeSub}" pelo portal.\n\nAcesse: https://sistemacp.vercel.app/colaborativo.html`);
       } catch {}
     }
     return res.status(200).json({ ok: true, processo: Array.isArray(criado) ? criado[0] : criado });
@@ -1022,6 +1278,568 @@ module.exports = async (req, res) => {
       } catch {}
     }
     return res.status(200).json({ ok: true, doc: Array.isArray(docNew) ? docNew[0] : docNew });
+  }
+
+  // ── assessoria_portal — cliente vê atividades do mês (sem horas) ──
+  if (body.action === 'assessoria_portal') {
+    const clienteId = usuarioAtual._cliente_id;
+    if (!clienteId) return res.status(403).json({ erro: 'Acesso negado.' });
+    const SHKap = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
+    const mes = body.mes || new Date().toISOString().slice(0, 7);
+    const ini = `${mes}-01`;
+    const fimD = new Date(new Date(ini).setMonth(new Date(ini).getMonth() + 1));
+    const fim = fimD.toISOString().split('T')[0];
+    const sessParams = `inicio=gte.${ini}&inicio=lt.${fim}&fim=not.is.null&order=inicio.asc&select=tipo_atividade,processo,inicio,comentario`;
+    const rCliNome = await fetch(`${SB_URL}/rest/v1/clientes?id=eq.${clienteId}&select=nome&limit=1`, { headers: SHKap });
+    const cliNomeRow = rCliNome.ok ? (await rCliNome.json())[0] : null;
+    const clienteNomePortal = cliNomeRow?.nome || null;
+    const [rSessById, rSessByNome] = await Promise.all([
+      fetch(`${SB_URL}/rest/v1/sessoes?cliente_id=eq.${clienteId}&${sessParams}`, { headers: SHKap }),
+      clienteNomePortal
+        ? fetch(`${SB_URL}/rest/v1/sessoes?cliente=eq.${encodeURIComponent(clienteNomePortal)}&cliente_id=is.null&${sessParams}`, { headers: SHKap })
+        : Promise.resolve(null)
+    ]);
+    const byId = rSessById.ok ? await rSessById.json() : [];
+    const byNome = (rSessByNome && rSessByNome.ok) ? await rSessByNome.json() : [];
+    const sessoesAss = [...byId, ...byNome].sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
+    return res.status(200).json({ sessoes: sessoesAss });
+  }
+
+  // ── Notificação de post Instagram ────────────────────────────────
+  if (body.action === 'notificar_post') {
+    const { tema, data_publicacao, formato, responsavel, prazo_gravacao, is_novo } = body;
+    if (!responsavel) return res.status(400).json({ erro: 'Responsável não informado.' });
+
+    const SH2 = {
+      apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`,
+      'Content-Type': 'application/json', Prefer: 'return=representation'
+    };
+
+    // Normalizar nome (Laila → Laila Costa)
+    const NOME_NORM = { 'Laila': 'Laila Costa' };
+    const nomeEmail = NOME_NORM[responsavel] || responsavel;
+    const emailDest = EMAILS_EQUIPE[nomeEmail];
+
+    const dataFmt = data_publicacao
+      ? new Date(data_publicacao + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })
+      : data_publicacao;
+
+    const tituloTarefa = `Instagram — ${tema || formato || 'Post'} — ${data_publicacao || ''}`;
+
+    // Criar tarefa em tarefas_astrea somente se o post é desta semana
+    const prazo = prazo_gravacao || data_publicacao || null;
+    let tarefaOk = false;
+    if (data_publicacao) {
+      const hoje = new Date();
+      hoje.setHours(0,0,0,0);
+      const diaSemana = hoje.getDay(); // 0=dom
+      const inicioSemana = new Date(hoje);
+      inicioSemana.setDate(hoje.getDate() - (diaSemana === 0 ? 6 : diaSemana - 1)); // segunda
+      const fimSemana = new Date(inicioSemana);
+      fimSemana.setDate(inicioSemana.getDate() + 6); // domingo
+
+      const dataPub = new Date(data_publicacao + 'T00:00:00');
+      const estaEstasSemana = dataPub >= inicioSemana && dataPub <= fimSemana;
+
+      if (estaEstasSemana) {
+        const rTarefa = await fetch(`${SB_URL}/rest/v1/tarefas_astrea`, {
+          method: 'POST', headers: SH2,
+          body: JSON.stringify({
+            titulo:      tituloTarefa,
+            responsavel: responsavel,
+            prazo:       prazo,
+            prazo_fatal: prazo,
+            descricao:   `Post ${formato || ''} programado para ${dataFmt || data_publicacao}${tema ? ` — tema: ${tema}` : ''}`,
+            status:      'a_fazer',
+            origem:      'instagram',
+          })
+        });
+        tarefaOk = rTarefa.ok;
+        if (!tarefaOk) {
+          const err = await rTarefa.text();
+          console.error('[notificar_post] Erro ao criar tarefa:', rTarefa.status, err);
+        }
+      }
+    }
+
+    return res.status(200).json({ ok: true, tarefa: tituloTarefa, tarefa_criada: tarefaOk });
+  }
+
+  // ── BPO: Inadimplência com aging ─────────────────────────────────
+  if (body.action === 'bpo_inadimplencia') {
+    if (!usuarioAtual.is_admin) return res.status(403).json({ erro: 'Acesso negado.' });
+    const SHb = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
+    const KEY_P = process.env.ASAAS_KEY_PESSOAL;
+    const KEY_E = process.env.ASAAS_KEY_ESCRITORIO;
+
+    const hojeIso = new Date().toISOString().slice(0, 10);
+    const [dadosP, dadosE] = await Promise.all([
+      fetch(`https://api.asaas.com/v3/payments?status=OVERDUE&dueDateLte=${hojeIso}&limit=100`, { headers: { 'access_token': KEY_P } }).then(r => r.ok ? r.json().then(d => d.data || []) : []).catch(() => []),
+      fetch(`https://api.asaas.com/v3/payments?status=OVERDUE&dueDateLte=${hojeIso}&limit=100`, { headers: { 'access_token': KEY_E } }).then(r => r.ok ? r.json().then(d => d.data || []) : []).catch(() => [])
+    ]);
+    const todos = [
+      ...(dadosP||[]).map(p => ({ ...p, conta: 'pessoal' })),
+      ...(dadosE||[]).map(p => ({ ...p, conta: 'escritorio' }))
+    ];
+
+    const asaasIds = [...new Set(todos.map(p => p.customer).filter(Boolean))];
+    let clienteMap = {};
+    if (asaasIds.length) {
+      const rC = await fetch(`${SB_URL}/rest/v1/clientes?asaas_id=in.(${asaasIds.join(',')})&select=asaas_id,nome,contato`, { headers: SHb }).then(r => r.ok ? r.json() : []).catch(() => []);
+      (rC||[]).forEach(c => { clienteMap[c.asaas_id] = { nome: c.nome, contato: c.contato }; });
+    }
+    // Para IDs não encontrados no Supabase, buscar nome e telefone direto no Asaas
+    const idsFaltando = asaasIds.filter(id => !clienteMap[id]);
+    if (idsFaltando.length) {
+      const contaDoId = {};
+      todos.forEach(p => { if (!contaDoId[p.customer]) contaDoId[p.customer] = p.conta; });
+      await Promise.all(idsFaltando.map(async id => {
+        const key = contaDoId[id] === 'escritorio' ? KEY_E : KEY_P;
+        try {
+          const rc = await fetch(`https://api.asaas.com/v3/customers/${id}`, { headers: { 'access_token': key } });
+          if (rc.ok) { const c = await rc.json(); if (c.name) clienteMap[id] = { nome: c.name, contato: c.mobilePhone || c.phone || null }; }
+        } catch {}
+      }));
+    }
+
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    const aging = { '1-30': 0, '31-60': 0, '61-90': 0 };
+    let total_overdue = 0;
+
+    const cobrancas = todos.map(p => {
+      const due = new Date(p.dueDate + 'T12:00:00');
+      const dias = Math.floor((hoje - due) / 86400000);
+      if (dias <= 0) return null;
+      if (dias > 90) return null; // excluir 90+ do radar
+      let faixa = '61-90';
+      if (dias <= 30) faixa = '1-30';
+      else if (dias <= 60) faixa = '31-60';
+      aging[faixa] += (p.value||0);
+      total_overdue += (p.value||0);
+      const cli = clienteMap[p.customer] || {};
+      return { id: p.id, customer: p.customer, nome: cli.nome || p.customerName || p.customer, contato: cli.contato || null, valor: p.value||0, vencimento: p.dueDate, dias_atraso: dias, faixa, conta: p.conta, descricao: p.description || '' };
+    }).filter(Boolean).sort((a, b) => b.dias_atraso - a.dias_atraso);
+
+    // Agrupar inadimplência por tipo de serviço
+    const svcInadMap = {};
+    cobrancas.forEach(c => {
+      const svc = (c.descricao || 'Sem descrição').trim() || 'Sem descrição';
+      if (!svcInadMap[svc]) svcInadMap[svc] = { valor: 0, count: 0 };
+      svcInadMap[svc].valor += c.valor;
+      svcInadMap[svc].count++;
+    });
+    const por_servico_inad = Object.entries(svcInadMap).map(([servico, d]) => ({ servico, valor: d.valor, count: d.count })).sort((a, b) => b.valor - a.valor);
+
+    return res.status(200).json({ total_overdue, n_clientes: cobrancas.length, aging, cobrancas, por_servico_inad });
+  }
+
+  // ── BPO: Recebíveis (próximos 60 dias) ───────────────────────────
+  if (body.action === 'bpo_receber') {
+    if (!usuarioAtual.is_admin) return res.status(403).json({ erro: 'Acesso negado.' });
+    const SHb = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
+    const KEY_P = process.env.ASAAS_KEY_PESSOAL;
+    const KEY_E = process.env.ASAAS_KEY_ESCRITORIO;
+
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    const em60 = new Date(hoje); em60.setDate(em60.getDate() + 60);
+    const fmtD = d => d.toISOString().slice(0, 10);
+
+    const [dadosP, dadosE] = await Promise.all([
+      fetch(`https://api.asaas.com/v3/payments?status=PENDING&dueDateGte=${fmtD(hoje)}&dueDateLte=${fmtD(em60)}&limit=100`, { headers: { 'access_token': KEY_P } }).then(r => r.ok ? r.json().then(d => d.data || []) : []).catch(() => []),
+      fetch(`https://api.asaas.com/v3/payments?status=PENDING&dueDateGte=${fmtD(hoje)}&dueDateLte=${fmtD(em60)}&limit=100`, { headers: { 'access_token': KEY_E } }).then(r => r.ok ? r.json().then(d => d.data || []) : []).catch(() => [])
+    ]);
+    const todos = [
+      ...(dadosP||[]).map(p => ({ ...p, conta: 'pessoal' })),
+      ...(dadosE||[]).map(p => ({ ...p, conta: 'escritorio' }))
+    ];
+
+    const asaasIds = [...new Set(todos.map(p => p.customer).filter(Boolean))];
+    let clienteMap = {};
+    if (asaasIds.length) {
+      const rC = await fetch(`${SB_URL}/rest/v1/clientes?asaas_id=in.(${asaasIds.join(',')})&select=asaas_id,nome`, { headers: SHb }).then(r => r.ok ? r.json() : []).catch(() => []);
+      (rC||[]).forEach(c => { clienteMap[c.asaas_id] = c.nome; });
+    }
+    // Para IDs não resolvidos pelo Supabase, buscar nome diretamente no Asaas
+    const idsFaltandoR = asaasIds.filter(id => !clienteMap[id]);
+    if (idsFaltandoR.length) {
+      const contaDoIdR = {};
+      todos.forEach(p => { if (!contaDoIdR[p.customer]) contaDoIdR[p.customer] = p.conta; });
+      await Promise.all(idsFaltandoR.map(async id => {
+        const key = contaDoIdR[id] === 'escritorio' ? KEY_E : KEY_P;
+        try {
+          const rc = await fetch(`https://api.asaas.com/v3/customers/${id}`, { headers: { 'access_token': key } });
+          if (rc.ok) { const c = await rc.json(); if (c.name) clienteMap[id] = c.name; }
+        } catch {}
+      }));
+    }
+
+    const semanas = {};
+    let total_a_receber = 0;
+    todos.forEach(p => {
+      const due = new Date(p.dueDate + 'T12:00:00');
+      const ini = new Date(due); ini.setDate(due.getDate() - due.getDay());
+      const key = fmtD(ini);
+      if (!semanas[key]) semanas[key] = { semana_inicio: key, total: 0, cobrancas: [] };
+      semanas[key].total += (p.value||0);
+      semanas[key].cobrancas.push({ id: p.id, nome: clienteMap[p.customer] || p.customerName || p.customer, valor: p.value||0, vencimento: p.dueDate, conta: p.conta });
+      total_a_receber += (p.value||0);
+    });
+
+    const por_semana = Object.values(semanas).sort((a, b) => a.semana_inicio.localeCompare(b.semana_inicio));
+    return res.status(200).json({ total_a_receber, n_cobrancas: todos.length, por_semana });
+  }
+
+  // ── BPO: DRE do mês ──────────────────────────────────────────────
+  if (body.action === 'bpo_dre') {
+    if (!usuarioAtual.is_admin) return res.status(403).json({ erro: 'Acesso negado.' });
+    const mes = parseInt(body.mes) || (new Date().getMonth() + 1);
+    const ano = parseInt(body.ano) || new Date().getFullYear();
+    const SHb = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
+    const KEY_P = process.env.ASAAS_KEY_PESSOAL;
+    const KEY_E = process.env.ASAAS_KEY_ESCRITORIO;
+
+    const mesStr = String(mes).padStart(2, '0');
+    const dataIni = `${ano}-${mesStr}-01`;
+    const dataFim = new Date(ano, mes, 0).toISOString().slice(0, 10);
+
+    const [pagRecP, pagRecE, rLanc, rRep, rDesp] = await Promise.all([
+      fetch(`https://api.asaas.com/v3/payments?status=RECEIVED&paymentDateGte=${dataIni}&paymentDateLte=${dataFim}&limit=100`, { headers: { 'access_token': KEY_P } }).then(r => r.ok ? r.json().then(d => d.data || []) : []).catch(() => []),
+      fetch(`https://api.asaas.com/v3/payments?status=RECEIVED&paymentDateGte=${dataIni}&paymentDateLte=${dataFim}&limit=100`, { headers: { 'access_token': KEY_E } }).then(r => r.ok ? r.json().then(d => d.data || []) : []).catch(() => []),
+      fetch(`${SB_URL}/rest/v1/lancamentos_manuais?mes=eq.${mes}&ano=eq.${ano}`, { headers: SHb }).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${SB_URL}/rest/v1/repasses?mes=eq.${mes}&ano=eq.${ano}`, { headers: SHb }).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${SB_URL}/rest/v1/despesas?mes=eq.${mes}&ano=eq.${ano}`, { headers: SHb }).then(r => r.ok ? r.json() : []).catch(() => [])
+    ]);
+
+    const todosRecP = pagRecP || [];
+    const todosRecE = pagRecE || [];
+    const honorariosAsaas = [...todosRecP, ...todosRecE].reduce((s, p) => s + (p.value||0), 0);
+    const honorariosLanc = (rLanc||[]).reduce((s, l) => s + (l.valor||0), 0);
+    const totalHonorarios = honorariosAsaas + honorariosLanc;
+    const totalRepasses = (rRep||[]).reduce((s, r) => s + (r.valor||0), 0);
+    const totalDespesas = (rDesp||[]).filter(d => !d.excluido).reduce((s, d) => s + (d.valor||0), 0);
+    const resultado = totalHonorarios - totalRepasses - totalDespesas;
+
+    // Agrupar receitas por tipo de serviço
+    const svcMap = {};
+    [...todosRecP, ...todosRecE].forEach(p => {
+      const svc = (p.description || 'Sem descrição').trim() || 'Sem descrição';
+      if (!svcMap[svc]) svcMap[svc] = 0;
+      svcMap[svc] += (p.value || 0);
+    });
+    const por_servico = Object.entries(svcMap).map(([servico, valor]) => ({ servico, valor })).sort((a, b) => b.valor - a.valor);
+
+    // Buscar mês anterior para comparação
+    const mesPrevD = mes === 1 ? 12 : mes - 1;
+    const anoPrevD = mes === 1 ? ano - 1 : ano;
+    const msP = String(mesPrevD).padStart(2, '0');
+    const dIniP = `${anoPrevD}-${msP}-01`;
+    const dFimP = new Date(anoPrevD, mesPrevD, 0).toISOString().slice(0, 10);
+    const [prP, prE] = await Promise.all([
+      fetch(`https://api.asaas.com/v3/payments?status=RECEIVED&paymentDateGte=${dIniP}&paymentDateLte=${dFimP}&limit=100`, { headers: { 'access_token': KEY_P } }).then(r => r.ok ? r.json().then(d => d.data || []) : []).catch(() => []),
+      fetch(`https://api.asaas.com/v3/payments?status=RECEIVED&paymentDateGte=${dIniP}&paymentDateLte=${dFimP}&limit=100`, { headers: { 'access_token': KEY_E } }).then(r => r.ok ? r.json().then(d => d.data || []) : []).catch(() => [])
+    ]);
+    const honorarios_mes_anterior = [...(prP||[]), ...(prE||[])].reduce((s, p) => s + (p.value||0), 0);
+
+    // Resolver nomes dos clientes Asaas
+    const todosAsaasDre = [
+      ...todosRecP.map(p => ({ ...p, _conta: 'pessoal' })),
+      ...todosRecE.map(p => ({ ...p, _conta: 'escritorio' }))
+    ];
+    const asaasIdsDre = [...new Set(todosAsaasDre.map(p => p.customer).filter(Boolean))];
+    let clienteMapDre = {};
+    if (asaasIdsDre.length) {
+      const rCD = await fetch(`${SB_URL}/rest/v1/clientes?asaas_id=in.(${asaasIdsDre.join(',')})&select=asaas_id,nome`, { headers: SHb }).then(r => r.ok ? r.json() : []).catch(() => []);
+      (rCD||[]).forEach(c => { clienteMapDre[c.asaas_id] = c.nome; });
+    }
+    const idsFaltandoDre = asaasIdsDre.filter(id => !clienteMapDre[id]);
+    if (idsFaltandoDre.length) {
+      const contaDre = {};
+      todosAsaasDre.forEach(p => { if (!contaDre[p.customer]) contaDre[p.customer] = p._conta; });
+      await Promise.all(idsFaltandoDre.map(async id => {
+        const key = contaDre[id] === 'escritorio' ? KEY_E : KEY_P;
+        try {
+          const rc = await fetch(`https://api.asaas.com/v3/customers/${id}`, { headers: { 'access_token': key } });
+          if (rc.ok) { const c = await rc.json(); if (c.name) clienteMapDre[id] = c.name; }
+        } catch {}
+      }));
+    }
+
+    // Pagamentos individuais para edição de categoria na UI
+    const pagamentos = [
+      ...todosRecP.map(p => ({ id: p.id, customer: p.customer||null, source: 'asaas_pessoal', nome: clienteMapDre[p.customer] || p.customerName || p.customer || '—', valor: p.value||0, descricao_asaas: p.description || '' })),
+      ...todosRecE.map(p => ({ id: p.id, customer: p.customer||null, source: 'asaas_escritorio', nome: clienteMapDre[p.customer] || p.customerName || p.customer || '—', valor: p.value||0, descricao_asaas: p.description || '' })),
+      ...(rLanc||[]).map(l => ({ id: `lm_${l.id}`, customer: null, source: 'manual', nome: l.cliente || '—', valor: parseFloat(l.valor)||0, descricao_asaas: l.descricao || '' }))
+    ].sort((a, b) => b.valor - a.valor);
+
+    return res.status(200).json({
+      mes, ano, honorarios: totalHonorarios, repasses: totalRepasses,
+      despesas: totalDespesas, resultado, por_servico, honorarios_mes_anterior,
+      pagamentos,
+      detalhe: {
+        honorarios_asaas: honorariosAsaas, honorarios_lancamentos: honorariosLanc,
+        n_repasses: (rRep||[]).length, n_despesas: (rDesp||[]).filter(d => !d.excluido).length
+      }
+    });
+  }
+
+  // ── CARTEIRA: Painel de gestoras ────────────────────────────────
+  // ── PAINEL COMERCIAL UNIFICADO ──────────────────────────────────
+  if (body.action === 'comercial_painel') {
+    const SHcp = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
+    const hoje = new Date();
+    const mesIni = `${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}-01`;
+    const mesFim = new Date(hoje.getFullYear(), hoje.getMonth()+1, 1).toISOString().split('T')[0];
+
+    const [rLeads, rDemandas, rDemandasDetalhe, rMapa, rContatos] = await Promise.all([
+      // CRM leads de prospecção (comissionados)
+      fetch(`${SB_URL}/rest/v1/leads?select=etapa,updated_at`, { headers: SHcp }).then(r => r.ok ? r.json() : []).catch(() => []),
+      // Demandas de expansão (resumo por gestora/status)
+      fetch(`${SB_URL}/rest/v1/carteira_demandas?select=gestora,status,valor_primeiro_mes,servico_proposto,created_at`, { headers: SHcp }).then(r => r.ok ? r.json() : []).catch(() => []),
+      // Demandas com detalhes de cliente
+      fetch(`${SB_URL}/rest/v1/carteira_demandas?select=id,gestora,status,servico_proposto,valor_primeiro_mes,criado_em,cliente_id,clientes(nome)&order=criado_em.desc&limit=100`, { headers: SHcp }).then(r => r.ok ? r.json() : []).catch(() => []),
+      // Clientes em risco alto
+      fetch(`${SB_URL}/rest/v1/carteira_mapa?nivel_risco=eq.Alto&select=cliente_id,gestora,motivo_risco`, { headers: SHcp }).then(r => r.ok ? r.json() : []).catch(() => []),
+      // Contatos este mês para saúde da carteira
+      fetch(`${SB_URL}/rest/v1/carteira_contatos?data_contato=gte.${mesIni}&data_contato=lt.${mesFim}&select=gestora,cliente_id,iniciativa`, { headers: SHcp }).then(r => r.ok ? r.json() : []).catch(() => [])
+    ]);
+
+    // CRM: contagem por etapa
+    const etapas = {};
+    (rLeads||[]).forEach(l => { etapas[l.etapa] = (etapas[l.etapa]||0) + 1; });
+    const convertidosMes = (rLeads||[]).filter(l => l.etapa === 'convertido' && (l.updated_at||'').startsWith(mesIni.slice(0,7))).length;
+
+    // Expansão: contagem por status
+    const porStatus = {};
+    const porGestora = {};
+    (rDemandas||[]).forEach(d => {
+      porStatus[d.status] = (porStatus[d.status]||0) + 1;
+      if (!porGestora[d.gestora]) porGestora[d.gestora] = { Identificado:0, Proposto:0, Aceito:0, Recusado:0, receita:0 };
+      porGestora[d.gestora][d.status] = (porGestora[d.gestora][d.status]||0) + 1;
+      if (d.status === 'Aceito') porGestora[d.gestora].receita += (d.valor_primeiro_mes||0);
+    });
+
+    // Demandas detalhadas por gestora (para os cards)
+    const demandasPorGestora = {};
+    (rDemandasDetalhe||[]).forEach(d => {
+      if (!demandasPorGestora[d.gestora]) demandasPorGestora[d.gestora] = [];
+      demandasPorGestora[d.gestora].push({
+        id: d.id,
+        status: d.status,
+        servico: d.servico_proposto,
+        valor: d.valor_primeiro_mes,
+        criado_em: d.criado_em,
+        cliente: d.clientes?.nome || null,
+        cliente_id: d.cliente_id
+      });
+    });
+
+    return res.status(200).json({
+      crm: { por_etapa: etapas, convertidos_mes: convertidosMes },
+      expansao: { por_status: porStatus, por_gestora: porGestora, por_gestora_detalhe: demandasPorGestora },
+      alertas: { clientes_risco: (rMapa||[]).length, risco_detalhe: rMapa||[] },
+      contatos_mes: (rContatos||[]).length
+    });
+  }
+
+  if (body.action === 'carteira_painel') {
+    const SHc = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
+    const gestoraBusca = body.gestora || null;
+    const hoje = new Date();
+
+    const mesIni = `${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}-01`;
+    const mesFim = new Date(hoje.getFullYear(), hoje.getMonth()+1, 1).toISOString().split('T')[0];
+
+    let cliUrl = `${SB_URL}/rest/v1/clientes?select=id,nome,gestora_titular,co_gestora,status_relacionamento,segmento,data_entrada&status_relacionamento=neq.Cancelado&order=nome.asc&limit=1000`;
+    if (gestoraBusca && !usuarioAtual.is_admin) {
+      cliUrl += `&or=(gestora_titular.eq.${encodeURIComponent(gestoraBusca)},co_gestora.eq.${encodeURIComponent(gestoraBusca)})`;
+    } else if (gestoraBusca) {
+      cliUrl += `&gestora_titular=eq.${encodeURIComponent(gestoraBusca)}`;
+    }
+
+    // Pós-venda: tenta trazer os campos de contrato; se a migração ainda não rodou, cai para a consulta antiga.
+    const cliUrlPos = cliUrl.replace('select=id,nome,gestora_titular,co_gestora,status_relacionamento,segmento,data_entrada',
+      'select=id,nome,gestora_titular,co_gestora,status_relacionamento,segmento,data_entrada,produto,contrato_inicio,contrato_fim,renovacao_status');
+    const buscarClientes = async () => {
+      const r1 = await fetch(cliUrlPos, { headers: SHc }).catch(() => null);
+      if (r1 && r1.ok) return r1.json();
+      const r2 = await fetch(cliUrl, { headers: SHc }).catch(() => null);
+      return r2 && r2.ok ? r2.json() : [];
+    };
+
+    const [rCli, rContatos, rTarefas, rSessoes, rMapas] = await Promise.all([
+      buscarClientes(),
+      fetch(`${SB_URL}/rest/v1/carteira_contatos?select=cliente_id,data_contato,iniciativa&order=data_contato.desc`, { headers: SHc }).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${SB_URL}/rest/v1/tarefas_astrea?select=id,cliente_id&status=neq.concluido`, { headers: SHc }).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${SB_URL}/rest/v1/sessoes?select=cliente_id,duracao_minutos&inicio=gte.${mesIni}&inicio=lt.${mesFim}&fim=not.is.null`, { headers: SHc }).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${SB_URL}/rest/v1/carteira_mapa?select=cliente_id,nivel_risco,trimestre,criado_em&order=criado_em.desc`, { headers: SHc }).then(r => r.ok ? r.json() : []).catch(() => [])
+    ]);
+
+    // Último mapa de risco de cada cliente
+    const riscoPorCli = {};
+    (rMapas||[]).forEach(m => { if (!riscoPorCli[m.cliente_id]) riscoPorCli[m.cliente_id] = m; });
+
+    const contatosPorCli = {};
+    (rContatos||[]).forEach(c => {
+      if (!contatosPorCli[c.cliente_id]) contatosPorCli[c.cliente_id] = [];
+      contatosPorCli[c.cliente_id].push(c);
+    });
+
+    const tarefasPorCli = {};
+    (rTarefas||[]).forEach(t => {
+      if (!tarefasPorCli[t.cliente_id]) tarefasPorCli[t.cliente_id] = 0;
+      tarefasPorCli[t.cliente_id]++;
+    });
+
+    const horasPorCli = {};
+    (rSessoes||[]).forEach(s => {
+      if (!horasPorCli[s.cliente_id]) horasPorCli[s.cliente_id] = 0;
+      horasPorCli[s.cliente_id] += (s.duracao_minutos || 0);
+    });
+
+    const clientes = (rCli||[]).map(c => {
+      const contatos = contatosPorCli[c.id] || [];
+      const ultimoProativo = contatos.find(ct => ct.iniciativa === 'Gestora');
+      const diasSemContato = ultimoProativo
+        ? Math.floor((hoje - new Date(ultimoProativo.data_contato)) / 86400000)
+        : null;
+      const diasComoCliente = c.data_entrada
+        ? Math.floor((hoje - new Date(c.data_entrada)) / 86400000)
+        : null;
+      const corSaude = diasSemContato === null ? 'green'
+        : diasSemContato <= 14 ? 'green'
+        : diasSemContato <= 20 ? 'yellow'
+        : 'red';
+      return {
+        ...c,
+        dias_como_cliente: diasComoCliente,
+        ultimo_contato: ultimoProativo ? ultimoProativo.data_contato : null,
+        dias_sem_contato: diasSemContato,
+        n_tarefas_abertas: tarefasPorCli[c.id] || 0,
+        horas_mes: Math.round((horasPorCli[c.id] || 0) / 60 * 10) / 10,
+        cor_saude: corSaude,
+        dias_para_vencer: c.contrato_fim
+          ? Math.ceil((new Date(c.contrato_fim + 'T12:00:00') - hoje) / 86400000)
+          : null,
+        risco_atual: riscoPorCli[c.id] ? riscoPorCli[c.id].nivel_risco : null,
+        risco_trimestre: riscoPorCli[c.id] ? riscoPorCli[c.id].trimestre : null
+      };
+    });
+
+    return res.status(200).json({ clientes });
+  }
+
+  // ── CARTEIRA: Registrar contato ──────────────────────────────────
+  if (body.action === 'carteira_contato_add') {
+    const { cliente_id, gestora, iniciativa, data_contato, canal, tipo, resumo, origem, nota, agendado_para } = body;
+    if (!cliente_id || !gestora || !iniciativa || !data_contato || !canal || !tipo || !resumo)
+      return res.status(400).json({ erro: 'Campos obrigatórios: cliente_id, gestora, iniciativa, data_contato, canal, tipo, resumo.' });
+    if ((resumo||'').length < 10)
+      return res.status(400).json({ erro: 'Resumo deve ter pelo menos 10 caracteres.' });
+
+    const notaVal = nota && Number.isInteger(Number(nota)) && Number(nota) >= 1 && Number(nota) <= 5 ? Number(nota) : null;
+    const SHc2 = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=representation' };
+    const r = await fetch(`${SB_URL}/rest/v1/carteira_contatos`, {
+      method: 'POST', headers: SHc2,
+      body: JSON.stringify({ cliente_id, gestora, iniciativa, data_contato, canal, tipo, resumo, origem: origem || 'manual', nota: notaVal, agendado_para: agendado_para || null })
+    });
+    if (!r.ok) { const e = await r.text(); return res.status(500).json({ erro: 'Erro ao salvar contato.', detalhe: e }); }
+    const d = await r.json();
+    return res.status(200).json(Array.isArray(d) ? d[0] : d);
+  }
+
+  // ── CARTEIRA: Mapa trimestral ────────────────────────────────────
+  if (body.action === 'carteira_mapa_add') {
+    const { cliente_id, gestora, trimestre, nivel_risco, motivo_risco, oportunidade } = body;
+    if (!cliente_id || !gestora || !trimestre || !nivel_risco)
+      return res.status(400).json({ erro: 'Campos obrigatórios: cliente_id, gestora, trimestre, nivel_risco.' });
+
+    const SHm = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=representation' };
+    const r = await fetch(`${SB_URL}/rest/v1/carteira_mapa`, {
+      method: 'POST', headers: SHm,
+      body: JSON.stringify({ cliente_id, gestora, trimestre, nivel_risco, motivo_risco: motivo_risco || null, oportunidade: oportunidade || null })
+    });
+    if (!r.ok) { const e = await r.text(); return res.status(500).json({ erro: 'Erro ao salvar mapa.', detalhe: e }); }
+    const d = await r.json();
+
+    if (nivel_risco === 'Alto') {
+      await notificarEquipe(
+        `🔴 Alerta de Carteira — Cliente em risco alto`,
+        `${gestora} classificou um cliente como risco ALTO no mapa de ${trimestre}.\n\nMotivo: ${motivo_risco || '—'}\n\nAcesse: https://sistemacp.vercel.app/carteiras.html`
+      ).catch(() => {});
+    }
+    return res.status(200).json(Array.isArray(d) ? d[0] : d);
+  }
+
+  // ── CARTEIRA: Atualizar status de demanda ────────────────────────
+  if (body.action === 'carteira_demanda_update') {
+    const { id, status } = body;
+    if (!id || !status) return res.status(400).json({ erro: 'id e status são obrigatórios.' });
+    const validos = ['Identificado', 'Proposto', 'Aceito', 'Recusado'];
+    if (!validos.includes(status)) return res.status(400).json({ erro: `Status inválido. Use: ${validos.join(', ')}` });
+
+    const SHd = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=representation' };
+    const r = await fetch(`${SB_URL}/rest/v1/carteira_demandas?id=eq.${id}`, {
+      method: 'PATCH', headers: SHd,
+      body: JSON.stringify({ status })
+    });
+    if (!r.ok) { const e = await r.text(); return res.status(500).json({ erro: 'Erro ao atualizar demanda.', detalhe: e }); }
+    const d = await r.json();
+    return res.status(200).json(Array.isArray(d) ? d[0] : d);
+  }
+
+  // ── CARTEIRA: Apuração de bônus ──────────────────────────────────
+  if (body.action === 'carteira_bonus') {
+    const { gestora, mes } = body;
+    if (!gestora || !mes) return res.status(400).json({ erro: 'gestora e mes (YYYY-MM) são obrigatórios.' });
+
+    const SHb2 = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
+    const ini = `${mes}-01`;
+    const fim = new Date(new Date(ini).setMonth(new Date(ini).getMonth() + 1)).toISOString().split('T')[0];
+
+    const [rCli, rContatos, rMapas, rDemandas] = await Promise.all([
+      fetch(`${SB_URL}/rest/v1/clientes?gestora_titular=eq.${encodeURIComponent(gestora)}&status_relacionamento=neq.Cancelado&select=id,nome,status_relacionamento`, { headers: SHb2 }).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${SB_URL}/rest/v1/carteira_contatos?gestora=eq.${encodeURIComponent(gestora)}&iniciativa=eq.Gestora&data_contato=gte.${ini}&data_contato=lt.${fim}&select=cliente_id`, { headers: SHb2 }).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${SB_URL}/rest/v1/carteira_mapa?gestora=eq.${encodeURIComponent(gestora)}&select=cliente_id,nivel_risco`, { headers: SHb2 }).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${SB_URL}/rest/v1/carteira_demandas?gestora=eq.${encodeURIComponent(gestora)}&status=eq.Aceito&criado_em=gte.${ini}&criado_em=lt.${fim}&select=id,servico_proposto,valor_primeiro_mes`, { headers: SHb2 }).then(r => r.ok ? r.json() : []).catch(() => [])
+    ]);
+
+    const totalCli = (rCli||[]).length;
+    const contatadosIds = new Set((rContatos||[]).map(c => c.cliente_id));
+    const contatadosNoMes = contatadosIds.size;
+    const pctContato = totalCli > 0 ? Math.round((contatadosNoMes / totalCli) * 100) : 0;
+    const comMapa = new Set((rMapas||[]).map(m => m.cliente_id)).size;
+    const novasDemandas = (rDemandas||[]).length;
+    const receitaNovasDemandas = (rDemandas||[]).reduce((s, d) => s + (d.valor_primeiro_mes || 0), 0);
+
+    return res.status(200).json({
+      gestora, mes,
+      total_clientes: totalCli,
+      contato_proativo: { contatados: contatadosNoMes, total: totalCli, percentual: pctContato, meta: 80, atingido: pctContato >= 80 },
+      mapa_preenchido: { clientes_com_mapa: comMapa, total: totalCli, percentual: totalCli > 0 ? Math.round(comMapa/totalCli*100) : 0, atingido: comMapa >= totalCli * 0.8 },
+      novas_demandas: { quantidade: novasDemandas, receita_estimada: receitaNovasDemandas, atingido: novasDemandas >= 2 },
+      clientes_contatados: [...contatadosIds]
+    });
+  }
+
+  // ── Upsert de configurações de marketing (admin only) ────────────
+  if (body.action === 'upsert_config') {
+    if (!usuarioAtual.is_admin) return res.status(403).json({ erro: 'Acesso negado.' });
+    const { chave, valor } = body;
+    if (!chave) return res.status(400).json({ erro: 'chave obrigatória.' });
+    const SHup = {
+      apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=minimal,resolution=merge-duplicates'
+    };
+    const r = await fetch(`${SB_URL}/rest/v1/marketing_config`, {
+      method: 'POST', headers: SHup,
+      body: JSON.stringify({ chave, valor, atualizado_em: new Date().toISOString() })
+    });
+    if (!r.ok) {
+      const err = await r.text().catch(() => '');
+      return res.status(r.status).json({ erro: 'Erro ao salvar configuração.', detalhe: err });
+    }
+    return res.status(200).json({ ok: true });
   }
 
   // ── 2. Validar tabela e operação ─────────────────────────────────

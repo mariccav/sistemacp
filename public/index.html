@@ -93,7 +93,7 @@ canvas{display:block;width:100%;height:100%;}
   <div class="px-8 pb-4">
     <p class="font-label-caps text-[10px] text-on-surface-variant opacity-60 uppercase tracking-[0.2em]">Fluxo Operacional</p>
   </div>
-  <a class="px-8 py-3 flex items-center space-x-4 text-primary bg-surface-container-high/40 border-r-2 border-primary" href="/">
+  <a class="px-8 py-3 flex items-center space-x-4 text-primary bg-surface-container-high/40 border-r-2 border-primary" href="/dashboard.html">
     <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">dashboard</span>
     <span class="font-label-caps text-[11px] uppercase tracking-wider">Dashboard</span>
   </a>
@@ -101,10 +101,7 @@ canvas{display:block;width:100%;height:100%;}
     <span class="material-symbols-outlined">calendar_month</span>
     <span class="font-label-caps text-[11px] uppercase tracking-wider">Agenda</span>
   </a>
-  <a class="px-8 py-3 flex items-center space-x-4 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" href="/publicacoes.html">
-    <span class="material-symbols-outlined">newspaper</span>
-    <span class="font-label-caps text-[11px] uppercase tracking-wider">Publicações</span>
-  </a>
+
   <a class="px-8 py-3 flex items-center space-x-4 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" href="/processos.html">
     <span class="material-symbols-outlined">gavel</span>
     <span class="font-label-caps text-[11px] uppercase tracking-wider">Processos</span>
@@ -124,6 +121,18 @@ canvas{display:block;width:100%;height:100%;}
   <a class="px-8 py-3 flex items-center space-x-4 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" href="/crm.html">
     <span class="material-symbols-outlined">group</span>
     <span class="font-label-caps text-[11px] uppercase tracking-wider">CRM Jurídico</span>
+  </a>
+  <a class="px-8 py-3 flex items-center space-x-4 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" href="/captacao.html">
+    <span class="material-symbols-outlined">campaign</span>
+    <span class="font-label-caps text-[11px] uppercase tracking-wider">Captação</span>
+  </a>
+  <a class="px-8 py-3 flex items-center space-x-4 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" href="/artigos.html">
+    <span class="material-symbols-outlined">article</span>
+    <span class="font-label-caps text-[11px] uppercase tracking-wider">Artigos do site</span>
+  </a>
+  <a class="px-8 py-3 flex items-center space-x-4 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" href="/carteiras.html">
+    <span class="material-symbols-outlined">group_work</span>
+    <span class="font-label-caps text-[11px] uppercase tracking-wider">Carteiras</span>
   </a>
   <a class="px-8 py-3 flex items-center space-x-4 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" href="/transacao.html">
     <span class="material-symbols-outlined">handshake</span>
@@ -239,11 +248,6 @@ canvas{display:block;width:100%;height:100%;}
         <p class="text-on-surface-variant text-sm leading-relaxed opacity-80">Histórico completo por processo — publicações, diligências, reuniões e movimentações.</p>
       </div>
 
-      <div class="animate-fade-in-up bg-surface border border-outline-variant p-6 card-hover transition-all duration-300 cursor-pointer" style="animation-delay:.37s" onclick="location.href='/publicacoes.html'">
-        <span class="material-symbols-outlined text-primary text-3xl mb-6">newspaper</span>
-        <h4 class="font-playfair text-on-surface text-xl mb-2 tracking-wide font-medium">Publicações</h4>
-        <p class="text-on-surface-variant text-sm leading-relaxed opacity-80">Recorte Digital OAB/BA — publicações capturadas automaticamente, convertíveis em tarefas.</p>
-      </div>
 
       <div class="animate-fade-in-up bg-surface border border-outline-variant p-6 card-hover transition-all duration-300 cursor-pointer" style="animation-delay:.39s" onclick="location.href='/agenda.html'">
         <span class="material-symbols-outlined text-primary text-3xl mb-6">calendar_month</span>
@@ -362,7 +366,7 @@ canvas{display:block;width:100%;height:100%;}
       <div class="space-y-1.5">
         <p class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-widest font-semibold">Mariana Pinheiro — OAB/BA nº 49.675</p>
         <p class="font-playfair text-xl text-primary italic font-medium pt-2">A excelência está no nosso DNA.</p>
-        <p class="font-label-caps text-[10px] text-on-surface-variant mt-2">(71) 99129-2322 · mariana@cavalcantepinheiroadv.com.br</p>
+        <p class="font-label-caps text-[10px] text-on-surface-variant mt-2">(71) 99110-2804 · mariana@cavalcantepinheiroadv.com.br</p>
         <p class="font-label-caps text-[10px] text-on-surface-variant">Empresarial Mundo Plaza, sala 1006 · Caminho das Árvores · Salvador/BA</p>
       </div>
     </div>
@@ -390,10 +394,14 @@ canvas{display:block;width:100%;height:100%;}
     <span class="material-symbols-outlined">group</span>
     <span class="font-label-caps text-[9px] font-bold">CRM</span>
   </a>
-  <button onclick="abrirGestao()" class="flex flex-col items-center space-y-1 text-on-surface-variant">
-    <span class="material-symbols-outlined">lock</span>
-    <span class="font-label-caps text-[9px] font-bold">Gestão</span>
-  </button>
+  <a href="/captacao.html" class="flex flex-col items-center space-y-1 text-on-surface-variant">
+    <span class="material-symbols-outlined">campaign</span>
+    <span class="font-label-caps text-[9px] font-bold">Captação</span>
+  </a>
+  <a href="/artigos.html" class="flex flex-col items-center space-y-1 text-on-surface-variant">
+    <span class="material-symbols-outlined">article</span>
+    <span class="font-label-caps text-[9px] font-bold">Artigos</span>
+  </a>
 </div>
 
 <!-- ══════════════════════════════════════════
@@ -426,6 +434,7 @@ canvas{display:block;width:100%;height:100%;}
     <button class="gtab" id="gtab-aovivo" onclick="gtab('aovivo')">Ao Vivo</button>
     <button class="gtab" id="gtab-fin" onclick="gtab('fin')">Financeiro</button>
     <button class="gtab" id="gtab-contratos" onclick="gtab('contratos')">Contratos</button>
+    <button class="gtab" id="gtab-comercial" onclick="gtab('comercial')">Comercial</button>
   </div>
   <div style="max-width:960px;margin:0 auto;padding:28px 36px 40px;">
     <div id="gpanel-prod">
@@ -481,6 +490,9 @@ canvas{display:block;width:100%;height:100%;}
           <tbody id="gc-body"><tr><td colspan="8" style="text-align:center;color:#ac9b7c;padding:20px;">Carregando...</td></tr></tbody>
         </table>
       </div>
+    </div>
+    <div id="gpanel-comercial" style="display:none;margin:-28px -36px -40px;">
+      <iframe id="gframe-comercial" title="Comercial e funis" style="width:100%;height:calc(100vh - 120px);border:0;display:block;background:#063327;"></iframe>
     </div>
     <div id="gpanel-fin" style="display:none;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
@@ -680,7 +692,8 @@ function fecharPainel() {
 }
 function gtab(id) {
   if(id==='contratos') carregarContratosGestao();
-  ['prod','aovivo','fin','contratos'].forEach(t => {
+  if(id==='comercial') { const f=document.getElementById('gframe-comercial'); if(!f.src) f.src='/funis.html?embed=1'; }
+  ['prod','aovivo','fin','contratos','comercial'].forEach(t => {
     document.getElementById('gpanel-'+t).style.display = t===id ? 'block' : 'none';
     document.getElementById('gtab-'+t).classList.toggle('active', t===id);
   });

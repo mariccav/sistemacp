@@ -1,1 +1,64 @@
-{}
+{
+  "rewrites": [
+    {
+      "source": "/api/captura",
+      "destination": "/api/db?rota=captura"
+    },
+    {
+      "source": "/api/relatorio",
+      "destination": "/api/db?rota=relatorio"
+    },
+    {
+      "source": "/api/briefing",
+      "destination": "/api/db?rota=briefing"
+    },
+    {
+      "source": "/api/briefing-envio",
+      "destination": "/api/db?rota=briefing-envio"
+    },
+    {
+      "source": "/api/posvenda",
+      "destination": "/api/db?rota=posvenda"
+    },
+    {
+      "source": "/api/docs",
+      "destination": "/api/db?rota=docs"
+    },
+    {
+      "source": "/api/artigos",
+      "destination": "/api/db?rota=artigos"
+    },
+    {
+      "source": "/api/artigos-pautas",
+      "destination": "/api/db?rota=artigos-pautas"
+    },
+    {
+      "source": "/api/artigos-redigir",
+      "destination": "/api/db?rota=artigos-redigir"
+    }
+  ],
+  "functions": {
+    "api/db.js": {
+      "maxDuration": 300,
+      "includeFiles": "api/_docs/**"
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/briefing-envio",
+      "schedule": "0 9 * * 1-5"
+    },
+    {
+      "path": "/api/artigos-pautas",
+      "schedule": "0 6 * * 1-5"
+    },
+    {
+      "path": "/api/artigos-redigir",
+      "schedule": "0 7 * * 1-5"
+    },
+    {
+      "path": "/api/artigos-redigir?segunda=1",
+      "schedule": "0 8 * * 1-5"
+    }
+  ]
+}

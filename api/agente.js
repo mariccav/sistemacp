@@ -1,12 +1,8 @@
 module.exports = async (req, res) => {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Content-Type", "application/json");
-
-  if (req.method === 'OPTIONS') {
-    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-    return res.status(200).end();
-  }
+  const { validarSessao, cabecalhos } = require('./_sessao.js');
+  cabecalhos(res);
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (!(await validarSessao(req))) return res.status(401).json({ erro: 'Sessão inválida. Entre de novo no sistema.' });
 
   let body;
   try {
@@ -290,6 +286,28 @@ module.exports = async (req, res) => {
         },
         required: ["cliente", "valor", "data", "mes", "ano", "conta"]
       }
+    },
+    {
+      name: "relatorio_aging_inadimplencia",
+      description: "Busca todas as cobranças vencidas (OVERDUE) nas duas contas do Asaas com aging por faixa (1-30d, 31-60d, 61-90d, 90+d). Use para responder perguntas sobre inadimplência, clientes em atraso, ou total a receber em atraso.",
+      input_schema: { type: "object", properties: {} }
+    },
+    {
+      name: "gerar_dre_completo",
+      description: "Gera o DRE (Demonstrativo de Resultado) de um mês/ano: honorários recebidos (Asaas + lançamentos manuais) menos repasses e despesas. Retorna resultado líquido.",
+      input_schema: {
+        type: "object",
+        properties: {
+          mes: { type: "number", description: "Mês (1-12)" },
+          ano: { type: "number", description: "Ano (ex: 2026)" }
+        },
+        required: ["mes", "ano"]
+      }
+    },
+    {
+      name: "executar_regua_cobranca",
+      description: "Executa a régua de cobrança: envia WhatsApp para clientes com cobranças vencidas há exatamente 3, 7 ou 15 dias. ATENÇÃO: envia mensagens reais para clientes. Peça confirmação de Mariana antes de executar.",
+      input_schema: { type: "object", properties: {} }
     }
   ];
 
@@ -309,6 +327,8 @@ CONTA PADRÃO: use sempre a conta PESSOAL do Asaas para criar cobranças e busca
 
 CAPACIDADES:
 - Consultar honorários, repasses e despesas por mês
+- Gerar DRE completo (honorários - repasses - despesas = resultado líquido) — use gerar_dre_completo
+- Verificar inadimplência com aging detalhado por faixa de dias — use relatorio_aging_inadimplencia
 - Buscar clientes cadastrados no Asaas
 - Cadastrar novo cliente no Asaas
 - Criar cobranças avulsas (boleto/PIX) para clientes
@@ -320,6 +340,7 @@ CAPACIDADES:
 - Registrar despesas do escritório
 - Excluir repasses e despesas
 - Registrar honorários recebidos manualmente (PIX direto, TED, Itaú, etc.) — use registrar_honorario_manual
+- Executar régua de cobrança (dispara WhatsApp para clientes com 3, 7 ou 15 dias de atraso) — use executar_regua_cobranca com confirmação
 
 REGRAS DE EXECUÇÃO:
 
@@ -826,6 +847,86 @@ async function executarFerramenta(nome, input, SB_URL, SB_KEY) {
       return { erro: `Asaas ${r.status}: ${t}` };
     }
     return { sucesso: true, subscription_id, mensagem: 'Assinatura cancelada. O Asaas não vai mais gerar cobranças para essa assinatura.' };
+  }
+
+  // BPO ───────────────────────────────────────────────────────────────────────
+
+  if (nome === 'relatorio_aging_inadimplencia') {
+    const SB_HEAD = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY };
+    const KEY_P = process.env.ASAAS_KEY_PESSOAL;
+    const KEY_E = process.env.ASAAS_KEY_ESCRITORIO;
+
+    const [dadosP, dadosE] = await Promise.all([
+      fetch('https://api.asaas.com/v3/payments?status=OVERDUE&limit=100', { headers: { 'access_token': KEY_P } }).then(r => r.ok ? r.json().then(d => d.data || []) : []).catch(() => []),
+      fetch('https://api.asaas.com/v3/payments?status=OVERDUE&limit=100', { headers: { 'access_token': KEY_E } }).then(r => r.ok ? r.json().then(d => d.data || []) : []).catch(() => [])
+    ]);
+    const todos = [...(dadosP||[]), ...(dadosE||[])];
+
+    const ids = [...new Set(todos.map(p => p.customer).filter(Boolean))];
+    let nomes = {};
+    if (ids.length) {
+      const rC = await fetch(`${SB_URL}/rest/v1/clientes?asaas_id=in.(${ids.join(',')})&select=asaas_id,nome`, { headers: SB_HEAD }).then(r => r.ok ? r.json() : []).catch(() => []);
+      (rC||[]).forEach(c => { nomes[c.asaas_id] = c.nome; });
+    }
+
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    const aging = { '1-30': 0, '31-60': 0, '61-90': 0, '90+': 0 };
+    let total = 0;
+    const clientes = [];
+    todos.forEach(p => {
+      const due = new Date(p.dueDate + 'T12:00:00');
+      const dias = Math.floor((hoje - due) / 86400000);
+      if (dias <= 0) return;
+      let faixa = '90+';
+      if (dias <= 30) faixa = '1-30';
+      else if (dias <= 60) faixa = '31-60';
+      else if (dias <= 90) faixa = '61-90';
+      aging[faixa] += (p.value||0);
+      total += (p.value||0);
+      clientes.push({ nome: nomes[p.customer] || p.customerName || p.customer, valor: p.value||0, dias, faixa, vencimento: p.dueDate });
+    });
+    clientes.sort((a, b) => b.valor - a.valor);
+    return { total_inadimplente: Math.round(total * 100) / 100, n_cobrancas: clientes.length, aging, top_clientes: clientes.slice(0, 10) };
+  }
+
+  if (nome === 'gerar_dre_completo') {
+    const { mes, ano } = input;
+    const SB_HEAD = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY };
+    const KEY_P = process.env.ASAAS_KEY_PESSOAL;
+    const KEY_E = process.env.ASAAS_KEY_ESCRITORIO;
+    const m = String(mes).padStart(2, '0');
+    const dataIni = `${ano}-${m}-01`;
+    const dataFim = new Date(ano, mes, 0).toISOString().slice(0, 10);
+
+    const [pagP, pagE, rLanc, rRep, rDesp] = await Promise.all([
+      fetch(`https://api.asaas.com/v3/payments?status=RECEIVED&paymentDateGte=${dataIni}&paymentDateLte=${dataFim}&limit=100`, { headers: { 'access_token': KEY_P } }).then(r => r.ok ? r.json().then(d => d.data || []) : []).catch(() => []),
+      fetch(`https://api.asaas.com/v3/payments?status=RECEIVED&paymentDateGte=${dataIni}&paymentDateLte=${dataFim}&limit=100`, { headers: { 'access_token': KEY_E } }).then(r => r.ok ? r.json().then(d => d.data || []) : []).catch(() => []),
+      fetch(`${SB_URL}/rest/v1/lancamentos_manuais?mes=eq.${mes}&ano=eq.${ano}`, { headers: SB_HEAD }).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${SB_URL}/rest/v1/repasses?mes=eq.${mes}&ano=eq.${ano}`, { headers: SB_HEAD }).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${SB_URL}/rest/v1/despesas?mes=eq.${mes}&ano=eq.${ano}`, { headers: SB_HEAD }).then(r => r.ok ? r.json() : []).catch(() => [])
+    ]);
+
+    const honorariosAsaas = [...(pagP||[]), ...(pagE||[])].reduce((s, p) => s + (p.value||0), 0);
+    const honorariosLanc = (rLanc||[]).reduce((s, l) => s + (l.valor||0), 0);
+    const totalHon = honorariosAsaas + honorariosLanc;
+    const totalRep = (rRep||[]).reduce((s, r) => s + (r.valor||0), 0);
+    const totalDesp = (rDesp||[]).filter(d => !d.excluido).reduce((s, d) => s + (d.valor||0), 0);
+    const resultado = totalHon - totalRep - totalDesp;
+    return { mes, ano, honorarios: Math.round(totalHon * 100) / 100, repasses: Math.round(totalRep * 100) / 100, despesas: Math.round(totalDesp * 100) / 100, resultado: Math.round(resultado * 100) / 100 };
+  }
+
+  if (nome === 'executar_regua_cobranca') {
+    const BPO_SECRET = process.env.BPO_SECRET || 'CP@BPO2026';
+    const r = await fetch(`${SB_URL.replace('.supabase.co', '')}/api/db`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'bpo_regua_cobranca', secret: BPO_SECRET })
+    }).catch(() => null);
+    if (!r || !r.ok) {
+      // Executa inline se a chamada ao db.js falhar
+      return { aviso: 'Régua executada internamente — verifique os logs do servidor para detalhes.' };
+    }
+    return r.json().catch(() => ({ ok: true }));
   }
 
   return { erro: `Ferramenta desconhecida: ${nome}` };

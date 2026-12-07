@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <script src="/auth.js"></script>
 <script src="/db-client.js"></script>
+<script src="/assistentes.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#1f3e3c">
@@ -63,7 +64,7 @@ header p{font-size:11px;color:var(--bege);margin-top:2px;}
 .kanban-col-header{background:var(--v1);color:#fff;padding:10px 14px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:center;}
 .kanban-col-header .col-title{font-size:12px;font-weight:700;letter-spacing:.3px;}
 .kanban-col-header .col-count{background:rgba(255,255,255,.2);border-radius:20px;padding:2px 8px;font-size:11px;}
-.kanban-body{background:#fff;border:1px solid rgba(167,168,151,.2);border-top:none;border-radius:0 0 10px 10px;min-height:400px;padding:10px 8px;display:flex;flex-direction:column;gap:8px;}
+.kanban-body{background:#fff;border:1px solid rgba(167,168,151,.2);border-top:none;border-radius:0 0 10px 10px;min-height:400px;max-height:70vh;overflow-y:auto;padding:10px 8px;display:flex;flex-direction:column;gap:8px;}
 .kanban-body.drag-over{background:#f0f9f8;border-color:var(--v2);}
 
 /* CARD DO LEAD */
@@ -143,6 +144,25 @@ textarea.field-input{resize:vertical;min-height:80px;}
 .modal{background:#fff;border-radius:20px;padding:32px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);}
 .modal h2{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--v1);margin-bottom:20px;}
 .modal-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+/* Listas por funil */
+.painel-lista{background:#fff;border:1px solid rgba(167,168,151,.35);border-radius:14px;padding:14px 16px;margin-bottom:18px}
+.painel-lista .pl-topo{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.painel-lista .pl-titulo{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--v1)}
+.painel-lista .pl-sub{font-size:11px;color:#6b7b77}
+.painel-lista .pl-etapas{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.painel-lista .pl-e{background:#f2fdff;border-radius:10px;padding:8px 10px;min-width:0}
+.painel-lista .pl-e b{display:block;font-size:20px;font-variant-numeric:tabular-nums;color:var(--v1)}
+.painel-lista .pl-e span{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#6b7b77;font-weight:700}
+.painel-lista .pl-e i{display:block;font-style:normal;font-size:11px;color:#2a8f6e;font-weight:700}
+.painel-lista .pl-e.alerta b{color:#b45309}
+.painel-lista .pl-rodape{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:12px;color:#6b7b77}
+.imp-dica{font-size:11px;color:#6b7b77;margin:-6px 0 14px;line-height:1.5}
+.imp-resumo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.imp-resumo div{background:#f2fdff;border-radius:10px;padding:10px 12px;font-size:12px;color:#5b6b68}
+.imp-resumo b{display:block;font-size:20px;color:var(--v1);font-variant-numeric:tabular-nums}
+.imp-resumo .ok b{color:#2a8f6e}.imp-resumo .at b{color:#b45309}
+.imp-aviso{font-size:12px;background:#fff8ec;border:1px solid #f1d9a8;color:#7a5410;border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.5}
+@media(max-width:760px){.painel-lista .pl-etapas{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .modal-row.full{grid-template-columns:1fr;}
 .modal-label{font-size:10px;color:var(--bege);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:4px;}
 .modal-input{width:100%;padding:9px 12px;border:1px solid rgba(167,168,151,.4);border-radius:8px;font-family:'Nunito',sans-serif;font-size:13px;color:var(--v1);outline:none;}
@@ -191,7 +211,7 @@ textarea.field-input{resize:vertical;min-height:80px;}
     <p>Cavalcante Pinheiro Advocacia · Gestão de Leads e Transações</p>
   </div>
   <a href="/agente-cobranca.html" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;padding:6px 14px;border-radius:7px;font-size:12px;font-weight:700;text-decoration:none;margin-right:8px;">🤖 Agente de Cobrança</a>
-  <a href="/" class="hd-back">← Voltar ao sistema</a>
+  <a href="/dashboard.html" class="hd-back">← Dashboard</a>
 </header>
 
 <div class="main">
@@ -200,7 +220,6 @@ textarea.field-input{resize:vertical;min-height:80px;}
   <div class="kpi-row" id="kpi-row">
     <div class="kpi"><div class="kpi-lbl">Total de Leads</div><div class="kpi-val" id="kpi-total">—</div><div class="kpi-sub">no pipeline</div></div>
     <div class="kpi"><div class="kpi-lbl">Valor Total</div><div class="kpi-val" id="kpi-valor">—</div><div class="kpi-sub">dívida em negociação</div></div>
-    <div class="kpi alerta"><div class="kpi-lbl">Follow-ups Vencidos</div><div class="kpi-val" id="kpi-vencidos">—</div><div class="kpi-sub">precisam de atenção</div></div>
     <div class="kpi"><div class="kpi-lbl">Convertidos</div><div class="kpi-val" id="kpi-convertidos">—</div><div class="kpi-sub">este mês</div></div>
     <div class="kpi"><div class="kpi-lbl">Taxa de Conversão</div><div class="kpi-val" id="kpi-taxa">—</div><div class="kpi-sub">do total do pipeline</div></div>
   </div>
@@ -233,13 +252,26 @@ textarea.field-input{resize:vertical;min-height:80px;}
       <option>MEI</option><option>ME</option><option>EPP</option>
       <option>Médio</option><option>Grande</option>
     </select>
+    <select class="filter-select" id="f-funil" onchange="aoTrocarFunil()" aria-label="Funil">
+      <option value="">Todos os funis</option><option>Transação tributária</option><option>Equiparação hospitalar</option><option>Recuperação de créditos</option><option>Planejamento tributário</option><option>Execução fiscal e defesa</option><option>Simples Nacional</option><option>Contencioso e defesas administrativas</option><option>Exclusão ISS base PIS/COFINS</option><option>Outro</option><option value="__sem">Sem funil</option>
+    </select>
+    <select class="filter-select" id="f-lista" onchange="filtrar()" aria-label="Lista">
+      <option value="">Todas as listas</option>
+    </select>
     <div class="toggle-view">
       <button id="btn-kanban" class="active" onclick="setView('kanban')">⊞ Kanban</button>
       <button id="btn-lista" onclick="setView('lista')">☰ Lista</button>
     </div>
-    <button class="btn btn-outline" onclick="abrirImport()">↑ Importar</button>
+    <button class="btn btn-outline" onclick="abrirFila()">Fila de abordagem</button>
+    <button class="btn btn-outline" onclick="abrirOrganizar()">Organizar listas</button>
+    <button class="btn btn-outline" onclick="exportarLeads()">↓ Exportar</button>
+    <button class="btn btn-outline" onclick="abrirImport()">↑ Importar lista</button>
     <button class="btn btn-primary" onclick="abrirNovoLead()">+ Novo Lead</button>
   </div>
+
+  <!-- PAINEL DA LISTA / FUNIL ESCOLHIDO -->
+  <div class="painel-lista" id="painel-lista" hidden></div>
+  <datalist id="dl-listas"></datalist>
 
   <!-- KANBAN -->
   <div class="kanban-wrap" id="view-kanban">
@@ -252,7 +284,7 @@ textarea.field-input{resize:vertical;min-height:80px;}
       <thead>
         <tr>
           <th>Empresa</th><th>CNPJ</th><th>Dívida</th><th>Score</th>
-          <th>Setor</th><th>Etapa</th><th>Responsável</th><th>Follow-up</th>
+          <th>Funil · Lista</th><th>Etapa</th><th>Responsável</th><th>Follow-up</th>
         </tr>
       </thead>
       <tbody id="lista-body"></tbody>
@@ -294,7 +326,7 @@ textarea.field-input{resize:vertical;min-height:80px;}
     <button class="painel-tab" onclick="ptab(this,'pt-contatos')">Contatos</button>
     <button class="painel-tab" onclick="ptab(this,'pt-historico')">Histórico</button>
     <button class="painel-tab" onclick="ptab(this,'pt-followups')">Follow-ups</button>
-    <button class="painel-tab" onclick="ptab(this,'pt-natalia')" style="color:#2b6052;font-weight:700;">Natalia ✦</button>
+    <button class="painel-tab" onclick="ptab(this,'pt-natalia')" style="color:#2b6052;font-weight:700;">Assistentes ✦</button>
   </div>
   <div class="painel-body">
     <div id="pt-dados"></div>
@@ -309,6 +341,34 @@ textarea.field-input{resize:vertical;min-height:80px;}
 </div>
 
 <!-- MODAL NOVO LEAD -->
+<!-- FILA DE ABORDAGEM: um lead por vez, sem disparo em massa -->
+<div class="modal-bg" id="mod-fila">
+  <div class="modal" style="max-width:620px">
+    <h2>Fila de abordagem</h2>
+    <p id="fila-contador" style="font-size:12px;color:var(--bege);margin:-6px 0 14px"></p>
+    <div id="fila-card" style="border:1px solid rgba(167,168,151,.35);border-radius:12px;padding:16px;margin-bottom:14px"></div>
+    <details style="margin-bottom:6px">
+      <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--v2)">Mensagem e limite diário</summary>
+      <div style="margin-top:10px">
+        <label class="modal-label" for="fila-msg" id="fila-msg-rot">Mensagem (use {empresa} e {saudacao})</label>
+        <textarea class="modal-input" id="fila-msg" rows="6" oninput="salvarConfigFila()"></textarea>
+        <p style="font-size:11px;color:#8a9a96;margin-top:4px">Texto provisório até a revisão da Vera. Mantenha a frase final para quem não quiser receber mensagens. Com uma lista escolhida no filtro, a mensagem fica salva para essa lista e vale para toda a equipe.</p>
+        <label class="modal-label" for="fila-limite" style="margin-top:10px">Limite por dia</label>
+        <input class="modal-input" id="fila-limite" type="number" min="1" max="80" style="max-width:120px" oninput="salvarConfigFila()">
+      </div>
+    </details>
+    <div id="fila-extra" style="display:none;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <button class="btn btn-outline" id="fila-prox" style="font-size:12px;padding:6px 12px" onclick="filaProximoContato()">Número errado ou sem WhatsApp → próximo contato</button>
+      <button class="btn btn-outline" style="font-size:12px;padding:6px 12px;color:#b42318;border-color:#f3c3bd" onclick="filaNaoContatar()">Pediu para não ser contatado</button>
+    </div>
+    <div class="modal-actions" style="flex-wrap:wrap">
+      <button class="btn btn-outline" onclick="fecharModal('mod-fila')">Fechar</button>
+      <button class="btn btn-outline" onclick="pularFila()">Pular</button>
+      <button class="btn btn-primary" id="fila-btn" onclick="abordarFila()">Abrir WhatsApp e marcar abordado</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-bg" id="mod-lead">
   <div class="modal">
     <h2 id="mod-lead-titulo">Novo Lead</h2>
@@ -382,6 +442,25 @@ textarea.field-input{resize:vertical;min-height:80px;}
         </select>
       </div>
       <div>
+        <label class="modal-label">Produto</label>
+        <select class="modal-input" id="nl-produto">
+          <option value="">Selecione...</option>
+          <option>Transação tributária</option>
+          <option>Equiparação hospitalar</option>
+          <option>Recuperação de créditos</option>
+          <option>Planejamento tributário</option>
+          <option>Execução fiscal e defesa</option>
+          <option>Simples Nacional</option>
+          <option>Contencioso e defesas administrativas</option>
+          <option>Exclusão ISS base PIS/COFINS</option>
+          <option>Outro</option>
+        </select>
+      </div>
+      <div>
+        <label class="modal-label" for="nl-lista">Lista</label>
+        <input class="modal-input" id="nl-lista" list="dl-listas" placeholder="Ex.: Indicações · out/2026" autocomplete="off">
+      </div>
+      <div>
         <label class="modal-label">Origem</label>
         <select class="modal-input" id="nl-origem">
           <option value="captacao_ativa">Captação Ativa</option>
@@ -423,20 +502,32 @@ textarea.field-input{resize:vertical;min-height:80px;}
 <!-- MODAL IMPORTAR -->
 <div class="modal-bg" id="mod-import">
   <div class="modal" style="max-width:640px">
-    <h2>Importar Planilha</h2>
+    <h2>Importar lista</h2>
     <div class="import-steps">
       <div class="import-step active" id="ist-1">1 · Arquivo</div>
       <div class="import-step" id="ist-2">2 · Prévia</div>
       <div class="import-step" id="ist-3">3 · Importando</div>
     </div>
     <div id="import-step-1">
+      <div class="modal-row">
+        <div>
+          <label class="modal-label" for="imp-funil">Funil *</label>
+          <select class="modal-input" id="imp-funil"><option value="">Escolha o funil...</option><option>Transação tributária</option><option>Equiparação hospitalar</option><option>Recuperação de créditos</option><option>Planejamento tributário</option><option>Execução fiscal e defesa</option><option>Simples Nacional</option><option>Contencioso e defesas administrativas</option><option>Exclusão ISS base PIS/COFINS</option><option>Outro</option></select>
+        </div>
+        <div>
+          <label class="modal-label" for="imp-lista">Nome da lista *</label>
+          <input class="modal-input" id="imp-lista" list="dl-listas" placeholder="Ex.: Clínicas Salvador · out/2026" autocomplete="off">
+        </div>
+      </div>
+      <p class="imp-dica">Cada planilha vira uma lista com nome próprio dentro do funil escolhido. Para somar empresas a uma lista que já existe, escolha o mesmo nome na sugestão.</p>
       <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()"
            ondragover="event.preventDefault();this.classList.add('over')"
            ondragleave="this.classList.remove('over')"
            ondrop="onDrop(event)">
         <div style="font-size:32px">📂</div>
         <p><strong>Clique ou arraste</strong> um arquivo .xlsx ou .csv</p>
-        <p style="font-size:11px;margin-top:4px">Colunas esperadas: CNPJ, Nome / Razão Social, Valor da Dívida, Score, Setor, Porte, Modalidade, Argumento</p>
+        <p style="font-size:11px;margin-top:4px">CNPJ é obrigatório. Também leio: Razão Social, Nome Fantasia, Telefone, Celular ou WhatsApp, E-mail, Setor, Porte, Valor da Dívida, Score, Modalidade, Produto e Argumento.</p>
+        <p style="font-size:11px;margin-top:8px"><a href="#" onclick="baixarModelo();return false" style="color:var(--verde-md,#2b5050);text-decoration:underline">Baixar modelo de planilha</a> com todas as colunas aceitas</p>
       </div>
       <input type="file" id="file-input" accept=".xlsx,.csv" style="display:none" onchange="lerArquivo(this.files[0])">
       <div class="modal-row" style="margin-top:16px">
@@ -458,7 +549,8 @@ textarea.field-input{resize:vertical;min-height:80px;}
       </div>
     </div>
     <div id="import-step-2" style="display:none">
-      <p style="font-size:13px;color:var(--bege);margin-bottom:12px">Prévia das primeiras 5 linhas:</p>
+      <div id="imp-resumo"></div>
+      <p style="font-size:13px;color:var(--bege);margin-bottom:12px">Prévia das primeiras 5 empresas novas:</p>
       <div style="overflow-x:auto"><table class="preview-table" id="preview-table"></table></div>
       <p style="font-size:12px;color:var(--bege);margin-top:12px" id="imp-total-preview"></p>
       <div class="modal-actions">
@@ -469,9 +561,33 @@ textarea.field-input{resize:vertical;min-height:80px;}
     <div id="import-step-3" style="display:none">
       <div class="progress-bar"><div class="progress-fill" id="imp-progress" style="width:0%"></div></div>
       <p style="text-align:center;font-size:13px;color:var(--bege)" id="imp-status">Preparando...</p>
+      <div id="imp-final" style="display:none"></div>
     </div>
     <div class="modal-actions" id="imp-actions-1">
       <button class="btn btn-outline" onclick="fecharModal('mod-import')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ORGANIZAR LISTAS: aplica funil/lista aos leads que estão aparecendo -->
+<div class="modal-bg" id="mod-organizar">
+  <div class="modal" style="max-width:520px">
+    <h2>Organizar listas</h2>
+    <p class="imp-dica" style="margin-top:0" id="org-alvo"></p>
+    <div class="modal-row">
+      <div>
+        <label class="modal-label" for="org-funil">Mover para o funil</label>
+        <select class="modal-input" id="org-funil"><option value="">Manter como está</option><option>Transação tributária</option><option>Equiparação hospitalar</option><option>Recuperação de créditos</option><option>Planejamento tributário</option><option>Execução fiscal e defesa</option><option>Simples Nacional</option><option>Contencioso e defesas administrativas</option><option>Exclusão ISS base PIS/COFINS</option><option>Outro</option></select>
+      </div>
+      <div>
+        <label class="modal-label" for="org-lista">Mover para a lista</label>
+        <input class="modal-input" id="org-lista" list="dl-listas" placeholder="Manter como está" autocomplete="off">
+      </div>
+    </div>
+    <p class="imp-dica">Dica: filtre primeiro (por etapa, porte, funil ou lista), confira os leads na tela e só então aplique.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="fecharModal('mod-organizar')">Cancelar</button>
+      <button class="btn btn-primary" id="org-btn" onclick="aplicarOrganizar()">Aplicar</button>
     </div>
   </div>
 </div>
@@ -587,6 +703,203 @@ function toast(msg, erro=false) {
 function fecharModal(id) { document.getElementById(id).classList.remove('show'); }
 function abrirModal(id)  { document.getElementById(id).classList.add('show'); }
 
+
+// ── FILA DE ABORDAGEM ─────────────────────────────────────────────────────────
+// Prospecção um a um: abre o WhatsApp do computador (número de prospecção) direto
+// na conversa, sem salvar contato, e registra a abordagem. Sem envio em massa.
+const FILA_MSG_PADRAO = 'Olá, {saudacao}! Sou a Mariana Barboza, da Cavalcante Pinheiro Advocacia, escritório dedicado ao Direito Tributário de empresas. Estou entrando em contato com a {empresa} para apresentar o nosso trabalho. Posso te enviar mais informações por aqui?\n\nSe preferir não receber mensagens, é só me avisar.';
+let filaIds = [], filaPos = 0, filaHoje = 0, filaPulados = new Set();
+let filaContatos = [], filaContatoSel = 0, filaContatosLead = null;
+const filaMsgsLista = {}; // mensagem por lista, lida de leads_listas (vale para toda a equipe)
+let filaSalvarTimer = null;
+const filaQuem = () => window.CP_USER?.nome || 'Mariana Barboza';
+// Mensagem: a da lista filtrada (compartilhada), senão a do funil (neste computador); o limite diário vale para o número todo
+function filaListaSel(){ const li = document.getElementById('f-lista')?.value || ''; return li && li !== '__sem' ? li : ''; }
+function filaChave(){ const f = funilFiltro(); return f && f !== '__sem' ? f : 'geral'; }
+function filaLerCfg(){ let c = {}; try { c = JSON.parse(localStorage.getItem('cp_fila_cfg') || '{}'); } catch {} return c; }
+function filaConfig(){
+  const c = filaLerCfg(), k = filaChave(), li = filaListaSel();
+  const msgLista = li ? filaMsgsLista[li] : '';
+  return { msg: msgLista || (c.msgs && c.msgs[k]) || c.msg || FILA_MSG_PADRAO, limite: Number(c.limite) || 50 };
+}
+async function carregarMsgLista(li){
+  if (!li || li in filaMsgsLista) return;
+  const r = await sbGet('leads_listas', `select=nome,mensagem_fila&nome=eq.${encodeURIComponent(li)}`);
+  filaMsgsLista[li] = (Array.isArray(r) && r[0]?.mensagem_fila) || '';
+}
+function salvarConfigFila(){
+  const c = filaLerCfg(), li = filaListaSel(), msg = document.getElementById('fila-msg').value;
+  c.limite = document.getElementById('fila-limite').value;
+  if (li) {
+    filaMsgsLista[li] = msg;
+    clearTimeout(filaSalvarTimer);
+    filaSalvarTimer = setTimeout(() => salvarMsgLista(li, msg), 900);
+  } else {
+    c.msgs = c.msgs || {};
+    c.msgs[filaChave()] = msg;
+  }
+  try { localStorage.setItem('cp_fila_cfg', JSON.stringify(c)); } catch {}
+  renderFila();
+}
+async function salvarMsgLista(li, msg){
+  const dados = { mensagem_fila: msg, atualizado_por: filaQuem(), updated_at: new Date().toISOString() };
+  try {
+    const r = await DB.update('leads_listas', `nome=eq.${encodeURIComponent(li)}`, dados);
+    if (!Array.isArray(r) || !r.length) await DB.insert('leads_listas', { nome: li, ...dados });
+  } catch (e) { toast('Mensagem da lista não foi salva no sistema: ' + e.message, true); }
+}
+function filaTelefone(l){
+  const d = String(l.telefone_receita || '').replace(/\D/g, '');
+  return d;
+}
+function filaCelular(d){
+  const n = d.startsWith('55') && d.length > 11 ? d.slice(2) : d;
+  return n.length === 11 && n[2] === '9'; // DDD + 9 + 8 dígitos
+}
+// Contatos do lead para a fila: telefone principal da empresa + sócios com número, na ordem da lista
+async function carregarContatosFila(l){
+  if (filaContatosLead === l.id) return;
+  // "ordem" vem da migração de prospecção; se ela ainda não rodou, ordena só pelo principal
+  const cs = await DB.get('leads_contatos', `lead_id=eq.${l.id}&order=ordem.asc.nullslast,is_principal.desc`)
+    .catch(() => sbGet('leads_contatos', `lead_id=eq.${l.id}&order=is_principal.desc`));
+  const lista = [], vistos = new Set();
+  const add = (nome, cargo, num, extra) => {
+    const d = String(num || '').replace(/\D/g, '');
+    if (d.length < 10 || vistos.has(d)) return;
+    vistos.add(d); lista.push({ nome, cargo, tel: d, ...extra });
+  };
+  (Array.isArray(cs) ? cs : []).filter(c => !c.invalido).forEach(c => {
+    add(c.nome, c.cargo, c.whatsapp, { contato_id: c.id, score: c.score_celular });
+    add(c.nome, c.cargo, c.celular2, { contato_id: c.id });
+    add(c.nome, c.cargo, c.telefone, { contato_id: c.id });
+  });
+  // o número principal do lead entra na posição em que já aparece entre os sócios, senão por último
+  add(l.nome_fantasia || l.razao_social, 'Telefone principal', l.telefone_receita, {});
+  filaContatos = lista; filaContatoSel = 0; filaContatosLead = l.id;
+}
+function filaMensagem(l){
+  const empresa = l.nome_fantasia || l.razao_social || 'sua empresa';
+  const c = filaContatos[filaContatoSel];
+  const primeiro = c && c.contato_id ? String(c.nome || '').trim().split(/\s+/)[0] : '';
+  const nome = primeiro ? primeiro.charAt(0) + primeiro.slice(1).toLowerCase() : '';
+  return filaConfig().msg.replaceAll('{empresa}', empresa).replaceAll('{saudacao}', 'tudo bem').replaceAll('{nome}', nome);
+}
+async function abrirFila(){
+  await carregarMsgLista(filaListaSel());
+  const cfg = filaConfig();
+  document.getElementById('fila-msg').value = cfg.msg;
+  document.getElementById('fila-limite').value = cfg.limite;
+  const ini = new Date(); ini.setHours(0,0,0,0);
+  const hojeReg = await sbGet('leads_interacoes', `select=id&tipo=eq.whatsapp&criado_por=eq.${encodeURIComponent(filaQuem())}&descricao=like.Abordagem%20pela%20fila*&created_at=gte.${ini.toISOString()}`);
+  filaHoje = Array.isArray(hojeReg) ? hojeReg.length : 0;
+  filaIds = todosLeads.filter(l => l.etapa === 'novo' && !l.nao_contatar && filaTelefone(l) && !filaPulados.has(l.id) && (!l.responsavel || l.responsavel === filaQuem()) && noFunilELista(l))
+    .sort((a,b) => (Number(b.score)||0) - (Number(a.score)||0) || new Date(a.created_at) - new Date(b.created_at))
+    .map(l => l.id);
+  filaPos = 0; filaContatosLead = null;
+  await renderFila();
+  abrirModal('mod-fila');
+}
+async function renderFila(){
+  const cfg = filaConfig(), card = document.getElementById('fila-card'), btn = document.getElementById('fila-btn');
+  const li = filaListaSel();
+  const sel = [funilFiltro() === '__sem' ? 'Sem funil' : funilFiltro(), document.getElementById('f-lista').value === '__sem' ? 'Sem lista' : document.getElementById('f-lista').value].filter(Boolean).join(' · ') || 'Todos os funis e listas';
+  document.getElementById('fila-contador').textContent = `${sel} · Hoje: ${filaHoje} de ${cfg.limite} abordagens · ${Math.max(0, filaIds.length - filaPos)} na fila`;
+  document.getElementById('fila-msg-rot').textContent = 'Mensagem ' + (li ? 'da lista ' + li + ' (vale para toda a equipe)' : filaChave() === 'geral' ? 'geral' : 'do funil ' + filaChave()) + ' (use {empresa}, {nome} e {saudacao})';
+  const id = filaIds[filaPos], l = todosLeads.find(x => x.id === id);
+  const botoesExtra = document.getElementById('fila-extra');
+  if (filaHoje >= cfg.limite) { card.innerHTML = '<b>Limite do dia atingido.</b><br><span style="font-size:13px;color:#6b7b77">Para proteger o número, a fila volta amanhã.</span>'; btn.disabled = true; botoesExtra.style.display = 'none'; return; }
+  if (!l) { card.innerHTML = '<b>Fila vazia.</b><br><span style="font-size:13px;color:#6b7b77">Não há leads novos com telefone para abordar.</span>'; btn.disabled = true; botoesExtra.style.display = 'none'; return; }
+  await carregarContatosFila(l);
+  if (filaIds[filaPos] !== id) return; // a fila andou enquanto carregava
+  const c = filaContatos[filaContatoSel];
+  btn.disabled = !c; botoesExtra.style.display = 'flex';
+  document.getElementById('fila-prox').disabled = filaContatoSel >= filaContatos.length - 1;
+  const linha = (r, v) => v ? `<div style="font-size:13px;margin-top:3px"><span style="color:var(--bege);font-size:10px;text-transform:uppercase;letter-spacing:1px">${r}</span> ${escH(v)}</div>` : '';
+  const contatosHtml = filaContatos.map((x, i) => `<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:4px;cursor:pointer">
+      <input type="radio" name="fila-contato" ${i === filaContatoSel ? 'checked' : ''} onchange="filaEscolherContato(${i})">
+      <span><b>${escH(x.nome || '')}</b> · ${escH(x.cargo || '')} · ${escH(x.tel)}${x.score != null && x.score !== '' ? ' · score ' + escH(x.score) : ''}${filaCelular(x.tel) ? '' : ' · <span style="color:#b45309">fixo</span>'}</span></label>`).join('');
+  card.innerHTML = `<div style="font-size:16px;font-weight:800">${escH(l.razao_social||'')}</div>`
+    + linha('Fantasia', l.nome_fantasia) + linha('CNPJ', l.cnpj) + linha('Porte', l.porte) + linha('Setor', l.setor)
+    + linha('Dívida', l.valor_divida ? Number(l.valor_divida).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}) : '')
+    + `<div style="margin-top:10px"><span style="color:var(--bege);font-size:10px;text-transform:uppercase;letter-spacing:1px">Quem abordar (${filaContatos.length})</span>${contatosHtml || '<div style="font-size:13px">Nenhum número válido.</div>'}</div>`
+    + (c && !filaCelular(c.tel) ? '<div style="margin-top:8px;font-size:12px;color:#b45309;font-weight:700">Este número parece fixo. O WhatsApp pode não existir; se não abrir, use "Próximo contato".</div>' : '')
+    + (c ? `<div style="margin-top:12px;font-size:12px;background:#f2fdff;border-radius:8px;padding:10px;white-space:pre-wrap">${escH(filaMensagem(l))}</div>` : '');
+}
+function filaEscolherContato(i){ filaContatoSel = i; renderFila(); }
+function filaAvancar(){ filaPos++; filaContatosLead = null; renderFila(); }
+function pularFila(){ const id = filaIds[filaPos]; if (id) filaPulados.add(id); filaAvancar(); }
+// Número errado ou sem WhatsApp: marca o contato como inválido e passa para o próximo do mesmo lead
+async function filaProximoContato(){
+  const l = todosLeads.find(x => x.id === filaIds[filaPos]), c = filaContatos[filaContatoSel];
+  if (!l || !c) return;
+  c.falhou = true;
+  try {
+    // o contato só é marcado como inválido quando todos os números dele falharam
+    if (c.contato_id && filaContatos.filter(x => x.contato_id === c.contato_id).every(x => x.falhou))
+      await sbPatch('leads_contatos', c.contato_id, { invalido: true });
+    await sbPost('leads_interacoes', { lead_id: l.id, tipo: 'nota_interna', descricao: `Número sem WhatsApp ou errado: ${c.nome || ''} (${c.tel}). Fila passou para o próximo contato.`, criado_por: filaQuem() });
+  } catch (e) { console.error('Próximo contato:', e.message); }
+  if (filaContatoSel < filaContatos.length - 1) { filaContatoSel++; renderFila(); }
+}
+async function filaNaoContatar(){
+  const l = todosLeads.find(x => x.id === filaIds[filaPos]); if (!l) return;
+  const motivo = prompt('Motivo do bloqueio (ex.: pediu para não receber mensagens):', 'Pediu para não receber mensagens');
+  if (motivo === null) return;
+  if (await marcarNaoContatar(l, motivo)) { filaPulados.add(l.id); filaAvancar(); }
+}
+async function abordarFila(){
+  const id = filaIds[filaPos], l = todosLeads.find(x => x.id === id), c = filaContatos[filaContatoSel];
+  if (!l || !c) return;
+  if (l.nao_contatar) { toast('Este lead está marcado como "não contatar"', true); return; }
+  let tel = c.tel; if (tel.length <= 11) tel = '55' + tel;
+  const msg = filaMensagem(l);
+  window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  try {
+    await sbPatch('leads', l.id, { etapa: 'contato_tentado' });
+    l.etapa = 'contato_tentado';
+    const quem = c.contato_id ? ` (${c.nome}, ${c.tel})` : ` (${c.tel})`;
+    await sbPost('leads_interacoes', { lead_id: l.id, tipo: 'whatsapp', descricao: 'Abordagem pela fila' + quem + ': ' + msg.slice(0, 160), criado_por: filaQuem() });
+    await sbPost('leads_interacoes', { lead_id: l.id, tipo: 'nota_interna', descricao: 'Etapa alterada de "Novo" para "Contato Tentado"', criado_por: 'Sistema' });
+    filaHoje++;
+    renderView(); renderKPIs();
+  } catch (e) { toast('Abordagem aberta, mas não registrada: ' + e.message, true); }
+  filaAvancar();
+}
+
+// ── NÃO CONTATAR ──────────────────────────────────────────────────────────────
+// Quem pediu para não ser procurado fica fora da fila e da importação. Só a gestão desfaz.
+async function marcarNaoContatar(l, motivo){
+  const dados = { nao_contatar: true, nao_contatar_motivo: String(motivo || '').trim() || 'Não informado',
+                  nao_contatar_em: new Date().toISOString(), nao_contatar_por: filaQuem() };
+  try {
+    await DB.update('leads', `id=eq.${l.id}`, dados);
+    Object.assign(l, dados);
+    const idx = todosLeads.findIndex(x => x.id === l.id); if (idx >= 0) Object.assign(todosLeads[idx], dados);
+    await sbPost('leads_interacoes', { lead_id: l.id, tipo: 'nota_interna', descricao: 'Marcado como NÃO CONTATAR: ' + dados.nao_contatar_motivo, criado_por: filaQuem() }).catch(() => {});
+    renderView(); renderKPIs();
+    toast('Marcado como "não contatar" ✓');
+    return true;
+  } catch (e) { toast('Não consegui marcar: ' + e.message + ' (a migração de prospecção já foi rodada?)', true); return false; }
+}
+async function naoContatarFicha(){
+  if (!leadAtivo) return;
+  const motivo = prompt('Motivo do bloqueio (ex.: pediu para não receber mensagens):', 'Pediu para não receber mensagens');
+  if (motivo === null) return;
+  if (await marcarNaoContatar(leadAtivo, motivo)) renderPainelDados();
+}
+async function desfazerNaoContatar(){
+  if (!leadAtivo || !window.CP_USER?.is_admin) return;
+  if (!confirm('Liberar este lead para contato de novo? Faça isso só se a própria pessoa pediu para voltar a falar com o escritório.')) return;
+  const dados = { nao_contatar: false, nao_contatar_motivo: null, nao_contatar_em: null, nao_contatar_por: null };
+  try {
+    await DB.update('leads', `id=eq.${leadAtivo.id}`, dados);
+    Object.assign(leadAtivo, dados);
+    await sbPost('leads_interacoes', { lead_id: leadAtivo.id, tipo: 'nota_interna', descricao: 'Bloqueio "não contatar" desfeito', criado_por: filaQuem() }).catch(() => {});
+    renderPainelDados(); renderView();
+    toast('Lead liberado para contato ✓');
+  } catch (e) { toast('Erro: ' + e.message, true); }
+}
+
 // ── PROXY DB ──────────────────────────────────────────────────────────────────
 async function sbGet(tabela, query='') {
   return DB.get(tabela, query).catch(() => []);
@@ -629,20 +942,153 @@ async function consultarBrasilAPI() {
 async function carregarLeads() {
   document.getElementById('kanban-board').innerHTML = '<div class="loading"><div class="spinner"></div><br>Carregando leads...</div>';
   try {
-    todosLeads = await DB.get('leads', 'order=created_at.desc&limit=2000') || [];
+    // CRMs separados: colaboradoras carregam só os próprios leads; a gestão carrega todos
+    const U0 = window.CP_USER || {};
+    const filtroDono = U0.is_admin ? '' : `responsavel=eq.${encodeURIComponent(U0.nome || '')}&`;
+    todosLeads = await DB.get('leads', filtroDono + 'order=created_at.desc&limit=2000') || [];
   } catch(e) {
     console.error('carregarLeads erro:', e);
     todosLeads = [];
   }
-  leadsFiltrados = [...todosLeads];
-  renderKPIs();
-  renderView();
   configurarUI();
+  montarFiltroListas();
+  filtrar();
+}
+
+// Leads do escopo atual (filtro de responsável): base dos indicadores do topo
+function leadsDoEscopo() {
+  const r = document.getElementById('f-resp')?.value;
+  return todosLeads.filter(l => (!r || l.responsavel === r) && noFunilELista(l));
+}
+
+// ── FUNIS E LISTAS ────────────────────────────────────────────────────────────
+const PRODUTOS_CP = ['Transação tributária','Equiparação hospitalar','Recuperação de créditos','Planejamento tributário',
+  'Execução fiscal e defesa','Simples Nacional','Contencioso e defesas administrativas','Exclusão ISS base PIS/COFINS','Outro'];
+const escH = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function funilDoLead(l) { return l.produto || (l.modalidade_transacao ? 'Transação tributária' : ''); }
+function funilFiltro() { return document.getElementById('f-funil')?.value || ''; }
+function noFunilELista(l) {
+  const f = funilFiltro(), li = document.getElementById('f-lista')?.value || '';
+  if (f === '__sem' ? !!funilDoLead(l) : (f && funilDoLead(l) !== f)) return false;
+  if (li === '__sem' ? !!l.lista : (li && l.lista !== li)) return false;
+  return true;
+}
+// Produto escrito na planilha → nome oficial do funil (ou vazio se não reconhecer)
+function produtoCanonico(t) {
+  const x = String(t || '').toLowerCase().trim(); if (!x) return '';
+  const exato = PRODUTOS_CP.find(p => p.toLowerCase() === x); if (exato) return exato;
+  if (/transa|pgfn|d[ií]vida ativa/.test(x)) return 'Transação tributária';
+  if (/equipara|hospital|cl[ií]nica/.test(x)) return 'Equiparação hospitalar';
+  if (/recupera|cr[eé]dito/.test(x)) return 'Recuperação de créditos';
+  if (/planejamento/.test(x)) return 'Planejamento tributário';
+  if (/execu|penhora/.test(x)) return 'Execução fiscal e defesa';
+  if (/simples/.test(x)) return 'Simples Nacional';
+  if (/contencioso|auto de infra|carf/.test(x)) return 'Contencioso e defesas administrativas';
+  return '';
+}
+// Listas existentes (respeitando o CRM e o funil que estão na tela)
+function montarFiltroListas() {
+  const sel = document.getElementById('f-lista'); if (!sel) return;
+  const atual = sel.value, r = document.getElementById('f-resp')?.value, f = funilFiltro();
+  const cont = {}; let semLista = 0;
+  todosLeads.forEach(l => {
+    if (r && l.responsavel !== r) return;
+    if (f === '__sem' ? !!funilDoLead(l) : (f && funilDoLead(l) !== f)) return;
+    if (l.lista) cont[l.lista] = (cont[l.lista] || 0) + 1; else semLista++;
+  });
+  const nomes = Object.keys(cont).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  sel.innerHTML = '<option value="">Todas as listas</option>'
+    + nomes.map(n => `<option value="${escH(n)}">${escH(n)} (${cont[n]})</option>`).join('')
+    + (semLista ? `<option value="__sem">Sem lista (${semLista})</option>` : '');
+  sel.value = (atual && (nomes.includes(atual) || (atual === '__sem' && semLista))) ? atual : '';
+  // Sugestões para os campos de nome de lista (todas as listas do CRM)
+  const todas = [...new Set(todosLeads.filter(l => l.lista && (!r || l.responsavel === r)).map(l => l.lista))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  document.getElementById('dl-listas').innerHTML = todas.map(n => `<option value="${escH(n)}">`).join('');
+}
+function aoTrocarFunil() { montarFiltroListas(); filtrar(); }
+
+// Painel do funil/lista escolhido: onde cada empresa está e quanto já andou
+function renderPainelLista() {
+  const box = document.getElementById('painel-lista'); if (!box) return;
+  const f = funilFiltro(), li = document.getElementById('f-lista').value;
+  if (!f && !li) { box.hidden = true; return; }
+  const base = leadsDoEscopo();
+  const nivel = { novo:0, contato_tentado:1, contato_feito:2, reuniao_agendada:3, proposta_enviada:4, convertido:5 };
+  const ativos = base.filter(l => l.etapa !== 'perdido');
+  const chegou = n => ativos.filter(l => (nivel[l.etapa] ?? 0) >= n).length;
+  const total = base.length, perdidos = base.length - ativos.length;
+  const semTel = base.filter(l => l.etapa === 'novo' && !filaTelefone(l)).length;
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+  const naFila = base.filter(l => l.etapa === 'novo' && filaTelefone(l)).length;
+  const titulo = [f === '__sem' ? 'Sem funil' : f, li === '__sem' ? 'Sem lista' : li].filter(Boolean).join(' · ');
+  const abordados = chegou(1);
+  const cel = (rot, n, extra, cls) => `<div class="pl-e ${cls || ''}"><span>${rot}</span><b>${n}</b>${extra ? `<i>${extra}</i>` : ''}</div>`;
+  box.innerHTML = `
+    <div class="pl-topo"><div class="pl-titulo">${escH(titulo)}</div>
+      <div class="pl-sub">${total} empresas nesta seleção · percentuais sobre o total</div></div>
+    <div class="pl-etapas">
+      ${cel('Ainda não abordadas', total - abordados - perdidos, '', (total - abordados - perdidos) ? 'alerta' : '')}
+      ${cel('Abordadas', abordados, pct(abordados, total))}
+      ${cel('Em conversa', chegou(2), pct(chegou(2), total))}
+      ${cel('Reunião', chegou(3), pct(chegou(3), total))}
+      ${cel('Proposta', chegou(4), pct(chegou(4), total))}
+      ${cel('Contrato', chegou(5), pct(chegou(5), total))}
+      ${cel('Perdidas', perdidos, pct(perdidos, total))}
+    </div>
+    <div class="pl-rodape">
+      <span>${naFila} prontas para a fila de abordagem${semTel ? ` · ${semTel} sem telefone (não entram na fila; complete na ficha)` : ''}</span>
+      ${naFila ? '<button class="btn btn-primary" style="padding:6px 12px;font-size:12px" onclick="abrirFila()">Abrir fila desta seleção</button>' : ''}
+    </div>`;
+  box.hidden = false;
+}
+
+// Organizar: aplica funil e/ou lista aos leads que estão na tela
+function abrirOrganizar() {
+  const n = leadsFiltrados.length;
+  document.getElementById('org-alvo').textContent = n
+    ? `Vale para os ${n} leads que estão aparecendo agora, com os filtros atuais.`
+    : 'Nenhum lead na tela. Ajuste os filtros primeiro.';
+  document.getElementById('org-funil').value = '';
+  document.getElementById('org-lista').value = '';
+  document.getElementById('org-btn').disabled = !n;
+  document.getElementById('org-btn').textContent = n ? `Aplicar a ${n} leads` : 'Aplicar';
+  abrirModal('mod-organizar');
+}
+async function aplicarOrganizar() {
+  const funil = document.getElementById('org-funil').value, lista = document.getElementById('org-lista').value.trim();
+  if (!funil && !lista) { toast('Escolha um funil ou digite o nome de uma lista', true); return; }
+  const body = {}; if (funil) body.produto = funil; if (lista) body.lista = lista;
+  const ids = leadsFiltrados.map(l => l.id), btn = document.getElementById('org-btn');
+  btn.disabled = true; let feitos = 0, falhas = 0;
+  for (let i = 0; i < ids.length; i += 80) {
+    const lote = ids.slice(i, i + 80);
+    try { await DB.update('leads', `id=in.(${lote.join(',')})`, body); feitos += lote.length;
+      todosLeads.forEach(l => { if (lote.includes(l.id)) Object.assign(l, body); });
+    } catch (e) { falhas += lote.length; console.error('Organizar:', e.message); }
+    btn.textContent = `Aplicando... ${feitos + falhas} de ${ids.length}`;
+  }
+  fecharModal('mod-organizar');
+  if (funil) document.getElementById('f-funil').value = funil;
+  montarFiltroListas();
+  if (lista) document.getElementById('f-lista').value = lista;
+  filtrar();
+  toast(falhas ? `${feitos} atualizados, ${falhas} com erro. Tente de novo.` : `${feitos} leads organizados ✓`, !!falhas);
 }
 
 function configurarUI() {
   const U = window.CP_USER;
   if (!U) return;
+  if (U.is_admin && !configurarUI._feito) {
+    // Gestão abre no próprio CRM e pode trocar para "Todos" ou outra pessoa
+    configurarUI._feito = true;
+    const fResp = document.getElementById('f-resp');
+    if (fResp) {
+      fResp.options[0].textContent = 'Todos os CRMs';
+      if ([...fResp.options].some(o => o.value === U.nome || o.text === U.nome)) fResp.value = U.nome;
+      fResp.addEventListener('change', () => { montarFiltroListas(); filtrar(); });
+      filtrar(); renderKPIs();
+    }
+  }
   if (!U.is_admin) {
     // Esconder filtro de responsável (só vê os próprios)
     const fResp = document.getElementById('f-resp');
@@ -661,19 +1107,22 @@ function configurarUI() {
 
 // ── KPIs ──────────────────────────────────────────────────────────────────────
 function renderKPIs() {
-  const total = todosLeads.filter(l => l.etapa !== 'perdido').length;
+  const base = leadsDoEscopo();
+  const total = base.filter(l => l.etapa !== 'perdido').length;
   // Dívida em negociação: apenas leads em etapas ativas (não novos e não perdidos)
   const ETAPAS_ATIVAS = ['contato_feito','reuniao_agendada','proposta_enviada','convertido'];
-  const valor = todosLeads.filter(l => ETAPAS_ATIVAS.includes(l.etapa)).reduce((s,l) => s + (l.valor_divida||0), 0);
-  const vencidos = todosLeads.filter(l => l.proximo_followup && l.proximo_followup < hoje() && l.etapa !== 'convertido' && l.etapa !== 'perdido').length;
+  const valor = base.filter(l => ETAPAS_ATIVAS.includes(l.etapa)).reduce((s,l) => s + (l.valor_divida||0), 0);
+  const vencidos = base.filter(l => l.proximo_followup && l.proximo_followup < hoje() && l.etapa !== 'convertido' && l.etapa !== 'perdido').length;
   const mesAtual = new Date().toISOString().slice(0,7);
-  const convertidos = todosLeads.filter(l => l.etapa === 'convertido' && (l.updated_at||'').startsWith(mesAtual)).length;
-  const taxa = total > 0 ? Math.round((todosLeads.filter(l=>l.etapa==='convertido').length/total)*100) : 0;
-  document.getElementById('kpi-total').textContent = total;
-  document.getElementById('kpi-valor').textContent = brl(valor);
-  document.getElementById('kpi-vencidos').textContent = vencidos;
-  document.getElementById('kpi-convertidos').textContent = convertidos;
-  document.getElementById('kpi-taxa').textContent = taxa + '%';
+  const convertidos = base.filter(l => l.etapa === 'convertido' && (l.updated_at||'').startsWith(mesAtual)).length;
+  const taxa = total > 0 ? Math.round((base.filter(l=>l.etapa==='convertido').length/total)*100) : 0;
+  // O cartão "vencidos" saiu da tela; escreve só nos cartões que existem
+  const por = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  por('kpi-total', total);
+  por('kpi-valor', brl(valor));
+  por('kpi-vencidos', vencidos);
+  por('kpi-convertidos', convertidos);
+  por('kpi-taxa', taxa + '%');
 }
 
 // ── FILTROS ───────────────────────────────────────────────────────────────────
@@ -686,9 +1135,10 @@ function filtrar() {
     (!q    || (l.razao_social||'').toLowerCase().includes(q) || (l.nome_fantasia||'').toLowerCase().includes(q) || (l.cnpj||'').includes(q)) &&
     (!etapa || l.etapa === etapa) &&
     (!resp  || l.responsavel === resp) &&
-    (!porte || l.porte === porte)
+    (!porte || l.porte === porte) &&
+    noFunilELista(l)
   );
-  renderView();
+  renderView(); renderKPIs(); renderPainelLista();
 }
 
 // ── VISTAS ────────────────────────────────────────────────────────────────────
@@ -757,6 +1207,7 @@ function renderCard(l) {
         ${l.setor?`<span class="tag tag-setor">${l.setor}</span>`:''}
         ${l.porte?`<span class="tag tag-porte">${l.porte}</span>`:''}
         ${l.modalidade_transacao?`<span class="tag tag-modal">${l.modalidade_transacao}</span>`:''}
+        ${l.nao_contatar?'<span class="tag" style="background:#fdecea;color:#b42318">Não contatar</span>':''}
         ${scoreBadge}
       </div>
       <div class="card-footer">
@@ -815,7 +1266,7 @@ async function dropCard(e, etapa) {
 function renderLista() {
   const tbody = document.getElementById('lista-body');
   if (!leadsFiltrados.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--bege)">Nenhum lead encontrado</td></tr>'; return; }
-  tbody.innerHTML = leadsFiltrados.slice(0,50).map(l => {
+  tbody.innerHTML = leadsFiltrados.slice(0,200).map(l => {
     const e = ETAPAS.find(x=>x.key===l.etapa);
     const fuVenc = l.proximo_followup && l.proximo_followup < hoje();
     return `<tr onclick="abrirLead('${l.id}')" style="cursor:pointer">
@@ -823,7 +1274,7 @@ function renderLista() {
       <td>${l.cnpj||'—'}</td>
       <td>${l.valor_divida ? brl(l.valor_divida) : '—'}</td>
       <td>${l.score != null ? l.score : '—'}</td>
-      <td>${l.setor||'—'}</td>
+      <td style="font-size:11px">${escH(funilDoLead(l) || 'Sem funil')}<br><span style="color:var(--bege)">${escH(l.lista || 'Sem lista')}</span></td>
       <td><span class="etapa-pill" style="background:${e?.cor||'#999'};color:#fff">${e?.label||l.etapa}</span></td>
       <td>${l.responsavel||'—'}</td>
       <td style="color:${fuVenc?'var(--verm)':'inherit'}">${fuVenc?'⚠ ':''}${fmtData(l.proximo_followup)}</td>
@@ -859,7 +1310,7 @@ function ptab(btn, id) {
   btn.classList.add('active');
   ['pt-dados','pt-contatos','pt-historico','pt-followups','pt-natalia'].forEach(t=>{
     const el=document.getElementById(t);
-    if(t==='pt-natalia') el.style.display=t===id?'flex':'none';
+    if(t==='pt-natalia') el.style.display=t===id?'block':'none';
     else el.style.display=t===id?'block':'none';
   });
   if(id==='pt-natalia') renderNatalia();
@@ -884,7 +1335,15 @@ async function salvarEtapa() {
 
 function renderPainelDados() {
   const l = leadAtivo;
-  document.getElementById('pt-dados').innerHTML = `
+  const bloqueio = l.nao_contatar
+    ? `<div style="background:#fdecea;border:1px solid #f3c3bd;border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px;color:#8a1c12">
+        <b>Não contatar.</b> ${escH(l.nao_contatar_motivo || '')}
+        <div style="font-size:11px;margin-top:4px">Registrado por ${escH(l.nao_contatar_por || '?')} em ${l.nao_contatar_em ? new Date(l.nao_contatar_em).toLocaleDateString('pt-BR') : '?'}. Fica fora da fila e de novas importações.</div>
+        ${window.CP_USER?.is_admin ? '<button class="btn btn-outline" style="margin-top:8px;font-size:11px;padding:4px 12px" onclick="desfazerNaoContatar()">Desfazer bloqueio</button>' : ''}
+      </div>`
+    : '';
+  document.getElementById('pt-dados').innerHTML = bloqueio + `
+    <div class="field-row"><div class="field-lbl">Funil · Lista</div><div class="field-val">${escH(funilDoLead(l) || 'Sem funil')} · ${escH(l.lista || 'Sem lista')}</div></div>
     <div class="field-row"><div class="field-lbl">Razão Social</div><div class="field-val">${l.razao_social||'—'}</div></div>
     <div class="field-row"><div class="field-lbl">Valor da Dívida</div><div class="field-val">${brl(l.valor_divida)}</div></div>
     <div class="field-row"><div class="field-lbl">Setor / CNAE</div><div class="field-val">${l.setor||'—'} ${l.cnae_descricao?'· '+l.cnae_descricao:''}</div></div>
@@ -908,7 +1367,11 @@ async function salvarObs() {
 }
 
 async function renderPainelContatos() {
-  const contatos = await sbGet('leads_contatos', `lead_id=eq.${leadAtivo.id}&order=is_principal.desc`);
+  const contatos = await DB.get('leads_contatos', `lead_id=eq.${leadAtivo.id}&order=ordem.asc.nullslast,is_principal.desc`)
+    .catch(() => sbGet('leads_contatos', `lead_id=eq.${leadAtivo.id}&order=is_principal.desc`));
+  const bloqueado = !!leadAtivo.nao_contatar;
+  const extraContato = c => [c.celular2 && 'Outro celular: ' + c.celular2, c.score_celular != null && c.score_celular !== '' && 'Score do celular: ' + c.score_celular,
+    c.cpf && 'CPF: ' + c.cpf, c.invalido && '⚠ número marcado como errado/sem WhatsApp'].filter(Boolean).map(escH).join(' · ');
   const el = document.getElementById('pt-contatos');
   el.innerHTML = `
     <div style="margin-bottom:14px;display:flex;justify-content:flex-end">
@@ -923,9 +1386,10 @@ async function renderPainelContatos() {
           <input class="field-input" value="${c.whatsapp||''}" placeholder="WhatsApp" id="cc-wa-${c.id}">
           <input class="field-input" value="${c.email||''}" placeholder="E-mail" id="cc-email-${c.id}">
         </div>
+        ${extraContato(c) ? `<div style="font-size:11px;color:#6b7b77;margin-top:6px">${extraContato(c)}</div>` : ''}
         <div style="display:flex;gap:8px;margin-top:8px">
           <button class="btn btn-outline" style="font-size:11px;padding:4px 12px" onclick="salvarContato('${c.id}')">Salvar</button>
-          ${c.whatsapp?`<button class="btn-wa" onclick="window.open('https://wa.me/55${c.whatsapp.replace(/\D/g,'')}','_blank')">WhatsApp</button>`:''}
+          ${c.whatsapp && !bloqueado ?`<button class="btn-wa" onclick="window.open('https://wa.me/55${c.whatsapp.replace(/\D/g,'')}','_blank')">WhatsApp</button>`:''}
         </div>
       </div>`).join('')}
     ${!contatos.length?'<p style="text-align:center;color:var(--bege);padding:30px">Nenhum contato cadastrado</p>':''}
@@ -1159,6 +1623,8 @@ function abrirEditarLead(lead) {
   document.getElementById('nl-setor').value = lead.setor || '';
   document.getElementById('nl-porte').value = lead.porte || '';
   document.getElementById('nl-modalidade').value = lead.modalidade_transacao || '';
+  document.getElementById('nl-produto').value = lead.produto || '';
+  document.getElementById('nl-lista').value = lead.lista || '';
   document.getElementById('nl-origem').value = lead.origem || '';
   document.getElementById('nl-resp').value = lead.responsavel || '';
   document.getElementById('nl-obs').value = lead.observacoes || '';
@@ -1180,6 +1646,8 @@ function abrirNovoLead() {
   });
   document.getElementById('nl-porte').value = '';
   document.getElementById('nl-modalidade').value = '';
+  document.getElementById('nl-produto').value = funilFiltro() && funilFiltro() !== '__sem' ? funilFiltro() : '';
+  document.getElementById('nl-lista').value = document.getElementById('f-lista').value || '';
   document.getElementById('nl-origem').value = 'captacao_ativa';
   document.getElementById('nl-resp').value = window.CP_USER?.nome || 'Mariana Barboza';
   document.getElementById('nl-followup-row').style.display = 'none'; // só após contato
@@ -1218,6 +1686,8 @@ async function salvarLead() {
     setor:               document.getElementById('nl-setor').value || null,
     porte:               document.getElementById('nl-porte').value || null,
     modalidade_transacao:document.getElementById('nl-modalidade').value || null,
+    produto:             document.getElementById('nl-produto').value || null,
+    lista:               document.getElementById('nl-lista').value.trim() || null,
     origem:              document.getElementById('nl-origem').value,
     responsavel:         document.getElementById('nl-resp').value,
     proximo_followup:    document.getElementById('nl-followup').value || null,
@@ -1233,16 +1703,23 @@ async function salvarLead() {
       const idx = todosLeads.findIndex(l => l.id === editandoLeadId);
       if (idx >= 0) Object.assign(todosLeads[idx], body);
       fecharModal('mod-lead');
-      renderView(); renderKPIs();
+      montarFiltroListas(); filtrar();
       toast('Lead atualizado ✓');
       if (leadAtivo?.id === editandoLeadId) renderPainel(todosLeads[idx]);
     } else {
-      // NOVO: criar lead
+      // NOVO: confere a raiz do CNPJ no sistema inteiro antes de criar (matriz e filial são a mesma empresa)
+      if (cnpj && cnpj.length === 14) {
+        const ja = await leadsPorRaiz([cnpj.slice(0, 8)]);
+        const dono = ja.get(cnpj.slice(0, 8));
+        if (dono) {
+          toast(`Esta empresa já está no sistema: ${dono.razao_social || dono.cnpj} · CRM de ${dono.responsavel || 'sem responsável'}${dono.nao_contatar ? ' · NÃO CONTATAR' : ''}`, true);
+          return;
+        }
+      }
       body.etapa = 'novo';
       const novo = await sbPost('leads', body);
       todosLeads.unshift(novo);
-      leadsFiltrados = [...todosLeads];
-      renderView(); renderKPIs();
+      montarFiltroListas(); filtrar();
       fecharModal('mod-lead');
       toast('Lead cadastrado ✓');
       // Adicionar telefone 2 como contato se preenchido
@@ -1264,26 +1741,39 @@ async function salvarLead() {
   } catch(e) { toast('Erro ao salvar: ' + e.message, true); }
 }
 
-// ── IMPORTAR PLANILHA ─────────────────────────────────────────────────────────
+// ── IMPORTAR LISTA ────────────────────────────────────────────────────────────
+// Cada planilha entra como uma lista com nome próprio dentro de um funil (produto).
+// Antes de gravar, mostra o que vai acontecer: empresas novas, já existentes no
+// sistema (em qualquer CRM), linhas sem CNPJ e empresas sem telefone.
+let importAnalise = null;
+
 function abrirImport() {
-  importData = [];
+  importData = []; importAnalise = null;
   document.getElementById('import-step-1').style.display = 'block';
   document.getElementById('import-step-2').style.display = 'none';
   document.getElementById('import-step-3').style.display = 'none';
   document.getElementById('imp-actions-1').style.display = 'flex';
+  document.getElementById('imp-final').style.display = 'none';
+  document.getElementById('imp-final').innerHTML = '';
+  document.getElementById('imp-progress').style.width = '0%';
+  document.getElementById('file-input').value = '';
   ['ist-1','ist-2','ist-3'].forEach((id,i) =>
     document.getElementById(id).classList.toggle('active', i===0));
+  // Já sugere o funil e a lista que estão filtrados na tela
+  const f = funilFiltro(), li = document.getElementById('f-lista').value;
+  document.getElementById('imp-funil').value = f && f !== '__sem' ? f : '';
+  document.getElementById('imp-lista').value = li && li !== '__sem' ? li : '';
   // Para não-admins: esconder select de responsável e pré-preencher
   const U = window.CP_USER;
-  const respRow = document.getElementById('imp-resp')?.closest('.modal-row') ||
-                  document.getElementById('imp-resp')?.parentElement;
+  const respEl = document.getElementById('imp-resp');
+  const respBox = respEl?.parentElement;
   if (U && !U.is_admin) {
-    if (document.getElementById('imp-resp')) {
-      document.getElementById('imp-resp').value = U.nome;
-      if (respRow) respRow.style.display = 'none';
-    }
-  } else {
-    if (respRow) respRow.style.display = '';
+    if (respEl) respEl.value = U.nome;
+    if (respBox) respBox.style.display = 'none';
+  } else if (respBox) {
+    respBox.style.display = '';
+    const r = document.getElementById('f-resp')?.value;
+    if (respEl && r) respEl.value = r;
   }
   abrirModal('mod-import');
 }
@@ -1295,85 +1785,364 @@ function onDrop(e) {
   if (f) lerArquivo(f);
 }
 
-function lerArquivo(file) {
-  const reader = new FileReader();
-  reader.onload = e => {
-    const wb = XLSX.read(e.target.result, { type:'binary' });
-    const ws = wb.Sheets[wb.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(ws, { defval:'' });
-    if (!rows.length) { toast('Arquivo vazio', true); return; }
+// Cabeçalho normalizado: minúsculas, sem acento, espaços simples
+const normCab = k => String(k || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .toLowerCase().replace(/[_\-/]+/g, ' ').replace(/\s+/g, ' ').trim();
 
-    // MAP case-insensitive: aceita variações de nome de coluna
-    const MAP_RAW = {
-      'cnpj':'cnpj', 'cnpj_empresa':'cnpj',
-      'nome / razão social':'razao_social', 'razão social':'razao_social',
-      'razao_social':'razao_social', 'razao social':'razao_social', 'nome':'razao_social',
-      'nome_fantasia':'nome_fantasia', 'nome fantasia':'nome_fantasia',
-      'fantasia':'nome_fantasia', 'nome_fantasia':'nome_fantasia',
-      'valor da dívida':'valor_divida', 'valor da divida':'valor_divida',
-      'valor_divida':'valor_divida', 'divida_pgfn':'valor_divida',
-      'valor divida':'valor_divida', 'valor_divida_num':'valor_divida',
-      'score':'score',
-      'setor':'setor',
-      'porte':'porte',
-      'modalidade transação':'modalidade_transacao', 'modalidade':'modalidade_transacao',
-      'modalidade_transacao':'modalidade_transacao',
-      'argumento de anúncio':'argumento_anuncio', 'argumento':'argumento_anuncio',
-      'argumento_anuncio':'argumento_anuncio',
-    };
+// Nome da coluna (normalizado) → campo. A ordem dos telefones define a preferência (celular primeiro).
+const IMP_CAMPOS = {
+  cnpj: ['cnpj', 'cnpj empresa', 'cnpj da empresa'],
+  razao_social: ['razao social', 'nome razao social', 'nome', 'empresa', 'nome da empresa', 'nome empresa'],
+  nome_fantasia: ['nome fantasia', 'fantasia'],
+  setor: ['setor', 'segmento', 'ramo'],
+  porte: ['porte'],
+  valor_divida: ['valor da divida', 'valor divida', 'divida', 'divida pgfn', 'divida pgfn num', 'valor divida num'],
+  score: ['score', 'pontuacao'],
+  modalidade_transacao: ['modalidade', 'modalidade transacao', 'modalidade de transacao'],
+  argumento_anuncio: ['argumento', 'argumento de anuncio', 'argumento anuncio'],
+  produto: ['produto', 'funil', 'servico'],
+  email: ['email', 'e mail', 'email empresa', 'email da empresa'],
+  cidade: ['cidade', 'cidade empresa', 'municipio'],
+  uf: ['uf', 'estado'],
+  cnae: ['cnae descricao', 'cnae', 'atividade'],
+  nome_socio: ['nome socio', 'socio', 'nome do socio'],
+  cpf_socio: ['cpf socio'],
+  email_socio: ['email socio', 'e mail socio', 'email do socio'],
+  cargo_socio: ['cargo socio', 'cargo do socio'],
+  score_socio: ['score celular socio', 'score socio', 'score do celular'],
+  ordem_contato: ['ordem', 'ordem contato', 'ordem de contato'],
+  meta_audience: ['meta audience']
+};
+const IMP_TELEFONES = ['whatsapp', 'celular', 'celular socio', 'celular socio 2', 'telefone', 'telefone 1', 'telefone1',
+  'fone', 'tel', 'tel socio', 'telefone socio', 'tel empresa 1', 'tel empresa 2', 'telefone 2', 'contato'];
+// Colunas que são do sócio da linha (as demais são da empresa)
+const IMP_TEL_SOCIO = ['celular socio', 'celular socio 2', 'tel socio', 'telefone socio'];
+const IMP_MAPA = {};
+Object.entries(IMP_CAMPOS).forEach(([campo, nomes]) => nomes.forEach(n => IMP_MAPA[n] = campo));
 
-    importData = rows.map(r => {
-      const obj = {};
-      // XLSX pode retornar números em células que deveriam ser strings
-      // Converter tudo para string na entrada para evitar erros de .replace()
-      const str = v => (v === null || v === undefined) ? '' : String(v);
-      Object.entries(r).forEach(([k,v]) => {
-        const campo = MAP_RAW[k.toLowerCase().trim()];
-        if (campo && !obj[campo]) obj[campo] = str(v);
-        const kUp = k.trim().toUpperCase();
-        if (['CNPJ_EMPRESA','RAZAO_SOCIAL','NOME_FANTASIA','SETOR','PORTE',
-             'DIVIDA_PGFN_NUM','SCORE','MODALIDADE','ARGUMENTO',
-             'NOME_SOCIO','CPF_SOCIO','TEL_SOCIO','CELULAR_SOCIO',
-             'CELULAR_SOCIO_2','EMAIL_SOCIO','META_AUDIENCE','SOCIO_NUM',
-             'CNAE','CNAE_DESCRICAO','CIDADE_EMPRESA','UF',
-             'TEL_EMPRESA_1','TEL_EMPRESA_2','EMAIL_EMPRESA',
-             'TEM_DIVIDA_PGFN'].includes(kUp)) {
-          obj[kUp] = str(v);  // sempre string
-        }
-      });
-      return obj;
-    }).filter(r => r.razao_social || r.cnpj || r.RAZAO_SOCIAL || r.CNPJ_EMPRESA);
-
-    // Preview
-    const cols = Object.keys(importData[0] || {});
-    const prev = document.getElementById('preview-table');
-    prev.innerHTML = `<thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
-      <tbody>${importData.slice(0,5).map(r=>`<tr>${cols.map(c=>`<td>${r[c]||''}</td>`).join('')}</tr>`).join('')}</tbody>`;
-    document.getElementById('imp-total-preview').textContent =
-      `${importData.length} linhas encontradas`;
-
-    document.getElementById('import-step-1').style.display = 'none';
-    document.getElementById('import-step-2').style.display = 'block';
-    document.getElementById('imp-actions-1').style.display = 'none';
-    ['ist-1','ist-2','ist-3'].forEach((id,i) =>
-      document.getElementById(id).classList.toggle('active', i===1));
-  };
-  reader.readAsBinaryString(file);
+function celularBR(d) { const n = d.startsWith('55') && d.length > 11 ? d.slice(2) : d; return n.length === 11 && n[2] === '9'; }
+function telefoneValido(d) { const n = d.startsWith('55') && d.length > 11 ? d.slice(2) : d; return n.length === 10 || n.length === 11; }
+// Excel costuma apagar zeros à esquerda: CNPJ com 12 ou 13 dígitos é completado
+function cnpjImport(v) {
+  let s = String(v == null ? '' : v).trim();
+  if (/e\+/i.test(s)) return ''; // número em notação científica: CNPJ perdido na planilha
+  s = s.replace(/\D/g, '');
+  if (s.length === 12 || s.length === 13) s = s.padStart(14, '0');
+  return s.length === 14 ? s : '';
+}
+// Leads que já existem no sistema inteiro (todos os CRMs) com a mesma raiz de CNPJ (8 dígitos).
+// Usa a coluna cnpj_raiz da migração de prospecção; sem ela, procura pelo começo do CNPJ nos dois formatos.
+// Devolve um Map raiz → lead, com .conferiu = false se o banco não respondeu (aí confere só os leads da tela).
+async function leadsPorRaiz(raizes) {
+  const mapa = new Map(); mapa.conferiu = true;
+  const campos = 'select=id,cnpj,razao_social,responsavel,lista,produto,telefone_receita,nao_contatar';
+  const guardar = r => (r || []).forEach(a => { const k = cnpjLimpo(a.cnpj || '').slice(0, 8); if (k && !mapa.has(k)) mapa.set(k, a); });
+  const mascRaiz = r => `${r.slice(0,2)}.${r.slice(2,5)}.${r.slice(5,8)}`;
+  for (let i = 0; i < raizes.length; i += 40) {
+    const lote = raizes.slice(i, i + 40);
+    try {
+      guardar(await DB.get('leads', `${campos}&cnpj_raiz=in.(${lote.map(r => `"${r}"`).join(',')})`));
+    } catch {
+      try {
+        const ou = lote.flatMap(r => [`cnpj.like.${r}*`, `cnpj.like.${mascRaiz(r)}*`]).join(',');
+        guardar(await DB.get('leads', `${campos.replace(',nao_contatar', '')}&or=(${ou})`));
+      } catch (e) { mapa.conferiu = false; console.error('Conferência de duplicados:', e.message); }
+    }
+  }
+  if (!mapa.conferiu) todosLeads.forEach(l => { const k = cnpjLimpo(l.cnpj || '').slice(0, 8); if (k && raizes.includes(k) && !mapa.has(k)) mapa.set(k, l); });
+  return mapa;
+}
+function numeroBR(v) {
+  if (v === null || v === undefined || v === '') return null;
+  if (typeof v === 'number') return v;
+  let t = String(v).replace(/[^\d.,-]/g, '');
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); // 1.234,56 → 1234.56
+  const n = parseFloat(t); return isNaN(n) ? null : n;
 }
 
-function voltarImport() {
-  document.getElementById('import-step-1').style.display = 'block';
-  document.getElementById('import-step-2').style.display = 'none';
-  document.getElementById('imp-actions-1').style.display = 'flex';
-  ['ist-1','ist-2','ist-3'].forEach((id,i) =>
-    document.getElementById(id).classList.toggle('active', i===0));
+function lerArquivo(file) {
+  const funil = document.getElementById('imp-funil').value;
+  const lista = document.getElementById('imp-lista').value.trim();
+  const input = document.getElementById('file-input');
+  if (!funil || !lista) {
+    toast('Escolha o funil e dê um nome à lista antes de escolher o arquivo', true);
+    input.value = '';
+    (funil ? document.getElementById('imp-lista') : document.getElementById('imp-funil')).focus();
+    return;
+  }
+  const ehCsv = /\.csv$/i.test(file.name);
+  const processar = (wb) => {
+    input.value = '';
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const linhas = XLSX.utils.sheet_to_json(ws, { defval: '' });
+    if (!linhas.length) { toast('A planilha está vazia', true); return; }
+    prepararImport(linhas);
+  };
+  const reader = new FileReader();
+  if (ehCsv) {
+    // CSV: tenta UTF-8; se aparecerem caracteres quebrados, relê no padrão do Excel brasileiro
+    reader.onload = e => {
+      const txt = e.target.result;
+      if (txt.includes('�')) {
+        const r2 = new FileReader();
+        r2.onload = e2 => processar(XLSX.read(e2.target.result, { type: 'string', raw: true }));
+        r2.readAsText(file, 'windows-1252');
+      } else processar(XLSX.read(txt, { type: 'string', raw: true }));
+    };
+    reader.readAsText(file, 'utf-8');
+  } else {
+    reader.onload = e => {
+      try { processar(XLSX.read(new Uint8Array(e.target.result), { type: 'array' })); }
+      catch (err) { toast('Não consegui ler o arquivo: ' + err.message, true); input.value = ''; }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+}
+
+// Lê as linhas, agrupa por empresa (CNPJ) e confere duplicados no sistema inteiro
+async function prepararImport(linhas) {
+  const funil = document.getElementById('imp-funil').value;
+  const lista = document.getElementById('imp-lista').value.trim();
+  const empresas = new Map(), ignoradas = [];
+  let linhaN = 1;
+  for (const r of linhas) {
+    linhaN++;
+    const d = { tels: [] };
+    Object.entries(r).forEach(([k, v]) => {
+      const nk = normCab(k), val = v === null || v === undefined ? '' : v;
+      if (String(val).trim() === '') return;
+      const campo = IMP_MAPA[nk];
+      if (campo && d[campo] === undefined) d[campo] = val;
+      const pos = IMP_TELEFONES.indexOf(nk);
+      if (pos >= 0) d.tels.push({ pos, num: String(val).replace(/\D/g, ''), socio: IMP_TEL_SOCIO.includes(nk) });
+    });
+    const cnpj = cnpjImport(d.cnpj);
+    if (!cnpj) {
+      ignoradas.push({ Linha: linhaN, Empresa: d.razao_social || d.nome_fantasia || '', CNPJ: String(d.cnpj || ''), Motivo: d.cnpj ? 'CNPJ inválido ou incompleto' : 'Sem CNPJ' });
+      continue;
+    }
+    const tels = d.tels.filter(t => telefoneValido(t.num)).sort((a, b) => (celularBR(b.num) - celularBR(a.num)) || (a.pos - b.pos));
+    // Matriz e filiais: agrupadas pela raiz do CNPJ (8 dígitos); fica o CNPJ da matriz quando ela aparece
+    const raiz = cnpj.slice(0, 8);
+    let emp = empresas.get(raiz);
+    if (emp && cnpj.slice(8, 12) === '0001' && emp.lead.cnpj.slice(8, 12) !== '0001') emp.lead.cnpj = cnpj;
+    if (!emp) {
+      const extras = [d.cidade && `Cidade: ${d.cidade}${d.uf ? '/' + d.uf : ''}`, d.cnae && `Atividade: ${d.cnae}`].filter(Boolean).join(' · ');
+      emp = {
+        linha: linhaN,
+        lead: Object.fromEntries(Object.entries({
+          cnpj,
+          razao_social: String(d.razao_social || d.nome_fantasia || '').trim(),
+          nome_fantasia: d.nome_fantasia ? String(d.nome_fantasia).trim() : null,
+          setor: d.setor ? String(d.setor).trim() : null,
+          porte: d.porte ? String(d.porte).trim() : null,
+          valor_divida: numeroBR(d.valor_divida),
+          score: numeroBR(d.score),
+          modalidade_transacao: d.modalidade_transacao ? String(d.modalidade_transacao).trim() : null,
+          argumento_anuncio: d.argumento_anuncio ? String(d.argumento_anuncio).trim() : null,
+          produto: produtoCanonico(d.produto) || funil,
+          lista,
+          telefone_receita: tels[0]?.num || null,
+          email_receita: d.email ? String(d.email).trim() : null,
+          observacoes: extras || null,
+          etapa: 'novo'
+        }).filter(([, v]) => v !== null && v !== undefined)),
+        socios: []
+      };
+      empresas.set(raiz, emp);
+    } else if (!emp.lead.telefone_receita && tels[0]) {
+      emp.lead.telefone_receita = tels[0].num; // planilha com uma linha por sócio: aproveita o primeiro celular
+    } else if (emp.lead.telefone_receita && tels[0] && !celularBR(emp.lead.telefone_receita) && celularBR(tels[0].num)) {
+      emp.lead.telefone_receita = tels[0].num;
+    }
+    if (d.nome_socio) {
+      // Telefones do sócio em campos próprios: colunas "do sócio" quando existem; senão, os da linha (planilha antiga)
+      const tSoc = tels.some(t => t.socio) ? tels.filter(t => t.socio) : tels;
+      const nomeS = String(d.nome_socio).trim();
+      let s = emp.socios.find(x => x.nome === nomeS);
+      if (!s) {
+        s = { nome: nomeS, cargo: d.cargo_socio ? String(d.cargo_socio).trim() : 'Sócio',
+          email: d.email_socio ? String(d.email_socio).trim() : null,
+          cpf: d.cpf_socio ? String(d.cpf_socio).replace(/\D/g, '') || null : null,
+          score_celular: numeroBR(d.score_socio), ordem: numeroBR(d.ordem_contato), nums: [] };
+        emp.socios.push(s);
+      }
+      // O mesmo sócio em mais de uma linha: junta os números, sem repetir
+      tSoc.forEach(t => { if (!s.nums.includes(t.num)) s.nums.push(t.num); });
+      if (String(d.meta_audience).toUpperCase() === 'SIM') s.meta = true;
+    }
+  }
+  // Empresa sem nome: usa o CNPJ para não ficar em branco
+  empresas.forEach(e => { if (!e.lead.razao_social) e.lead.razao_social = 'CNPJ ' + e.lead.cnpj; });
+  // Sócios viram contatos (nenhum número fica de fora) e a marca Meta Audience vai para as observações da empresa
+  empresas.forEach(e => {
+    const meta = e.socios.filter(s => s.meta).map(s => s.nome);
+    if (meta.length) e.lead.observacoes = [e.lead.observacoes, '★ Meta Audience: ' + meta.join(', ')].filter(Boolean).join(' · ');
+    e.socios = e.socios.flatMap(montarContatosSocio);
+  });
+
+  // Duplicados: confere no banco inteiro (todos os CRMs) pela raiz do CNPJ (matriz e filiais)
+  document.getElementById('imp-resumo').innerHTML = '<p class="imp-dica">Conferindo se alguma empresa já está no sistema...</p>';
+  mostrarPasso(2);
+  const ja = await leadsPorRaiz([...empresas.keys()]);
+  const conferiu = ja.conferiu;
+  const semCnpj = ignoradas.length; // até aqui, só as linhas sem CNPJ válido
+
+  const novas = [], a_enriquecer = [], existentes = [];
+  let bloqueadas = 0;
+  empresas.forEach((e, raiz) => {
+    const c = e.lead.cnpj, a = ja.get(raiz);
+    if (a && a.nao_contatar) {
+      bloqueadas++; existentes.push(e);
+      ignoradas.push({ Linha: e.linha, Empresa: e.lead.razao_social, CNPJ: c, Motivo: 'Marcada como NÃO CONTATAR no sistema' });
+    } else if (a) {
+      const enrTel = !a.telefone_receita && !!e.lead.telefone_receita;
+      const enrSocios = e.socios.length > 0;
+      const semDono = !a.responsavel; // sem responsável: atribui ao importador
+      if (enrTel || enrSocios || semDono) {
+        e.lead_id_existente = a.id;
+        e.enriquecer_telefone = enrTel;
+        e.atribuir_responsavel = semDono;
+        a_enriquecer.push(e);
+      } else {
+        existentes.push(e);
+        ignoradas.push({ Linha: e.linha, Empresa: e.lead.razao_social, CNPJ: c,
+          Motivo: `Já está no sistema · CRM de ${a.responsavel} · lista ${a.lista || 'sem lista'}` });
+      }
+    } else novas.push(e);
+  });
+  const semTel = novas.filter(e => !e.lead.telefone_receita).length;
+  const comProdutoProprio = novas.filter(e => e.lead.produto !== funil).length;
+  importAnalise = { novas, a_enriquecer, ignoradas, funil, lista, conferiu };
+  importData = novas;
+
+  document.getElementById('imp-resumo').innerHTML = `
+    <div class="imp-resumo">
+      <div class="ok"><b>${novas.length}</b>empresas novas entram na lista <strong>${escH(lista)}</strong></div>
+      <div class="${a_enriquecer.length ? 'ok' : ''}"><b>${a_enriquecer.length}</b>já estão no sistema e serão enriquecidas com novos telefones/sócios</div>
+      <div class="${existentes.length ? 'at' : ''}"><b>${existentes.length}</b>já estão no sistema e ficam de fora (sem dados novos${bloqueadas ? `, ${bloqueadas} marcadas como não contatar` : ''})</div>
+      <div class="${semCnpj ? 'at' : ''}"><b>${semCnpj}</b>linhas sem CNPJ válido ficam de fora</div>
+      <div class="${semTel ? 'at' : ''}"><b>${semTel}</b>novas sem telefone: entram, mas não vão para a fila</div>
+    </div>
+    ${!conferiu ? '<div class="imp-aviso">Não consegui conferir duplicados no sistema inteiro agora. Conferi só com os leads que estão na sua tela.</div>' : ''}
+    ${comProdutoProprio ? `<div class="imp-aviso">${comProdutoProprio} empresas têm uma coluna Produto preenchida na planilha e vão para o funil indicado nela, em vez de ${escH(funil)}.</div>` : ''}
+    ${ignoradas.length ? `<button class="btn btn-outline" style="font-size:12px;padding:6px 12px;margin-bottom:12px" onclick="baixarIgnoradas()">Baixar planilha das ${ignoradas.length} que ficaram de fora</button>` : ''}`;
+
+  const cols = [['razao_social','Empresa'],['cnpj','CNPJ'],['telefone_receita','Telefone'],['produto','Funil'],['setor','Setor'],['valor_divida','Dívida']];
+  document.getElementById('preview-table').innerHTML = `<thead><tr>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead>
+    <tbody>${novas.slice(0,5).map(e => `<tr>${cols.map(c => `<td>${escH(c[0] === 'valor_divida' && e.lead[c[0]] != null ? brl(e.lead[c[0]]) : (e.lead[c[0]] ?? ''))}</td>`).join('')}</tr>`).join('')
+      || `<tr><td colspan="${cols.length}" style="text-align:center;padding:16px;color:var(--bege)">Nenhuma empresa nova nesta planilha</td></tr>`}</tbody>`;
+  document.getElementById('imp-total-preview').textContent = `${linhas.length} linhas lidas · ${empresas.size} empresas diferentes`;
+  const btn = document.querySelector('#import-step-2 .btn-primary');
+  const temAcao = novas.length || a_enriquecer.length;
+  btn.disabled = !temAcao;
+  const partes = [novas.length ? `${novas.length} novas` : '', a_enriquecer.length ? `${a_enriquecer.length} a enriquecer` : ''].filter(Boolean);
+  btn.textContent = temAcao ? `Importar (${partes.join(' · ')}) →` : 'Nada para importar';
+}
+
+function respImport() {
+  const U = window.CP_USER;
+  return (U && !U.is_admin) ? U.nome : document.getElementById('imp-resp').value;
+}
+
+function mostrarPasso(n) {
+  document.getElementById('import-step-1').style.display = n === 1 ? 'block' : 'none';
+  document.getElementById('import-step-2').style.display = n === 2 ? 'block' : 'none';
+  document.getElementById('import-step-3').style.display = n === 3 ? 'block' : 'none';
+  document.getElementById('imp-actions-1').style.display = n === 1 ? 'flex' : 'none';
+  ['ist-1','ist-2','ist-3'].forEach((id,i) => document.getElementById(id).classList.toggle('active', i === n - 1));
+}
+
+function voltarImport() { mostrarPasso(1); }
+
+function baixarIgnoradas() {
+  if (!importAnalise?.ignoradas.length) return;
+  const ws = XLSX.utils.json_to_sheet(importAnalise.ignoradas);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Ficaram de fora');
+  XLSX.writeFile(wb, `fora-da-importacao-${(importAnalise.lista || 'lista').replace(/[^\w\-]+/g, '_')}.xlsx`);
+}
+
+function baixarModelo() {
+  const linha = {
+    'CNPJ': '', 'Razão Social': '', 'Nome Fantasia': '',
+    'WhatsApp': '', 'Celular': '', 'Celular Sócio': '', 'Celular Sócio 2': '', 'Telefone': '',
+    'E-mail': '', 'Setor': '', 'Porte': '', 'Valor da Dívida': '',
+    'Modalidade': '', 'Produto': '', 'Argumento': '',
+    'Nome Sócio': '', 'Cargo Sócio': '', 'CPF Sócio': '', 'E-mail Sócio': '', 'Score Celular Sócio': '', 'Ordem': '',
+  };
+  const ws = XLSX.utils.json_to_sheet([linha]);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Leads');
+  XLSX.writeFile(wb, 'modelo-importacao-leads.xlsx');
+}
+
+function exportarLeads() {
+  const fonte = leadsFiltrados.length ? leadsFiltrados : todosLeads;
+  if (!fonte.length) { toast('Nenhum lead para exportar', true); return; }
+  const campos = [
+    ['razao_social','Razão Social'], ['nome_fantasia','Nome Fantasia'], ['cnpj','CNPJ'],
+    ['telefone_receita','Telefone'], ['email_receita','E-mail'],
+    ['produto','Funil'], ['lista','Lista'], ['etapa','Etapa'],
+    ['responsavel','Responsável'], ['setor','Setor'], ['porte','Porte'],
+    ['valor_divida','Valor da Dívida'], ['modalidade_transacao','Modalidade'],
+    ['origem','Origem'], ['observacoes','Observações'],
+    ['proximo_followup','Próximo Follow-up'],
+    ['nao_contatar','Não contatar'], ['nao_contatar_motivo','Motivo do bloqueio'],
+  ];
+  const linhas = fonte.map(l => Object.fromEntries(campos.map(([k, h]) => [h, k === 'nao_contatar' ? (l[k] ? 'SIM' : '') : (l[k] ?? '')])));
+  const ws = XLSX.utils.json_to_sheet(linhas);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Leads');
+  XLSX.writeFile(wb, `leads-crm-${new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')}.xlsx`);
+  toast(`${fonte.length} leads exportados ✓`);
+}
+
+// Distribui os números de um sócio nos três campos do contato (WhatsApp, outro celular, telefone).
+// Se sobrar número (ex.: 4 números, ou 2 fixos), cria outro contato "NOME · outro telefone",
+// que aparece na ficha e na fila. leads_contatos não tem coluna de observações.
+function montarContatosSocio(s) {
+  const base = Object.fromEntries(Object.entries({
+    nome: s.nome, cargo: s.cargo, origem: 'planilha', email: s.email, cpf: s.cpf,
+    score_celular: s.score_celular, ordem: s.ordem
+  }).filter(([, v]) => v !== null && v !== undefined));
+  const linhas = [];
+  let resto = [...s.nums];
+  do {
+    const cels = resto.filter(celularBR), fixos = resto.filter(n => !celularBR(n));
+    const c = { ...base };
+    if (linhas.length) { c.nome = `${s.nome} · outro telefone`; delete c.email; delete c.cpf; delete c.score_celular; }
+    if (cels[0]) c.whatsapp = cels[0];
+    if (cels[1]) c.celular2 = cels[1];
+    const tel = fixos[0] || cels[2];
+    if (tel) c.telefone = tel;
+    const usados = [c.whatsapp, c.celular2, c.telefone];
+    resto = resto.filter(n => !usados.includes(n));
+    linhas.push(c);
+  } while (resto.length);
+  return linhas;
+}
+
+// PostgREST só aceita um bloco se todos os objetos tiverem as mesmas chaves: completa as que faltam com null
+function mesmasChaves(lista) {
+  const chaves = [...new Set(lista.flatMap(o => Object.keys(o)))];
+  return lista.map(o => Object.fromEntries(chaves.map(k => [k, o[k] ?? null])));
+}
+
+// Grava contatos em bloco; se o bloco falhar, tenta um a um. Devolve os que falharam, com o motivo.
+async function inserirContatos(lista) {
+  if (!lista.length) return [];
+  try { await DB.insert('leads_contatos', mesmasChaves(lista)); return []; }
+  catch (e) {
+    if (lista.length === 1) return [{ contato: lista[0], motivo: e.message }];
+    const falhas = [];
+    for (const c of lista) {
+      try { await DB.insert('leads_contatos', c); }
+      catch (e2) { falhas.push({ contato: c, motivo: e2.message }); }
+    }
+    return falhas;
+  }
 }
 
 async function iniciarImport() {
-  document.getElementById('import-step-2').style.display = 'none';
-  document.getElementById('import-step-3').style.display = 'block';
-  ['ist-1','ist-2','ist-3'].forEach((id,i) =>
-    document.getElementById(id).classList.toggle('active', i===2));
+  mostrarPasso(3);
   try {
     await _iniciarImportCore();
   } catch(e) {
@@ -1384,144 +2153,128 @@ async function iniciarImport() {
 }
 
 async function _iniciarImportCore() {
-
-  // Não-admins ficam sempre como responsável nos leads importados
-  const U = window.CP_USER;
-  const resp   = (U && !U.is_admin) ? U.nome : document.getElementById('imp-resp').value;
+  const { novas, a_enriquecer = [], funil, lista } = importAnalise;
+  const resp = respImport();
   const origem = document.getElementById('imp-origem').value;
-  const total  = importData.length;
-  let importados = 0, duplicados = 0;
+  const status = document.getElementById('imp-status'), barra = document.getElementById('imp-progress');
+  const total = novas.length, inseridos = [], falhas = [];
+  const yield_ = () => new Promise(r => setTimeout(r, 20));
+  novas.forEach(e => Object.assign(e.lead, { responsavel: resp, origem }));
 
-  const yield_ = () => new Promise(r => setTimeout(r, 30));
-
-  // CNPJs já existentes
-  const existentes = new Set(todosLeads.map(l => cnpjLimpo(l.cnpj||'')).filter(Boolean));
-
-  document.getElementById('imp-status').textContent = 'Preparando registros...';
-  await yield_();
-
-  // ── Detectar se o arquivo tem sócios (CP_Leads_Completo) ──────────
-  const primeiraRow = importData[0] || {};
-  const temSocios = 'NOME_SOCIO' in primeiraRow || 'SOCIO_NUM' in primeiraRow ||
-                    'CELULAR_SOCIO' in primeiraRow;
-
-  // ── Agrupar por empresa ───────────────────────────────────────────
-  const empresaMap = new Map(); // cnpj → { lead, socios[] }
-
-  for (const row of importData) {
-    const c = cnpjLimpo(row.CNPJ_EMPRESA || row.cnpj || row.CNPJ || '');
-    if (!c) continue;
-
-    if (!empresaMap.has(c)) {
-      if (existentes.has(c)) { duplicados++; continue; }
-      const valStr = row.DIVIDA_PGFN_NUM || row.valor_divida || row['Valor da Divida'] || '';
-      const val    = parseFloat(String(valStr).replace(/[^\d.,]/g,'').replace(',','.')) || null;
-      const sc     = parseFloat(row.SCORE || row.score || '') || null;
-      empresaMap.set(c, {
-        lead: {
-          cnpj:               c,
-          razao_social:       row.RAZAO_SOCIAL || row['Razao Social'] || row.razao_social || '',
-          nome_fantasia:      row.NOME_FANTASIA || row['Nome Fantasia'] || row.nome_fantasia || null,
-          setor:              row.SETOR || row.setor || null,
-          porte:              row.PORTE || row.porte || null,
-          valor_divida:       val,
-          score:              sc,
-          modalidade_transacao: row.MODALIDADE || row.modalidade_transacao || null,
-          argumento_anuncio:  row.ARGUMENTO || row.argumento_anuncio || null,
-          responsavel:        resp,
-          origem:             origem,
-          etapa:              'novo'
-        },
-        socios: []
-      });
-    }
-
-    // Adicionar sócio se o arquivo tiver essa coluna
-    if (temSocios && row.NOME_SOCIO) {
-      empresaMap.get(c)?.socios.push({
-        nome:    row.NOME_SOCIO,
-        cargo:   'Sócio',
-        origem:  'planilha',
-        // Concatenar contatos disponíveis em um campo de observação
-        observacoes: [
-          row.CPF_SOCIO   ? `CPF: ${row.CPF_SOCIO}` : '',
-          row.TEL_SOCIO   ? `Tel: ${row.TEL_SOCIO}` : '',
-          row.CELULAR_SOCIO ? `Cel: ${row.CELULAR_SOCIO}` : '',
-          row.CELULAR_SOCIO_2 ? `Cel2: ${row.CELULAR_SOCIO_2}` : '',
-          row.EMAIL_SOCIO ? `Email: ${row.EMAIL_SOCIO}` : '',
-          row.META_AUDIENCE === 'SIM' ? '★ Meta Audience' : ''
-        ].filter(Boolean).join(' | ') || null
-      });
-    }
-  }
-
-  const todasEmpresas = [...empresaMap.values()];
-  document.getElementById('imp-status').textContent = `${todasEmpresas.length} empresas prontas. Inserindo leads...`;
-  document.getElementById('imp-progress').style.width = '5%';
-  await yield_();
-
-  // ── Fase 1: inserir leads (lotes de 50) ───────────────────────────
-  const leadsInseridos = []; // { id, cnpj }
-  const LOTE = 50;
-
-  for (let i = 0; i < todasEmpresas.length; i += LOTE) {
-    const lote = todasEmpresas.slice(i, i + LOTE).map(e => e.lead);
+  // Fase 1: novas empresas, em lotes de 50. Se um lote falhar, tenta uma a uma para isolar o problema.
+  for (let i = 0; i < total; i += 50) {
+    const lote = novas.slice(i, i + 50);
     try {
-      const novos = await DB.insert('leads', lote);
-      const lista = Array.isArray(novos) ? novos : (novos ? [novos] : []);
-      importados += lista.length;
-      leadsInseridos.push(...lista);
-      todosLeads.unshift(...lista);
-    } catch(e) {
-      console.error(`Lote leads ${i}:`, e.message);
-      toast(`Erro no lote ${i+1}: ${e.message}`, true);
-    }
-    const pct = 5 + Math.round(((i + LOTE) / todasEmpresas.length) * 55);
-    document.getElementById('imp-progress').style.width = Math.min(pct, 60) + '%';
-    document.getElementById('imp-status').textContent =
-      `Leads: ${Math.min(i + LOTE, todasEmpresas.length)} de ${todasEmpresas.length} (${importados} salvos)`;
-    await yield_();
-  }
-
-  // ── Fase 2: inserir contatos dos sócios ───────────────────────────
-  if (temSocios && leadsInseridos.length > 0) {
-    document.getElementById('imp-status').textContent = 'Vinculando contatos dos sócios...';
-    await yield_();
-
-    // Mapear cnpj → lead_id para os leads recém inseridos
-    const cnpjParaId = {};
-    leadsInseridos.forEach(l => { if (l.cnpj) cnpjParaId[cnpjLimpo(l.cnpj)] = l.id; });
-
-    const todosContatos = [];
-    for (const emp of todasEmpresas) {
-      const leadId = cnpjParaId[emp.lead.cnpj];
-      if (!leadId) continue;
-      for (const s of emp.socios) {
-        todosContatos.push({ lead_id: leadId, ...s });
+      const r = await DB.insert('leads', mesmasChaves(lote.map(e => e.lead)));
+      inseridos.push(...(Array.isArray(r) ? r : r ? [r] : []));
+    } catch (e) {
+      for (const emp of lote) {
+        try { const r = await DB.insert('leads', emp.lead); inseridos.push(...(Array.isArray(r) ? r : [r])); }
+        catch (e2) { falhas.push({ Linha: emp.linha, Empresa: emp.lead.razao_social, CNPJ: emp.lead.cnpj, Motivo: 'Erro ao gravar: ' + e2.message }); }
       }
     }
-
-    // Inserir contatos em lotes de 100
-    for (let i = 0; i < todosContatos.length; i += 100) {
-      try {
-        await DB.insert('leads_contatos', todosContatos.slice(i, i + 100));
-      } catch(e) { console.error('Contatos:', e.message); }
-      const pct = 60 + Math.round(((i + 100) / todosContatos.length) * 40);
-      document.getElementById('imp-progress').style.width = Math.min(pct, 100) + '%';
-      document.getElementById('imp-status').textContent =
-        `Sócios: ${Math.min(i + 100, todosContatos.length)} de ${todosContatos.length} vinculados`;
-      await yield_();
-    }
+    barra.style.width = Math.min(5 + Math.round((i + 50) / total * 60), 60) + '%';
+    status.textContent = `Novas: ${Math.min(i + 50, total)} de ${total} (${inseridos.length} gravadas)`;
+    await yield_();
   }
 
-  leadsFiltrados = [...todosLeads];
-  renderView(); renderKPIs();
-  document.getElementById('imp-status').textContent =
-    `Concluído: ${importados} importados, ${duplicados} duplicados ignorados.`;
-  document.getElementById('imp-progress').style.width = '100%';
-  setTimeout(() => fecharModal('mod-import'), 2500);
-  toast(`${importados} leads importados ✓`);
-} // fim _iniciarImportCore
+  // Fase 2: sócios das novas empresas gravadas
+  const idPorCnpj = {}; inseridos.forEach(l => { if (l?.cnpj) idPorCnpj[cnpjLimpo(l.cnpj)] = l.id; });
+  const contatos = [], empPorId = {}, falhasContatos = [];
+  let contatosTentados = 0;
+  novas.forEach(e => { const id = idPorCnpj[e.lead.cnpj]; if (id) { empPorId[id] = e; e.socios.forEach(s => contatos.push({ lead_id: id, ...s })); } });
+  const registrarFalhas = (lst, emp) => lst.forEach(f => {
+    const e = emp || empPorId[f.contato.lead_id];
+    console.error('Contato não gravado:', f.contato.nome, f.motivo);
+    falhasContatos.push({ Linha: e?.linha ?? '', Empresa: e?.lead.razao_social || '', CNPJ: e?.lead.cnpj || '',
+      Motivo: `Sócio não gravado: ${f.contato.nome} (${[f.contato.whatsapp, f.contato.celular2, f.contato.telefone].filter(Boolean).join(', ') || 'sem número'}) · ${f.motivo}` });
+  });
+  for (let i = 0; i < contatos.length; i += 100) {
+    contatosTentados += contatos.slice(i, i + 100).length;
+    registrarFalhas(await inserirContatos(contatos.slice(i, i + 100)));
+    status.textContent = `Sócios: ${Math.min(i + 100, contatos.length)} de ${contatos.length}`;
+    await yield_();
+  }
+
+  // Fase 3: enriquecimento — leads existentes recebem telefone e/ou sócios novos (sem duplicar)
+  let enriquecidos = 0;
+
+  // Pré-carrega contatos já existentes para os leads que serão enriquecidos
+  const contatosJaExistem = new Set();
+  const idsEnriquecer = [...new Set(a_enriquecer.map(e => e.lead_id_existente).filter(Boolean))];
+  if (idsEnriquecer.length) {
+    try {
+      for (let i = 0; i < idsEnriquecer.length; i += 60) {
+        const lote = idsEnriquecer.slice(i, i + 60).map(id => `"${id}"`).join(',');
+        const existentes = await DB.get('leads_contatos', `select=lead_id,nome&lead_id=in.(${lote})`);
+        (existentes || []).forEach(c => contatosJaExistem.add(`${c.lead_id}|${(c.nome || '').trim().toLowerCase()}`));
+      }
+    } catch (e) { console.error('Pré-carga de contatos:', e.message); }
+  }
+
+  for (let i = 0; i < a_enriquecer.length; i++) {
+    const emp = a_enriquecer[i];
+    try {
+      const upd = {};
+      if (emp.enriquecer_telefone) upd.telefone_receita = emp.lead.telefone_receita;
+      if (emp.atribuir_responsavel && resp) upd.responsavel = resp;
+      if (Object.keys(upd).length) {
+        await DB.update('leads', `id=eq.${emp.lead_id_existente}`, upd);
+      }
+      for (const s of emp.socios) {
+        const chave = `${emp.lead_id_existente}|${s.nome.trim().toLowerCase()}`;
+        if (!contatosJaExistem.has(chave)) {
+          contatosTentados++;
+          registrarFalhas(await inserirContatos([{ lead_id: emp.lead_id_existente, ...s }]), emp);
+          contatosJaExistem.add(chave); // evita duplicar dentro da mesma importação
+        }
+      }
+      enriquecidos++;
+    } catch (e) { console.error('Enriquecimento:', e.message); }
+    barra.style.width = Math.min(60 + Math.round((i + 1) / a_enriquecer.length * 35), 95) + '%';
+    status.textContent = `Enriquecendo: ${i + 1} de ${a_enriquecer.length}`;
+    await yield_();
+  }
+
+  barra.style.width = '100%';
+  todosLeads.unshift(...inseridos.filter(Boolean));
+  importAnalise.ignoradas.push(...falhas, ...falhasContatos);
+  const semTel = inseridos.filter(l => !l?.telefone_receita).length;
+  const sociosOk = contatosTentados - falhasContatos.length;
+  status.textContent = '';
+  const fin = document.getElementById('imp-final');
+  fin.style.display = 'block';
+  fin.innerHTML = `
+    <div class="imp-resumo" style="margin-top:6px">
+      <div class="ok"><b>${inseridos.length}</b>empresas novas entraram na lista <strong>${escH(lista)}</strong> (${escH(funil)})</div>
+      ${enriquecidos ? `<div class="ok"><b>${enriquecidos}</b>leads existentes foram enriquecidos com novos contatos</div>` : ''}
+      ${falhasContatos.length ? `<div class="at" style="border-color:var(--verm)"><b>${falhasContatos.length}</b>contatos de sócios NÃO foram gravados. Baixe a planilha das que ficaram de fora para ver quais e o motivo.</div>` : ''}
+      <div class="${importAnalise.ignoradas.length ? 'at' : ''}"><b>${importAnalise.ignoradas.length - falhasContatos.length}</b>empresas ficaram de fora${falhas.length ? `, ${falhas.length} por erro ao gravar` : ''}</div>
+      <div><b>${inseridos.length - semTel}</b>novas já prontas para a fila de abordagem</div>
+      <div class="${semTel ? 'at' : ''}"><b>${semTel}</b>sem telefone: complete na ficha para entrarem na fila</div>
+    </div>
+    <div class="modal-actions" style="flex-wrap:wrap">
+      ${importAnalise.ignoradas.length ? '<button class="btn btn-outline" onclick="baixarIgnoradas()">Baixar as que ficaram de fora</button>' : ''}
+      <button class="btn btn-outline" onclick="fecharModal(\'mod-import\');carregarLeads()">Fechar</button>
+      <button class="btn btn-primary" onclick="verListaImportada()">Ver esta lista →</button>
+    </div>`;
+  montarFiltroListas(); filtrar();
+  const msg = [inseridos.length ? `${inseridos.length} importadas` : '', enriquecidos ? `${enriquecidos} enriquecidas` : '',
+    `${sociosOk} contatos de sócios gravados`].filter(Boolean).join(' · ');
+  if (falhasContatos.length) toast(`${msg} · ${falhasContatos.length} contatos NÃO gravados`, true);
+  else toast(msg + ' ✓');
+}
+
+function verListaImportada() {
+  const { funil, lista } = importAnalise || {};
+  fecharModal('mod-import');
+  document.getElementById('f-funil').value = funil || '';
+  document.getElementById('f-lista').value = lista || '';
+  // Recarrega do banco para garantir que os leads recém-inseridos apareçam
+  carregarLeads().then(() => {
+    document.getElementById('painel-lista')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
 
 // ── CONVERTER ─────────────────────────────────────────────────────────────────
 function abrirConverter() {
@@ -1594,101 +2347,50 @@ async function confirmarConverter() {
 }
 
 // ── NATALIA ───────────────────────────────────────────────────────────────────
-let nataliaHistorico = [];
-
+// ── ASSISTENTES (Natália e Laura) na ficha do lead ──────────────────────────────
+// Painel compartilhado em /assistentes.js. Recarrega a cada lead aberto.
 function renderNatalia() {
   const el = document.getElementById('pt-natalia');
-  if (el.querySelector('.natalia-msgs')) return; // já renderizada
-  nataliaHistorico = [];
-  el.style.cssText = 'display:flex;flex-direction:column;height:100%;padding:0;overflow:hidden;';
-  el.innerHTML = `
-    <div style="padding:12px 16px;background:#f8fdfd;border-bottom:1px solid #e8f0f0;flex-shrink:0;">
-      <div style="font-size:12px;font-weight:700;color:var(--v1);">✦ Natalia — Estrategista Comercial</div>
-      <div style="font-size:11px;color:var(--bege);">Contexto do lead carregado · Dossiês e propostas</div>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid #f0f7f7;flex-shrink:0;">
-      <span style="background:#f0f7f7;border:1px solid rgba(167,168,151,.3);border-radius:20px;padding:4px 11px;font-size:11px;cursor:pointer;font-family:'Nunito',sans-serif;color:var(--v1);" onclick="nataliaChip(this)">Preparar dossiê de reunião</span>
-      <span style="background:#f0f7f7;border:1px solid rgba(167,168,151,.3);border-radius:20px;padding:4px 11px;font-size:11px;cursor:pointer;font-family:'Nunito',sans-serif;color:var(--v1);" onclick="nataliaChip(this)">Gerar proposta comercial</span>
-      <span style="background:#f0f7f7;border:1px solid rgba(167,168,151,.3);border-radius:20px;padding:4px 11px;font-size:11px;cursor:pointer;font-family:'Nunito',sans-serif;color:var(--v1);" onclick="nataliaChip(this)">Quais oportunidades tributárias vê?</span>
-      <span style="background:#f0f7f7;border:1px solid rgba(167,168,151,.3);border-radius:20px;padding:4px 11px;font-size:11px;cursor:pointer;font-family:'Nunito',sans-serif;color:var(--v1);" onclick="nataliaChip(this)">Como abordar esse lead?</span>
-    </div>
-    <div class="natalia-msgs" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;">
-      <div style="background:#f0f7f7;border-radius:12px 12px 12px 2px;padding:10px 14px;font-size:13px;line-height:1.55;max-width:95%;color:var(--v1);">
-        Olá. Tenho os dados do <strong>${leadAtivo?.nome_fantasia || leadAtivo?.razao_social || 'lead'}</strong> carregados.<br><br>
-        Posso preparar o dossiê completo para a reunião, gerar uma proposta personalizada ou analisar as oportunidades tributárias para esse perfil. O que precisa?
-      </div>
-    </div>
-    <div style="padding:10px 14px;border-top:1px solid #e8f0f0;flex-shrink:0;display:flex;gap:8px;" id="natalia-doc-bar" style="display:none">
-    </div>
-    <div style="padding:10px 14px;border-top:1px solid #e8f0f0;flex-shrink:0;display:flex;gap:8px;">
-      <textarea id="natalia-input" placeholder="Pergunte à Natalia sobre este lead..." style="flex:1;padding:8px 12px;border:1px solid rgba(167,168,151,.3);border-radius:8px;font-family:'Nunito',sans-serif;font-size:12px;resize:none;outline:none;height:36px;color:var(--v1);" onkeydown="nataliaKey(event)"></textarea>
-      <button onclick="nataliaEnviar()" style="padding:8px 14px;background:var(--v1);color:#fff;border:none;border-radius:8px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;cursor:pointer;">→</button>
-    </div>`;
-}
-
-function nataliaChip(el) {
-  document.getElementById('natalia-input').value = el.textContent;
-  nataliaEnviar();
-}
-function nataliaKey(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();nataliaEnviar();} }
-
-async function nataliaEnviar() {
-  const input = document.getElementById('natalia-input');
-  const msg = input.value.trim();
-  if (!msg) return;
-  input.value = '';
-
-  const msgs = document.querySelector('.natalia-msgs');
-  const addMsg = (tipo, txt) => {
-    const d = document.createElement('div');
-    d.style.cssText = tipo==='user'
-      ? 'background:var(--v1);color:#fff;border-radius:12px 12px 2px 12px;padding:10px 14px;font-size:12px;line-height:1.5;max-width:95%;align-self:flex-end;'
-      : 'background:#f0f7f7;color:var(--v1);border-radius:12px 12px 12px 2px;padding:10px 14px;font-size:12px;line-height:1.6;max-width:95%;';
-    d.innerHTML = tipo==='user' ? txt.replace(/</g,'&lt;')
-      : txt.replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
-    msgs.appendChild(d);
-    msgs.scrollTop = msgs.scrollHeight;
-    return d;
-  };
-
-  addMsg('user', msg);
-  const typing = addMsg('agent', '<span style="color:var(--bege)">✦ analisando...</span>');
-  nataliaHistorico.push({ role: 'user', content: msg });
-
-  try {
-    const r = await fetch('/api/natalia', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        mensagem: msg,
-        historico: nataliaHistorico.slice(-12),
-        lead_id: leadAtivo?.id || null
-      })
-    });
-    const d = await r.json();
-    typing.remove();
-
-    if (d.resposta) {
-      addMsg('agent', d.resposta);
-      nataliaHistorico.push({ role: 'assistant', content: d.resposta });
-    }
-
-    if (d.documento_html) {
-      // Guardar doc e mostrar botões de ação
-      window._nataliaDocHtml = d.documento_html;
+  const l = leadAtivo;
+  if (!l || !window.CPAssistentes) return;
+  if (el.dataset.lead === l.id) return; // mesma ficha: mantém a conversa
+  el.dataset.lead = l.id;
+  window._nataliaDocHtml = null;
+  el.innerHTML = '<div id="natalia-doc-bar" style="display:none;gap:8px;align-items:center;margin-bottom:12px;padding:10px 12px;background:#f8fdfd;border:1px solid #e8f0f0;border-radius:8px"></div><div id="ast-crm"></div>';
+  const transacao = /transa/i.test(l.produto || '') || !!l.modalidade_transacao;
+  const contexto = [
+    'Empresa: ' + (l.nome_fantasia || l.razao_social || 'não informado'),
+    'Produto de interesse: ' + (l.produto || (l.modalidade_transacao ? 'Transação tributária' : 'não informado')),
+    'Porte: ' + (l.porte || 'não informado'), 'Setor: ' + (l.setor || 'não informado'),
+    'Etapa no CRM: ' + (l.etapa || 'novo'),
+    l.observacoes ? 'Observações: ' + l.observacoes : ''
+  ].filter(Boolean).join('\n');
+  CPAssistentes.montar(document.getElementById('ast-crm'), {
+    chave: l.id,
+    nome: l.nome_fantasia || l.razao_social,
+    telefone: filaTelefone(l),
+    lead_id: l.id,
+    contexto,
+    caso: { cliente_nome: l.razao_social || l.nome_fantasia, cliente_cnpj: l.cnpj, valor_divida: l.valor_divida,
+            modalidade: l.modalidade_transacao, etapa: l.etapa, observacoes: l.observacoes },
+    sugerirLaura: transacao,
+    documentos: true,
+    registrar: async (tipo, descricao) => {
+      try {
+        await sbPost('leads_interacoes', { lead_id: l.id, tipo: tipo === 'whatsapp' ? 'whatsapp' : 'nota_interna', descricao, criado_por: window.CP_USER?.nome || 'Equipe' });
+        if (leadAtivo && leadAtivo.id === l.id) renderPainelHistorico();
+      } catch (e) { console.log('[assistentes] registro não salvo:', e.message); }
+    },
+    aoDocumento: (html) => {
+      window._nataliaDocHtml = html;
       const bar = document.getElementById('natalia-doc-bar');
       bar.style.display = 'flex';
-      bar.style.gap = '8px';
       bar.innerHTML = `
-        <span style="font-size:11px;color:var(--bege);flex:1;align-self:center;">Documento pronto</span>
-        <button onclick="nataliaVerDoc()" style="padding:6px 12px;background:#fff;border:1px solid rgba(167,168,151,.3);border-radius:8px;font-family:'Nunito',sans-serif;font-size:11px;cursor:pointer;color:var(--v1);">👁 Visualizar</button>
-        <button onclick="nataliaBaixar()" style="padding:6px 12px;background:var(--v1);color:#fff;border:none;border-radius:8px;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;cursor:pointer;">↓ PDF</button>`;
-      if (!d.resposta) addMsg('agent', 'Documento gerado. Use os botões acima para visualizar ou baixar o PDF.');
+        <span style="font-size:12px;color:var(--v1);font-weight:700;flex:1;">Documento pronto</span>
+        <button onclick="nataliaVerDoc()" style="padding:6px 12px;background:#fff;border:1px solid rgba(167,168,151,.3);border-radius:8px;font-family:'Nunito',sans-serif;font-size:11px;cursor:pointer;color:var(--v1);">Visualizar</button>
+        <button onclick="nataliaBaixar()" style="padding:6px 12px;background:var(--v1);color:#fff;border:none;border-radius:8px;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;cursor:pointer;">Baixar PDF</button>`;
     }
-  } catch(e) {
-    typing.remove();
-    addMsg('agent', 'Erro de conexão. Tente novamente.');
-  }
+  });
 }
 
 function nataliaVerDoc() {

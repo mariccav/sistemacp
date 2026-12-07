@@ -142,6 +142,7 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
 </div>
 
 <script>
+const esc = s => s == null ? '' : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 let todas = [], filtradas = [], pubExpandida = null;
 
 const hoje = () => new Date().toISOString().split('T')[0];
@@ -203,9 +204,9 @@ function renderLista() {
         <div class="pub-data">${fmtData(p.data_disponibilizacao||p.criado_em?.slice(0,10))}</div>
         <div class="pub-icon">📄</div>
         <div class="pub-info">
-          <div class="pub-processo">${p.numero_processo||'Processo não identificado'}</div>
-          <div class="pub-tribunal">${p.tribunal||'—'} ${p.vara ? '· '+p.vara : ''}</div>
-          ${p.responsavel ? `<div class="pub-responsavel">→ ${p.responsavel}</div>` : ''}
+          <div class="pub-processo">${esc(p.numero_processo)||'Processo não identificado'}</div>
+          <div class="pub-tribunal">${esc(p.tribunal)||'—'} ${p.vara ? '· '+esc(p.vara) : ''}</div>
+          ${p.responsavel ? `<div class="pub-responsavel">→ ${esc(p.responsavel)}</div>` : ''}
         </div>
         <span class="pub-status ${stClass}">${stLabel}</span>
         <div class="pub-acoes" onclick="event.stopPropagation()">
@@ -220,12 +221,12 @@ function renderLista() {
       </div>
       <div class="pub-body" id="body-${p.id}">
         <div class="pub-meta">
-          <span><strong>Jornal:</strong> ${p.jornal||'—'}</span>
+          <span><strong>Jornal:</strong> ${esc(p.jornal)||'—'}</span>
           <span><strong>Disponibilização:</strong> ${fmtData(p.data_disponibilizacao)}</span>
           <span><strong>Publicação:</strong> ${fmtData(p.data_publicacao)}</span>
           ${p.criado_em ? `<span><strong>Capturado:</strong> ${fmtData(p.criado_em.slice(0,10))}</span>` : ''}
         </div>
-        ${p.conteudo ? `<div class="pub-conteudo">${p.conteudo}</div>` : '<div style="color:var(--bege);font-size:12px;font-style:italic">Conteúdo não disponível.</div>'}
+        ${p.conteudo ? `<div class="pub-conteudo">${esc(p.conteudo)}</div>` : '<div style="color:var(--bege);font-size:12px;font-style:italic">Conteúdo não disponível.</div>'}
       </div>
     </div>`;
   }).join('');

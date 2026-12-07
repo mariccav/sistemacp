@@ -57,14 +57,14 @@ module.exports = async (req, res) => {
       `Olá, ${cliente.nome}! 👋\n\n` +
       `Seu boleto de honorários no valor de *${valor}* foi emitido com vencimento em *${venc}*.\n\n` +
       (link ? `Acesse aqui para pagar:\n${link}\n\n` : '') +
-      `_Cavalcante Pinheiro Advocacia_\n_(71) 99129-2322_`;
+      `_Cavalcante Pinheiro Advocacia_\n_(71) 99110-2804_`;
 
   } else if (event === 'PAYMENT_OVERDUE') {
     mensagem =
       `Olá, ${cliente.nome}. Identificamos que seu boleto no valor de *${valor}* encontra-se em aberto.\n\n` +
       (link ? `Para regularizar, acesse:\n${link}\n\n` : '') +
       `Em caso de dúvidas, estamos à disposição.\n\n` +
-      `_Cavalcante Pinheiro Advocacia_\n_(71) 99129-2322_`;
+      `_Cavalcante Pinheiro Advocacia_\n_(71) 99110-2804_`;
 
   } else if (event === 'PAYMENT_RECEIVED') {
     mensagem =

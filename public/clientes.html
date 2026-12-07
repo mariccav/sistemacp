@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<script src="/auth.js"></script>
+<script src="/db-client.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1f3e3c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<title>Clientes — Cavalcante Pinheiro</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--v1:#1f3e3c;--v2:#2b5050;--bg:#f2fdff;--bege:#a7a897;--card:#fff;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--v1);min-height:100vh;}
+header{background:var(--v1);color:#fff;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;}
+header h1{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;}
+header p{font-size:11px;color:var(--bege);margin-top:1px;}
+.hd-back{color:var(--bege);font-size:12px;text-decoration:none;border:1px solid rgba(167,168,151,.3);padding:5px 12px;border-radius:6px;}
+.hd-back:hover{color:#fff;border-color:#fff;}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:20px 28px 0;}
+.kpi{background:#fff;border-radius:12px;padding:16px 20px;border:1px solid #e8f0f0;text-align:center;}
+.kpi-num{font-size:32px;font-weight:700;font-family:'Cormorant Garamond',serif;color:var(--v1);}
+.kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--bege);margin-top:4px;}
+
+/* Barra de ações */
+.toolbar{display:flex;gap:10px;align-items:center;padding:16px 28px;flex-wrap:wrap;}
+.toolbar input{flex:1;min-width:240px;padding:9px 14px;border:1px solid rgba(167,168,151,.3);border-radius:8px;font-family:'Nunito',sans-serif;font-size:13px;outline:none;color:var(--v1);}
+.toolbar input:focus{border-color:var(--v2);}
+.toolbar select{padding:9px 12px;border:1px solid rgba(167,168,151,.3);border-radius:8px;font-family:'Nunito',sans-serif;font-size:13px;color:var(--v1);background:#fff;outline:none;}
+.btn-novo{padding:9px 20px;background:var(--v1);color:#fff;border:none;border-radius:8px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.btn-novo:hover{background:var(--v2);}
+
+/* Tabela */
+.wrap{padding:0 28px 40px;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e8f0f0;}
+thead tr{background:var(--v2);color:#fff;}
+thead th{padding:11px 16px;font-size:11px;text-transform:uppercase;letter-spacing:.7px;font-weight:700;text-align:left;}
+tbody tr{border-bottom:1px solid #f0f7f7;transition:.15s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:#f8fdfd;}
+td{padding:12px 16px;font-size:13px;color:var(--v1);vertical-align:middle;}
+.td-nome{font-weight:700;}
+.td-doc{font-family:monospace;font-size:12px;color:#5a8080;}
+.td-tel{font-size:12px;}
+.chip-servico{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;background:rgba(31,62,60,.1);color:var(--v1);text-transform:uppercase;letter-spacing:.4px;}
+.chip-saude{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.chip-saude.green{background:#22c55e;}.chip-saude.yellow{background:#f59e0b;}.chip-saude.red{background:#ef4444;}
+.chip-status{display:inline-block;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;}
+.chip-status.ativo{background:#dcfce7;color:#166534;}.chip-status.risco{background:#fef9c3;color:#854d0e;}.chip-status.inadimplente{background:#fee2e2;color:#991b1b;}
+.td-acoes{display:flex;gap:6px;align-items:center;}
+.btn-asses{padding:5px 14px;background:var(--v1);color:#fff;border:none;border-radius:7px;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap;}
+.btn-asses:hover{background:var(--v2);}
+.btn-editar{padding:5px 12px;background:#fff;color:var(--v1);border:1px solid rgba(31,62,60,.3);border-radius:7px;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;cursor:pointer;}
+.btn-editar:hover{background:var(--bg);border-color:var(--v1);}
+.btn-excluir{padding:5px 10px;background:#fff;color:#c25e5e;border:1px solid rgba(194,94,94,.3);border-radius:7px;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;cursor:pointer;}
+.btn-excluir:hover{background:#fef2f2;border-color:#c25e5e;}
+.empty{text-align:center;padding:60px;color:var(--bege);font-size:14px;}
+
+/* Modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(6,51,39,.75);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-bg.show{display:flex;}
+.modal{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;}
+.modal h2{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--v1);margin-bottom:20px;}
+.fld{margin-bottom:14px;}
+.fld label{display:block;font-size:11px;font-weight:700;color:var(--bege);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.fld input,.fld select{width:100%;padding:10px 12px;border:1px solid rgba(167,168,151,.3);border-radius:8px;font-family:'Nunito',sans-serif;font-size:13px;color:var(--v1);outline:none;}
+.fld input:focus,.fld select:focus{border-color:var(--v2);}
+.fld-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.modal-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:22px;}
+.btn-cancel{padding:10px 18px;background:#f5f5f5;border:none;border-radius:8px;font-family:'Nunito',sans-serif;font-size:13px;cursor:pointer;}
+.btn-save{padding:10px 20px;background:var(--v1);color:#fff;border:none;border-radius:8px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-save:disabled{opacity:.5;cursor:not-allowed;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--v1);color:#fff;padding:10px 22px;border-radius:10px;font-size:13px;font-weight:600;z-index:2000;opacity:0;transition:opacity .3s;pointer-events:none;}
+.toast.show{opacity:1;}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr;}.fld-row{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Clientes</h1>
+    <p>Gestão de carteira — Cavalcante Pinheiro Advocacia</p>
+  </div>
+  <a href="/dashboard.html" class="hd-back">← Dashboard</a>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><div class="kpi-num" id="k-total">—</div><div class="kpi-label">Total de Clientes</div></div>
+  <div class="kpi"><div class="kpi-num" id="k-asses">—</div><div class="kpi-label">Assessoria</div></div>
+  <div class="kpi"><div class="kpi-num" id="k-trans">—</div><div class="kpi-label">Transação</div></div>
+  <div class="kpi"><div class="kpi-num" id="k-outros">—</div><div class="kpi-label">Outros Serviços</div></div>
+</div>
+
+<div class="toolbar">
+  <input type="text" id="busca" placeholder="Buscar por nome, CPF/CNPJ ou e-mail..." oninput="filtrar()">
+  <select id="f-servico" onchange="filtrar()">
+    <option value="">Todos os serviços</option>
+    <option>Assessoria Tributária</option>
+    <option>Transação por Adesão</option>
+    <option>Transação por Adesão PGFN</option>
+    <option>Transação Individual</option>
+    <option>Transação Excepcional</option>
+    <option>Contencioso Tributário</option>
+    <option>Consultoria</option>
+  </select>
+  <button class="btn-novo" onclick="abrirModal()">+ Novo Cliente</button>
+</div>
+
+<div class="wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>CPF / CNPJ</th>
+        <th>Telefone</th>
+        <th>Gestora</th>
+        <th>Status</th>
+        <th>Serviço</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="tbody"><tr><td colspan="7" class="empty">Carregando...</td></tr></tbody>
+  </table>
+</div>
+
+<!-- Modal novo cliente -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h2>Novo Cliente</h2>
+    <div class="fld"><label>Nome completo / Razão social *</label><input id="m-nome" placeholder="Ex: Empresa Ltda ou João da Silva"></div>
+    <div class="fld-row">
+      <div class="fld"><label>CPF / CNPJ</label><input id="m-doc" placeholder="00.000.000/0001-00" oninput="mascaraDoc(this)"></div>
+      <div class="fld"><label>Telefone / WhatsApp</label><input id="m-tel" placeholder="(71) 99999-9999" oninput="mascaraTel(this)"></div>
+    </div>
+    <div class="fld"><label>E-mail</label><input id="m-email" type="email" placeholder="contato@empresa.com.br"></div>
+    <div class="fld"><label>Tipo de Serviço</label>
+      <select id="m-servico">
+        <option value="">— Selecione —</option>
+        <option>Assessoria Tributária</option>
+        <option>Transação por Adesão</option>
+        <option>Transação por Adesão PGFN</option>
+        <option>Transação Individual</option>
+        <option>Transação Excepcional</option>
+        <option>Contencioso Tributário</option>
+        <option>Consultoria</option>
+      </select>
+    </div>
+    <div class="fld-row">
+      <div class="fld"><label>Gestora Titular</label>
+        <select id="m-gestora">
+          <option value="">— Sem gestora —</option>
+          <option>Diana</option>
+          <option>Jade</option>
+          <option>Laila</option>
+          <option>Mariana</option>
+        </select>
+      </div>
+      <div class="fld"><label>Co-Gestora</label>
+        <select id="m-cogestora">
+          <option value="">— Nenhuma —</option>
+          <option>Diana</option>
+          <option>Jade</option>
+          <option>Laila</option>
+          <option>Mariana</option>
+        </select>
+      </div>
+    </div>
+    <div class="fld-row">
+      <div class="fld"><label>Data de Entrada</label><input id="m-data-entrada" type="date"></div>
+      <div class="fld"><label>Status</label>
+        <select id="m-status-rel">
+          <option value="Ativo">Ativo</option>
+          <option value="Em risco">Em risco</option>
+          <option value="Inadimplente">Inadimplente</option>
+          <option value="Cancelado">Cancelado</option>
+        </select>
+      </div>
+    </div>
+    <div class="fld"><label>Segmento</label>
+      <select id="m-segmento">
+        <option value="">— Selecione —</option>
+        <option>Médico/clínica</option>
+        <option>Construção civil</option>
+        <option>Comércio</option>
+        <option>Indústria</option>
+        <option>Serviços</option>
+        <option>Outros</option>
+      </select>
+    </div>
+    <div class="modal-acts">
+      <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-save" id="btn-salvar" onclick="salvar()">Cadastrar Cliente</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const esc = s => s == null ? '' : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+let todos = [], filtrados = [];
+
+function toast(msg, dur=2800) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), dur);
+}
+
+function mascaraDoc(el) {
+  let v = el.value.replace(/\D/g,'');
+  if (v.length <= 11) {
+    v = v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+  } else {
+    v = v.replace(/(\d{2})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1/$2').replace(/(\d{4})(\d{1,2})$/,'$1-$2');
+  }
+  el.value = v;
+}
+
+function mascaraTel(el) {
+  let v = el.value.replace(/\D/g,'');
+  if (v.length > 10) v = v.replace(/(\d{2})(\d{5})(\d{4})/,'($1) $2-$3');
+  else if (v.length > 6) v = v.replace(/(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3');
+  else if (v.length > 2) v = v.replace(/(\d{2})(\d+)/,'($1) $2');
+  el.value = v;
+}
+
+async function carregar() {
+  todos = await DB.get('clientes', 'select=id,nome,cpf_cnpj,contato,email,tipo_servico,gestora_titular,status_relacionamento,segmento,data_entrada&order=nome.asc').catch(() => []);
+  renderKPIs();
+  filtrar();
+}
+
+function renderKPIs() {
+  document.getElementById('k-total').textContent = todos.length;
+  document.getElementById('k-asses').textContent = todos.filter(c => (c.tipo_servico||'').toLowerCase().includes('assessoria')).length;
+  document.getElementById('k-trans').textContent = todos.filter(c => (c.tipo_servico||'').toLowerCase().includes('trans')).length;
+  const conhecidos = todos.filter(c => {
+    const s = (c.tipo_servico||'').toLowerCase();
+    return s.includes('assessoria') || s.includes('trans');
+  }).length;
+  document.getElementById('k-outros').textContent = todos.length - conhecidos;
+}
+
+function filtrar() {
+  const q = document.getElementById('busca').value.toLowerCase();
+  const s = document.getElementById('f-servico').value;
+  filtrados = todos.filter(c =>
+    (!s || c.tipo_servico === s) &&
+    (!q || (c.nome||'').toLowerCase().includes(q) ||
+            (c.cpf_cnpj||'').replace(/\D/g,'').includes(q.replace(/\D/g,'')) ||
+            (c.email||'').toLowerCase().includes(q))
+  );
+  renderTabela();
+}
+
+function renderTabela() {
+  const tbody = document.getElementById('tbody');
+  if (!filtrados.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">Nenhum cliente encontrado.</td></tr>';
+    return;
+  }
+  const statusCls = s => s === 'Ativo' ? 'ativo' : s === 'Em risco' ? 'risco' : s === 'Inadimplente' ? 'inadimplente' : 'ativo';
+  tbody.innerHTML = filtrados.map(c => `
+    <tr>
+      <td class="td-nome">${esc(c.nome)}</td>
+      <td class="td-doc">${esc(c.cpf_cnpj) || '—'}</td>
+      <td class="td-tel">${esc(c.contato) || '—'}</td>
+      <td style="font-size:12px">${esc(c.gestora_titular) || '—'}</td>
+      <td><span class="chip-status ${statusCls(c.status_relacionamento)}">${esc(c.status_relacionamento || 'Ativo')}</span></td>
+      <td>${c.tipo_servico ? `<span class="chip-servico">${esc(c.tipo_servico)}</span>` : '—'}</td>
+      <td class="td-acoes">
+        <button class="btn-editar" onclick='editarCliente(${JSON.stringify(c)})'>Editar</button>
+        <a href="/assessoria.html?cliente=${esc(c.id)}" class="btn-asses">Ver Assessoria</a>
+        <button class="btn-excluir" onclick="confirmarExclusao('${esc(c.id)}','${esc(c.nome.replace(/'/g,"\\'"))}')">Excluir</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function confirmarExclusao(id, nome) {
+  if (!confirm(`Excluir o cliente "${nome}"?\n\nEsta ação não pode ser desfeita.`)) return;
+  excluir(id, nome);
+}
+
+async function excluir(id, nome) {
+  try {
+    await DB.delete('clientes', `id=eq.${id}`);
+    toast(`✓ ${nome} excluído.`);
+    await carregar();
+  } catch(e) {
+    toast('Erro ao excluir: ' + e.message, 4000);
+  }
+}
+
+let _editandoId = null;
+
+function abrirModal() {
+  _editandoId = null;
+  ['m-nome','m-doc','m-tel','m-email','m-data-entrada'].forEach(id => document.getElementById(id).value = '');
+  ['m-servico','m-gestora','m-cogestora','m-segmento'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('m-status-rel').value = 'Ativo';
+  document.getElementById('btn-salvar').textContent = 'Cadastrar Cliente';
+  document.getElementById('modal').classList.add('show');
+  document.getElementById('m-nome').focus();
+}
+
+function editarCliente(c) {
+  _editandoId = c.id;
+  document.getElementById('m-nome').value           = c.nome || '';
+  document.getElementById('m-doc').value            = c.cpf_cnpj || '';
+  document.getElementById('m-tel').value            = c.contato || '';
+  document.getElementById('m-email').value          = c.email || '';
+  document.getElementById('m-data-entrada').value   = c.data_entrada || '';
+  document.getElementById('m-servico').value        = c.tipo_servico || '';
+  document.getElementById('m-gestora').value        = c.gestora_titular || '';
+  document.getElementById('m-cogestora').value      = c.co_gestora || '';
+  document.getElementById('m-segmento').value       = c.segmento || '';
+  document.getElementById('m-status-rel').value     = c.status_relacionamento || 'Ativo';
+  document.getElementById('btn-salvar').textContent = 'Salvar Alterações';
+  document.getElementById('modal').classList.add('show');
+  document.getElementById('m-nome').focus();
+}
+
+function fecharModal() {
+  _editandoId = null;
+  document.getElementById('modal').classList.remove('show');
+}
+
+async function salvar() {
+  const nome = document.getElementById('m-nome').value.trim();
+  if (!nome) { document.getElementById('m-nome').focus(); return; }
+
+  const btn = document.getElementById('btn-salvar');
+  btn.disabled = true;
+  const textoOriginal = btn.textContent;
+  btn.textContent = _editandoId ? 'Salvando...' : 'Cadastrando...';
+
+  const dados = {
+    nome,
+    cpf_cnpj:             document.getElementById('m-doc').value.trim() || null,
+    contato:              document.getElementById('m-tel').value.trim() || null,
+    email:                document.getElementById('m-email').value.trim() || null,
+    tipo_servico:         document.getElementById('m-servico').value || null,
+    gestora_titular:      document.getElementById('m-gestora').value || null,
+    co_gestora:           document.getElementById('m-cogestora').value || null,
+    data_entrada:         document.getElementById('m-data-entrada').value || null,
+    status_relacionamento: document.getElementById('m-status-rel').value || 'Ativo',
+    segmento:             document.getElementById('m-segmento').value || null,
+  };
+
+  try {
+    if (_editandoId) {
+      await DB.update('clientes', `id=eq.${_editandoId}`, dados);
+      fecharModal();
+      toast(`✓ ${nome} atualizado com sucesso!`);
+    } else {
+      const resp = await fetch('/api/clientes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dados)
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.erro || 'Erro ao cadastrar.');
+      fecharModal();
+      toast(`✓ ${nome} cadastrado com sucesso!`);
+    }
+    await carregar();
+  } catch(e) {
+    toast('Erro: ' + e.message, 4000);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = textoOriginal;
+  }
+}
+
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal')) fecharModal();
+});
+
+carregar();
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js");</script>
+</body>
+</html>

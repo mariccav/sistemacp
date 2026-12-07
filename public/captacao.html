@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<script src="/auth.js"></script>
+<script src="/db-client.js"></script>
+<script src="/assistentes.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1f3e3c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<title>Captação — Cavalcante Pinheiro Advocacia</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Leads de campanha (captação própria, não comissionados).
+   Mesma paleta e tipografia do CRM. Pensada primeiro para o celular. */
+:root{
+  --v1:#1f3e3c; --v2:#2b5050; --v3:#214949; --bg:#f2fdff; --bege:#a7a897; --br:#ffffff;
+  --verde:#2a8f6e; --verm:#c25e5e; --amarelo:#b8860b; --suave:#5b6b68; --linha:rgba(167,168,151,.3);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--v1);font-size:14px;font-variant-numeric:lining-nums tabular-nums;}
+[hidden]{display:none!important;}
+header{background:var(--v1);color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:20;}
+header h1{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;}
+header p{font-size:11px;color:var(--bege);margin-top:2px;}
+.hd-back{color:var(--bege);font-size:12px;text-decoration:none;white-space:nowrap;}
+.hd-back:hover{color:#fff;}
+.main{max-width:1200px;margin:0 auto;padding:20px 24px 80px;}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px;}
+.kpi{background:#fff;border-radius:12px;padding:14px 16px;border:1px solid var(--linha);}
+.kpi-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.1px;color:var(--bege);margin-bottom:4px;}
+.kpi-val{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;line-height:1.1;}
+.kpi-sub{font-size:11px;color:var(--suave);margin-top:2px;}
+.kpi.alerta{border-color:rgba(194,94,94,.45);}
+.kpi.alerta .kpi-val{color:var(--verm);}
+
+.barra{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center;}
+.busca{flex:1;min-width:180px;padding:10px 14px;border:1px solid rgba(167,168,151,.5);border-radius:10px;font:inherit;font-size:13px;background:#fff;color:var(--v1);}
+select.f{padding:10px 12px;border:1px solid rgba(167,168,151,.5);border-radius:10px;font:inherit;font-size:13px;background:#fff;color:var(--v1);}
+.btn{padding:10px 16px;border-radius:10px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;border:none;white-space:nowrap;}
+.btn-p{background:var(--v1);color:#fff;} .btn-p:hover{background:var(--v2);}
+.btn-o{background:#fff;color:var(--v1);border:1px solid rgba(167,168,151,.5);} .btn-o:hover{background:var(--bg);}
+.btn-w{background:#25d366;color:#08331b;} .btn-w:hover{filter:brightness(.95);}
+.btn-d{background:#fef2f2;color:var(--verm);border:1px solid rgba(194,94,94,.3);}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+.chip{padding:7px 12px;border-radius:999px;border:1px solid rgba(167,168,151,.5);background:#fff;font-size:12px;font-weight:700;cursor:pointer;color:var(--v1);}
+.chip.on{background:var(--v1);color:#fff;border-color:var(--v1);}
+.chip .n{opacity:.7;margin-left:4px;font-weight:600;}
+
+.lista{display:grid;gap:10px;}
+.card{background:#fff;border:1px solid var(--linha);border-left:4px solid var(--bege);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;}
+.card.atrasado{border-left-color:var(--verm);}
+.card.hoje{border-left-color:var(--amarelo);}
+.card.ok{border-left-color:var(--verde);}
+.card h3{font-size:16px;font-weight:800;line-height:1.3;overflow-wrap:anywhere;}
+.card .emp{font-size:13px;color:var(--suave);overflow-wrap:anywhere;}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--bg);color:var(--v2);border:1px solid var(--linha);overflow-wrap:anywhere;}
+.tag.canal{background:var(--v1);color:#fff;border-color:var(--v1);}
+.tempo{font-size:12px;font-weight:700;margin-top:8px;}
+.tempo.atrasado{color:var(--verm);} .tempo.hoje{color:var(--amarelo);} .tempo.ok{color:var(--suave);}
+.acoes{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:170px;}
+.acoes select{padding:9px 10px;border-radius:10px;border:1px solid rgba(167,168,151,.5);font:inherit;font-size:13px;background:#fff;color:var(--v1);}
+.acoes .linha-btn{display:flex;gap:6px;} .acoes .linha-btn .btn{flex:1;padding:9px 10px;}
+.vazio{text-align:center;padding:48px 16px;color:var(--suave);background:#fff;border-radius:12px;border:1px dashed var(--linha);}
+.vazio b{display:block;font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--v1);margin-bottom:6px;}
+.aviso-erro{background:#fef2f2;border:1px solid rgba(194,94,94,.35);color:var(--verm);padding:12px 14px;border-radius:10px;margin-bottom:14px;font-size:13px;}
+
+/* Modais */
+.fundo{position:fixed;inset:0;background:rgba(15,30,29,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto;}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:640px;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.4);}
+.modal h2{font-family:'Cormorant Garamond',serif;font-size:24px;margin-bottom:4px;}
+.modal .sub{font-size:12px;color:var(--suave);margin-bottom:16px;}
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.campo{display:grid;gap:4px;} .campo.todo{grid-column:1/-1;}
+.campo label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--suave);}
+.campo input,.campo select,.campo textarea{padding:10px 12px;border:1px solid rgba(167,168,151,.5);border-radius:10px;font:inherit;font-size:14px;color:var(--v1);background:#fff;width:100%;}
+.campo textarea{min-height:80px;resize:vertical;}
+.secao{grid-column:1/-1;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;color:var(--bege);border-top:1px solid var(--linha);padding-top:12px;margin-top:4px;}
+.ast-sec{margin-top:16px;border:1px solid var(--linha);border-radius:12px;background:#fbfefe}
+.ast-sec summary{cursor:pointer;padding:12px 14px;font-weight:800;font-size:14px;color:var(--v1);list-style:none}
+.ast-sec summary::-webkit-details-marker{display:none}
+.ast-sec summary::after{content:'+';float:right;font-weight:800;color:var(--bege)}
+.ast-sec[open] summary::after{content:'−'}
+.ast-sec #d-ast-corpo{padding:0 14px 14px}
+.rodape-modal{display:flex;gap:8px;justify-content:space-between;margin-top:18px;flex-wrap:wrap;}
+.rodape-modal .dir{display:flex;gap:8px;}
+.dica{font-size:12px;color:var(--suave);background:var(--bg);padding:10px 12px;border-radius:10px;}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--v1);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:60;}
+
+@media (max-width:720px){
+  header{padding:14px 16px;} .main{padding:16px 16px 80px;}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .card{grid-template-columns:minmax(0,1fr);}
+  .acoes{min-width:0;}
+  .grade{grid-template-columns:minmax(0,1fr);}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Captação</h1><p>Leads de campanhas e do site · não comissionados</p></div>
+  <a class="hd-back" href="/index.html">← Início</a>
+</header>
+
+<div class="main">
+  <div class="aviso-erro" id="erro" hidden></div>
+
+  <div class="kpis">
+    <div class="kpi" id="k-novos"><div class="kpi-lbl">Aguardando resposta</div><div class="kpi-val">0</div><div class="kpi-sub">status "novo"</div></div>
+    <div class="kpi" id="k-andamento"><div class="kpi-lbl">Em andamento</div><div class="kpi-val">0</div><div class="kpi-sub">contato até proposta</div></div>
+    <div class="kpi" id="k-mes"><div class="kpi-lbl">Entraram no mês</div><div class="kpi-val">0</div><div class="kpi-sub">&nbsp;</div></div>
+    <div class="kpi" id="k-contratos"><div class="kpi-lbl">Contratos no mês</div><div class="kpi-val">0</div><div class="kpi-sub">&nbsp;</div></div>
+  </div>
+
+  <div class="barra">
+    <input class="busca" id="busca" type="search" placeholder="Buscar por nome, empresa, WhatsApp ou origem">
+    <select class="f" id="f-canal"><option value="">Todas as origens</option></select>
+    <select class="f" id="f-periodo">
+      <option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="0">Todo o período</option>
+    </select>
+    <button class="btn btn-p" id="b-novo">+ Registrar lead</button>
+    <button class="btn btn-o" id="b-exportar">Exportar</button>
+  </div>
+  <div class="chips" id="chips"></div>
+
+  <div class="lista" id="lista"></div>
+</div>
+
+<!-- Detalhe / edição -->
+<div class="fundo" id="m-detalhe" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="d-titulo">
+    <h2 id="d-titulo">Lead</h2>
+    <div class="sub" id="d-sub"></div>
+    <form id="f-detalhe" class="grade">
+      <div class="campo"><label for="d-nome">Nome</label><input id="d-nome" name="nome" required></div>
+      <div class="campo"><label for="d-empresa">Empresa</label><input id="d-empresa" name="empresa"></div>
+      <div class="campo"><label for="d-whatsapp">WhatsApp</label><input id="d-whatsapp" name="whatsapp" inputmode="tel"></div>
+      <div class="campo"><label for="d-cnpj">CNPJ</label><input id="d-cnpj" name="cnpj"></div>
+      <div class="campo"><label for="d-email">E-mail</label><input id="d-email" name="email" type="email"></div>
+      <div class="campo"><label for="d-produto">Produto</label><select id="d-produto" name="produto"><option value="">Não informado</option><option>Transação tributária</option><option>Equiparação hospitalar</option><option>Recuperação de créditos</option><option>Planejamento tributário</option><option>Execução fiscal e defesa</option><option>Simples Nacional</option><option>Contencioso e defesas administrativas</option><option>Outro</option></select></div><div class="campo"><label for="d-porte">Porte</label><select id="d-porte" name="porte"><option value="">Não informado</option><option>MEI</option><option>Microempresa (ME)</option><option>Pequeno porte (EPP)</option><option>Médio porte</option><option>Grande porte</option></select></div><div class="campo"><label for="d-setor">Setor</label><input id="d-setor" name="setor" list="setores" placeholder="Ex.: saúde, comércio, construção"></div>
+      <div class="secao">Funil</div>
+      <div class="campo"><label for="d-status">Etapa</label><select id="d-status" name="status"></select></div>
+      <div class="campo"><label for="d-faixa">Qualificação</label><input id="d-faixa" name="faixa_qualificacao" placeholder="Ex.: débito federal acima de R$ 1 mi"></div>
+      <div class="campo"><label for="d-reuniao">Reunião</label><input id="d-reuniao" name="reuniao_em" type="datetime-local"></div>
+      <div class="campo"><label for="d-compareceu">Compareceu?</label><select id="d-compareceu" name="compareceu"><option value="">—</option><option value="true">Sim</option><option value="false">Não</option></select></div>
+      <div class="campo"><label for="d-proposta">Proposta enviada em</label><input id="d-proposta" name="proposta_em" type="date"></div>
+      <div class="campo"><label for="d-motivo">Motivo (se desqualificado)</label><input id="d-motivo" name="motivo_desqualificacao"></div>
+      <div class="secao">Valores</div>
+      <div class="campo"><label for="d-hon">Honorário inicial (R$)</label><input id="d-hon" name="valor_honorario_inicial" inputmode="decimal"></div>
+      <div class="campo"><label for="d-exito">Êxito estimado (R$)</label><input id="d-exito" name="valor_exito_estimado" inputmode="decimal"></div>
+      <div class="campo"><label for="d-contrato">Contrato assinado em</label><input id="d-contrato" name="contrato_em" type="date"></div>
+      <div class="campo"><label for="d-valor">Valor do contrato (R$)</label><input id="d-valor" name="valor_contrato" inputmode="decimal"></div>
+      <div class="campo todo"><label for="d-obs">Observações</label><textarea id="d-obs" name="observacoes"></textarea></div>
+      <div class="campo todo dica" id="d-origem"></div>
+    </form>
+    <details class="ast-sec" id="d-ast">
+      <summary>Pedir ajuda à Natália ou à Laura ✦</summary>
+      <div id="d-ast-corpo"></div>
+    </details>
+    <div class="rodape-modal">
+      <button class="btn btn-d" id="d-excluir" type="button">Excluir</button>
+      <div class="dir"><button class="btn btn-o" id="d-fechar" type="button">Fechar</button><button class="btn btn-p" id="d-salvar" type="button">Salvar alterações</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Registrar lead manual (WhatsApp, ManyChat, indicação, evento) -->
+<div class="fundo" id="m-novo" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="n-titulo">
+    <h2 id="n-titulo">Registrar lead</h2>
+    <div class="sub">Para quem chegou pelo WhatsApp, direct, indicação ou evento.</div>
+    <form id="f-novo" class="grade">
+      <div class="campo todo"><label for="n-msg">Primeira mensagem do lead (opcional)</label>
+        <textarea id="n-msg" placeholder="Cole aqui a primeira mensagem. Se ela tiver [ref: ...], a origem é preenchida sozinha."></textarea></div>
+      <div class="campo"><label for="n-nome">Nome</label><input id="n-nome" name="nome" required></div>
+      <div class="campo"><label for="n-whatsapp">WhatsApp</label><input id="n-whatsapp" name="whatsapp" inputmode="tel" placeholder="(71) 9 0000-0000"></div>
+      <div class="campo"><label for="n-empresa">Empresa</label><input id="n-empresa" name="empresa"></div>
+      <div class="campo"><label for="n-produto">Produto</label><select id="n-produto" name="produto"><option value="">Não informado</option><option>Transação tributária</option><option>Equiparação hospitalar</option><option>Recuperação de créditos</option><option>Planejamento tributário</option><option>Execução fiscal e defesa</option><option>Simples Nacional</option><option>Contencioso e defesas administrativas</option><option>Outro</option></select></div><div class="campo"><label for="n-porte">Porte</label><select id="n-porte" name="porte"><option value="">Não informado</option><option>MEI</option><option>Microempresa (ME)</option><option>Pequeno porte (EPP)</option><option>Médio porte</option><option>Grande porte</option></select></div><div class="campo"><label for="n-setor">Setor</label><input id="n-setor" name="setor" list="setores"></div>
+      <div class="campo"><label for="n-canal">Como chegou</label><select id="n-canal" name="canal"></select></div>
+      <div class="campo"><label for="n-ref">Código de origem</label><input id="n-ref" name="ref" placeholder="ex.: meta-transacao-video_1"></div>
+      <div class="campo"><label for="n-status">Etapa</label><select id="n-status" name="status"></select></div>
+      <div class="campo"><label for="n-faixa">Qualificação</label><input id="n-faixa" name="faixa_qualificacao"></div>
+      <div class="campo todo"><label for="n-obs">Observações</label><textarea id="n-obs" name="observacoes"></textarea></div>
+    </form>
+    <datalist id="setores"><option value="Saúde"><option value="Comércio"><option value="Indústria"><option value="Construção civil"><option value="Serviços"><option value="Tecnologia"><option value="Educação"><option value="Transporte e logística"><option value="Agronegócio"></datalist>
+    <div class="rodape-modal"><span></span><div class="dir"><button class="btn btn-o" id="n-fechar" type="button">Cancelar</button><button class="btn btn-p" id="n-salvar" type="button">Registrar</button></div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+// ── Configuração ───────────────────────────────────────────────────────────────
+const TABELA = 'leads_campanha';
+const ETAPAS = [
+  { key:'novo',              label:'Novo',              grupo:'novos' },
+  { key:'contato_tentado',   label:'Contato tentado',   grupo:'andamento' },
+  { key:'em_conversa',       label:'Em conversa',       grupo:'andamento' },
+  { key:'reuniao_agendada',  label:'Reunião agendada',  grupo:'andamento' },
+  { key:'reuniao_realizada', label:'Reunião realizada', grupo:'andamento' },
+  { key:'proposta_enviada',  label:'Proposta enviada',  grupo:'andamento' },
+  { key:'convertido',        label:'Convertido',        grupo:'convertidos' },
+  { key:'agora_nao',         label:'Agora não',         grupo:'encerrados' },
+  { key:'desqualificado',    label:'Desqualificado',    grupo:'encerrados' }
+];
+const CANAIS = { site:'Site', landing:'Página de campanha', whatsapp:'WhatsApp', manychat:'ManyChat (direct)',
+  instagram:'Instagram', anuncio:'Anúncio', parceiro_contador:'Contador parceiro', indicacao:'Indicação', evento:'Evento', outro:'Outro' };
+const GRUPOS = [
+  { key:'ativos', label:'Ativos' }, { key:'novos', label:'Novos' }, { key:'andamento', label:'Em andamento' },
+  { key:'convertidos', label:'Convertidos' }, { key:'encerrados', label:'Encerrados' }, { key:'todos', label:'Todos' }
+];
+const PRODUTOS = ["Transação tributária", "Equiparação hospitalar", "Recuperação de créditos", "Planejamento tributário", "Execução fiscal e defesa", "Simples Nacional", "Contencioso e defesas administrativas", "Outro"];
+// Formulários mandam o assunto em texto livre: traduz para o produto padrão
+function produtoPadrao(t){
+  const x = String(t || '').toLowerCase();
+  if (!x) return '';
+  if (PRODUTOS.map(p => p.toLowerCase()).includes(x)) return PRODUTOS.find(p => p.toLowerCase() === x);
+  if (/transa|d[eé]bito|d[ií]vida|pgfn/.test(x)) return 'Transação tributária';
+  if (/equipara|cl[ií]nica|m[eé]dic|hospital/.test(x)) return 'Equiparação hospitalar';
+  if (/recupera|cr[eé]dito/.test(x)) return 'Recuperação de créditos';
+  if (/planejamento|regime/.test(x)) return 'Planejamento tributário';
+  if (/execu|defesa|penhora|bloqueio/.test(x)) return 'Execução fiscal e defesa';
+  if (/simples|cbs|das\b/.test(x)) return 'Simples Nacional';
+  if (/contencioso|auto de infra|carf/.test(x)) return 'Contencioso e defesas administrativas';
+  return 'Outro';
+}
+const PRAZO_HORAS = 24; // sem primeiro contato depois disso = atrasado
+const MSG_PRIMEIRO_CONTATO = (nome) => `Olá, ${nome}! Aqui é a Mariana Barboza, da equipe da Cavalcante Pinheiro. Recebemos o seu contato e quero entender melhor o que você precisa. Pode me contar o ramo da empresa e o que gostaria de resolver?`;
+
+// ── Estado ─────────────────────────────────────────────────────────────────────
+let leads = [], grupoAtivo = 'ativos', leadAberto = null;
+const $ = (id) => document.getElementById(id);
+const etapa = (k) => ETAPAS.find(e => e.key === k) || ETAPAS[0];
+
+// Todo dado de lead vem de formulário público: sempre escapar antes de exibir
+function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function digitos(v){ return String(v || '').replace(/\D/g, ''); }
+function brl(v){ return v == null || v === '' ? '—' : Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}); }
+function numero(v){ if (v === '' || v == null) return null; const n = Number(String(v).replace(/\./g,'').replace(',','.')); return isNaN(n) ? null : n; }
+function toast(t){ const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(e._t); e._t = setTimeout(() => e.hidden = true, 2600); }
+function erro(t){ const e = $('erro'); e.textContent = t; e.hidden = !t; }
+
+function tempoDesde(iso){
+  const h = (Date.now() - new Date(iso).getTime()) / 36e5;
+  if (h < 1) return Math.max(1, Math.round(h * 60)) + ' min';
+  if (h < 48) return Math.round(h) + ' h';
+  return Math.round(h / 24) + ' dias';
+}
+function situacao(l){
+  if (l.status !== 'novo') return etapa(l.status).grupo === 'convertidos' ? 'ok' : '';
+  const h = (Date.now() - new Date(l.criado_em).getTime()) / 36e5;
+  return h >= PRAZO_HORAS ? 'atrasado' : 'hoje';
+}
+function waLink(l, texto){
+  let d = digitos(l.whatsapp); if (!d) return null;
+  if (d.length <= 11) d = '55' + d;
+  return 'https://wa.me/' + d + (texto ? '?text=' + encodeURIComponent(texto) : '');
+}
+function separarRef(ref){
+  const p = String(ref || '').split('-');
+  return { utm_source: p[0] || null, utm_campaign: p[1] || null, utm_content: p.slice(2).join('-') || null };
+}
+
+// ── Histórico de ações (alimenta o painel Comercial) ───────────────────────────
+function quem(){ return (window.CP_USER && window.CP_USER.nome) || 'Equipe'; }
+function registrarEvento(leadId, tipo, extra){
+  if (!leadId) return;
+  DB.insert('leads_campanha_eventos', Object.assign({ lead_id: leadId, tipo, criado_por: quem() }, extra || {}))
+    .catch(e => console.log('[eventos] não registrado:', e.message)); // nunca bloqueia o trabalho
+}
+
+// ── Carregar ───────────────────────────────────────────────────────────────────
+async function carregar(silencioso){
+  try {
+    leads = await DB.get(TABELA, 'select=*&order=criado_em.desc&limit=1000');
+    erro('');
+  } catch (e) {
+    erro('Não foi possível carregar os leads (' + e.message + '). Se a tabela ainda não foi criada no banco, rode o arquivo migracao-leads-campanha.sql no Supabase.');
+    leads = [];
+  }
+  montarFiltroCanal();
+  desenhar();
+  if (!silencioso) {}
+}
+
+function noPeriodo(l){
+  const dias = Number($('f-periodo').value);
+  if (!dias) return true;
+  if (etapa(l.status).grupo === 'novos' || etapa(l.status).grupo === 'andamento') return true; // ativos sempre aparecem
+  return (Date.now() - new Date(l.criado_em).getTime()) <= dias * 864e5;
+}
+function filtrados(){
+  const q = $('busca').value.trim().toLowerCase();
+  const canal = $('f-canal').value;
+  return leads.filter(l => {
+    const g = etapa(l.status).grupo;
+    if (grupoAtivo === 'ativos' && !(g === 'novos' || g === 'andamento')) return false;
+    if (!['ativos','todos'].includes(grupoAtivo) && g !== grupoAtivo) return false;
+    if (canal && l.canal !== canal) return false;
+    if (!noPeriodo(l)) return false;
+    if (q) {
+      const alvo = [l.nome, l.empresa, l.whatsapp, l.produto, l.ref, l.utm_campaign, CANAIS[l.canal]].join(' ').toLowerCase();
+      if (!alvo.includes(q)) return false;
+    }
+    return true;
+  }).sort((a, b) => {
+    // Novos primeiro, do mais antigo para o mais novo (quem espera há mais tempo no topo)
+    const an = a.status === 'novo', bn = b.status === 'novo';
+    if (an !== bn) return an ? -1 : 1;
+    if (an) return new Date(a.criado_em) - new Date(b.criado_em);
+    return new Date(b.atualizado_em || b.criado_em) - new Date(a.atualizado_em || a.criado_em);
+  });
+}
+
+function montarFiltroCanal(){
+  const sel = $('f-canal'), atual = sel.value;
+  const usados = [...new Set(leads.map(l => l.canal))].filter(Boolean);
+  sel.innerHTML = '<option value="">Todas as origens</option>' + usados.map(c => `<option value="${esc(c)}">${esc(CANAIS[c] || c)}</option>`).join('');
+  sel.value = usados.includes(atual) ? atual : '';
+}
+
+// ── Desenhar ───────────────────────────────────────────────────────────────────
+function desenhar(){
+  // Indicadores
+  const inicioMes = new Date(); inicioMes.setDate(1); inicioMes.setHours(0,0,0,0);
+  const novos = leads.filter(l => l.status === 'novo');
+  const atrasados = novos.filter(l => situacao(l) === 'atrasado');
+  const andamento = leads.filter(l => etapa(l.status).grupo === 'andamento');
+  const doMes = leads.filter(l => new Date(l.criado_em) >= inicioMes);
+  const contratosMes = leads.filter(l => l.status === 'convertido' && l.contrato_em && new Date(l.contrato_em + 'T12:00:00') >= inicioMes);
+  const receitaMes = contratosMes.reduce((s, l) => s + (Number(l.valor_contrato) || 0), 0);
+  const origemTop = Object.entries(doMes.reduce((m, l) => (m[l.canal] = (m[l.canal] || 0) + 1, m), {})).sort((a,b) => b[1]-a[1])[0];
+
+  $('k-novos').querySelector('.kpi-val').textContent = novos.length;
+  $('k-novos').querySelector('.kpi-sub').textContent = atrasados.length ? `${atrasados.length} há mais de ${PRAZO_HORAS} h` : 'nenhum atrasado';
+  $('k-novos').classList.toggle('alerta', atrasados.length > 0);
+  $('k-andamento').querySelector('.kpi-val').textContent = andamento.length;
+  $('k-mes').querySelector('.kpi-val').textContent = doMes.length;
+  $('k-mes').querySelector('.kpi-sub').textContent = origemTop ? `mais: ${CANAIS[origemTop[0]] || origemTop[0]}` : 'sem entradas';
+  $('k-contratos').querySelector('.kpi-val').textContent = contratosMes.length;
+  $('k-contratos').querySelector('.kpi-sub').textContent = receitaMes ? brl(receitaMes) : '—';
+  document.title = (novos.length ? `(${novos.length}) ` : '') + 'Captação — Cavalcante Pinheiro Advocacia';
+
+  // Abas
+  const conta = (g) => g === 'todos' ? leads.length : g === 'ativos'
+    ? leads.filter(l => ['novos','andamento'].includes(etapa(l.status).grupo)).length
+    : leads.filter(l => etapa(l.status).grupo === g).length;
+  $('chips').innerHTML = GRUPOS.map(g => `<button class="chip ${g.key === grupoAtivo ? 'on' : ''}" data-g="${g.key}">${g.label}<span class="n">${conta(g.key)}</span></button>`).join('');
+
+  // Lista
+  const lista = filtrados();
+  if (!lista.length) {
+    $('lista').innerHTML = leads.length
+      ? '<div class="vazio"><b>Nada por aqui</b>Nenhum lead com esses filtros.</div>'
+      : '<div class="vazio"><b>Nenhum lead de campanha ainda</b>Os contatos do site e das páginas de campanha aparecem aqui sozinhos. Quem chegar pelo WhatsApp, registre em "+ Registrar lead".</div>';
+    return;
+  }
+  $('lista').innerHTML = lista.map(l => {
+    const s = situacao(l);
+    const tempo = l.status === 'novo'
+      ? `<div class="tempo ${s}">${s === 'atrasado' ? 'Sem resposta há ' : 'Entrou há '}${tempoDesde(l.criado_em)}</div>`
+      : `<div class="tempo ok">Atualizado há ${tempoDesde(l.atualizado_em || l.criado_em)}</div>`;
+    const tags = [
+      `<span class="tag canal">${esc(CANAIS[l.canal] || l.canal || 'Origem?')}</span>`,
+      l.produto ? `<span class="tag">${esc(produtoPadrao(l.produto))}</span>` : '',
+      l.porte ? `<span class="tag">${esc(l.porte)}</span>` : '',
+      l.utm_campaign ? `<span class="tag">campanha: ${esc(l.utm_campaign)}</span>` : '',
+      l.ref && !l.utm_campaign ? `<span class="tag">ref: ${esc(l.ref)}</span>` : '',
+      l.status === 'convertido' && l.valor_contrato ? `<span class="tag">${esc(brl(l.valor_contrato))}</span>` : ''
+    ].join('');
+    const opcoes = ETAPAS.map(e => `<option value="${e.key}" ${e.key === l.status ? 'selected' : ''}>${e.label}</option>`).join('');
+    const temWpp = !!waLink(l);
+    return `<article class="card ${s}">
+      <div>
+        <h3>${esc(l.nome)}</h3>
+        <div class="emp">${esc([l.empresa, l.whatsapp].filter(Boolean).join(' · '))}</div>
+        <div class="tags">${tags}</div>
+        ${tempo}
+      </div>
+      <div class="acoes">
+        <select data-status="${esc(l.id)}" aria-label="Etapa de ${esc(l.nome)}">${opcoes}</select>
+        ${temWpp ? `<button class="btn btn-w" data-wpp="${esc(l.id)}">WhatsApp</button>` : ''}
+        <div class="linha-btn">
+          <button class="btn btn-o" data-abrir="${esc(l.id)}">Editar</button>
+          <button class="btn btn-d" data-excluir="${esc(l.id)}">Excluir</button>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+// ── Atualizar etapa (com datas automáticas) ────────────────────────────────────
+function datasAutomaticas(l, novoStatus, dados){
+  const agora = new Date().toISOString();
+  if (l.status === 'novo' && novoStatus !== 'novo' && !l.primeiro_contato_em) dados.primeiro_contato_em = agora;
+  if (novoStatus === 'proposta_enviada' && !l.proposta_em) dados.proposta_em = agora.slice(0,10);
+  if (novoStatus === 'reuniao_realizada' && l.compareceu == null) dados.compareceu = true;
+  if (novoStatus === 'convertido' && !l.contrato_em) dados.contrato_em = agora.slice(0,10);
+  return dados;
+}
+async function mudarEtapa(id, novoStatus){
+  const l = leads.find(x => x.id === id); if (!l || l.status === novoStatus) return;
+  const dados = datasAutomaticas(l, novoStatus, { status: novoStatus });
+  try {
+    const r = await DB.update(TABELA, 'id=eq.' + encodeURIComponent(id), dados);
+    const anterior = l.status;
+    Object.assign(l, Array.isArray(r) && r[0] ? r[0] : dados);
+    registrarEvento(id, 'etapa', { de: anterior, para: novoStatus });
+    toast('Etapa: ' + etapa(novoStatus).label);
+    if (novoStatus === 'convertido' && !l.valor_contrato) abrir(id);
+  } catch (e) { toast('Não foi possível salvar: ' + e.message); }
+  desenhar();
+}
+
+async function chamarWhatsApp(id){
+  const l = leads.find(x => x.id === id); if (!l) return;
+  const primeiro = (l.nome || '').split(' ')[0];
+  const link = waLink(l, l.status === 'novo' ? MSG_PRIMEIRO_CONTATO(primeiro) : '');
+  if (link) { window.open(link, '_blank', 'noopener'); registrarEvento(id, 'whatsapp', { descricao: 'Abriu conversa no WhatsApp' }); }
+  if (l.status === 'novo') await mudarEtapa(id, 'contato_tentado'); // registra o primeiro contato sozinho
+}
+
+// ── Assistentes (Natália e Laura) dentro da ficha ─────────────────────────────
+function montarAssistentes(l){
+  const sec = $('d-ast'); if (!sec || !window.CPAssistentes) return;
+  sec.open = false;
+  const contexto = [
+    'Nome: ' + (l.nome || 'não informado'), l.empresa && 'Empresa: ' + l.empresa,
+    'Produto de interesse: ' + produtoPadrao(l.produto), l.porte && 'Porte: ' + l.porte, l.setor && 'Setor: ' + l.setor,
+    'Como chegou: ' + (CANAIS[l.canal] || l.canal || 'não informado'),
+    'Etapa: ' + etapa(l.status).label, l.faixa_qualificacao && 'Qualificação: ' + l.faixa_qualificacao,
+    l.observacoes && 'Observações e respostas do formulário: ' + l.observacoes
+  ].filter(Boolean).join('\n');
+  CPAssistentes.montar($('d-ast-corpo'), {
+    chave: l.id, nome: l.nome, telefone: digitos(l.whatsapp), contexto,
+    caso: { cliente_nome: l.empresa || l.nome, cliente_cnpj: l.cnpj, etapa: etapa(l.status).label, observacoes: l.observacoes },
+    sugerirLaura: produtoPadrao(l.produto) === 'Transação tributária',
+    registrar: async (tipo, descricao) => {
+      registrarEvento(l.id, tipo === 'whatsapp' ? 'whatsapp' : 'nota', { descricao });
+      if (tipo === 'whatsapp' && l.status === 'novo') await mudarEtapa(l.id, 'contato_tentado');
+    }
+  });
+}
+
+// ── Detalhe ────────────────────────────────────────────────────────────────────
+function paraInputData(iso, comHora){
+  if (!iso) return '';
+  const d = new Date(iso.length <= 10 ? iso + 'T12:00:00' : iso);
+  const p = (n) => String(n).padStart(2,'0');
+  const data = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+  return comHora ? `${data}T${p(d.getHours())}:${p(d.getMinutes())}` : data;
+}
+function abrir(id){
+  const l = leads.find(x => x.id === id); if (!l) return;
+  leadAberto = l;
+  montarAssistentes(l);
+  $('d-titulo').textContent = 'Editar: ' + (l.nome || 'lead');
+  $('d-sub').textContent = `Entrou em ${new Date(l.criado_em).toLocaleString('pt-BR')} · ${CANAIS[l.canal] || l.canal}` + (l.consentimento ? ' · autorizou contato' : '');
+  const f = $('f-detalhe');
+  ['nome','empresa','whatsapp','cnpj','email','faixa_qualificacao','motivo_desqualificacao','observacoes','porte','setor'].forEach(k => f.elements[k].value = l[k] || '');
+  f.elements.produto.value = produtoPadrao(l.produto);
+  f.elements.status.innerHTML = ETAPAS.map(e => `<option value="${e.key}">${e.label}</option>`).join('');
+  f.elements.status.value = l.status;
+  f.elements.reuniao_em.value = paraInputData(l.reuniao_em, true);
+  f.elements.proposta_em.value = paraInputData(l.proposta_em);
+  f.elements.contrato_em.value = paraInputData(l.contrato_em);
+  f.elements.compareceu.value = l.compareceu == null ? '' : String(l.compareceu);
+  ['valor_honorario_inicial','valor_exito_estimado','valor_contrato'].forEach(k => f.elements[k].value = l[k] == null ? '' : String(l[k]).replace('.', ','));
+  const origem = [
+    l.ref && `Código: ${l.ref}`, l.utm_source && `Fonte: ${l.utm_source}`, l.utm_campaign && `Campanha: ${l.utm_campaign}`,
+    l.utm_content && `Conteúdo: ${l.utm_content}`, l.pagina && `Página: ${l.pagina}`,
+    l.primeiro_contato_em && `Primeiro contato: ${new Date(l.primeiro_contato_em).toLocaleString('pt-BR')}`
+  ].filter(Boolean);
+  $('d-origem').textContent = origem.length ? origem.join(' · ') : 'Origem não informada.';
+  $('m-detalhe').hidden = false;
+}
+async function salvarDetalhe(){
+  const l = leadAberto; if (!l) return;
+  const f = $('f-detalhe');
+  if (!f.elements.nome.value.trim()) { f.elements.nome.focus(); return; }
+  const dados = {};
+  ['nome','empresa','whatsapp','cnpj','email','produto','faixa_qualificacao','motivo_desqualificacao','observacoes','porte','setor'].forEach(k => dados[k] = f.elements[k].value.trim() || null);
+  dados.status = f.elements.status.value;
+  const statusAnterior = l.status;
+  dados.reuniao_em = f.elements.reuniao_em.value ? new Date(f.elements.reuniao_em.value).toISOString() : null;
+  dados.proposta_em = f.elements.proposta_em.value || null;
+  dados.contrato_em = f.elements.contrato_em.value || null;
+  dados.compareceu = f.elements.compareceu.value === '' ? null : f.elements.compareceu.value === 'true';
+  ['valor_honorario_inicial','valor_exito_estimado','valor_contrato'].forEach(k => dados[k] = numero(f.elements[k].value));
+  datasAutomaticas(l, dados.status, dados);
+  if (f.elements.contrato_em.value) dados.contrato_em = f.elements.contrato_em.value; // data informada prevalece
+  try {
+    const r = await DB.update(TABELA, 'id=eq.' + encodeURIComponent(l.id), dados);
+    Object.assign(l, Array.isArray(r) && r[0] ? r[0] : dados);
+    if (statusAnterior !== dados.status) registrarEvento(l.id, 'etapa', { de: statusAnterior, para: dados.status });
+    else registrarEvento(l.id, 'edicao', { descricao: 'Dados atualizados' });
+    $('m-detalhe').hidden = true; toast('Salvo'); desenhar();
+  } catch (e) { toast('Não foi possível salvar: ' + e.message); }
+}
+async function excluir(){
+  const l = leadAberto; if (!l) return;
+  if (!confirm(`Excluir "${l.nome}"? Essa ação não pode ser desfeita.`)) return;
+  const ok = await DB.delete(TABELA, 'id=eq.' + encodeURIComponent(l.id));
+  if (!ok) { toast('Não foi possível excluir.'); return; }
+  leads = leads.filter(x => x.id !== l.id);
+  $('m-detalhe').hidden = true; toast('Excluído'); desenhar();
+}
+
+// ── Registrar manual ───────────────────────────────────────────────────────────
+function abrirNovo(){
+  const f = $('f-novo'); f.reset(); $('n-msg').value = '';
+  f.elements.canal.innerHTML = Object.entries(CANAIS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('');
+  f.elements.canal.value = 'whatsapp';
+  f.elements.status.innerHTML = ETAPAS.map(e => `<option value="${e.key}">${e.label}</option>`).join('');
+  f.elements.status.value = 'em_conversa';
+  $('m-novo').hidden = false; $('n-msg').focus();
+}
+function lerMensagem(){
+  const t = $('n-msg').value, f = $('f-novo');
+  const m = t.match(/\[ref:\s*([^\]\s]+)\s*\]/i);
+  if (m) {
+    f.elements.ref.value = m[1];
+    const o = separarRef(m[1]);
+    if (o.utm_source === 'manychat') f.elements.canal.value = 'manychat';
+    else if (o.utm_source === 'site') f.elements.canal.value = 'site';
+    else if (['meta','google','instagram'].includes(o.utm_source)) f.elements.canal.value = 'anuncio';
+    else if (/parceiro|contador/.test(o.utm_source || '')) f.elements.canal.value = 'parceiro_contador';
+  }
+  const produto = produtoPadrao(t);
+  if (produto && produto !== 'Outro' && !f.elements.produto.value) f.elements.produto.value = produto;
+}
+async function salvarNovo(){
+  const f = $('f-novo');
+  const nome = f.elements.nome.value.trim();
+  if (!nome) { f.elements.nome.focus(); toast('Informe o nome.'); return; }
+  const ref = f.elements.ref.value.trim() || null;
+  const dados = {
+    nome, whatsapp: f.elements.whatsapp.value.trim() || null, empresa: f.elements.empresa.value.trim() || null,
+    produto: f.elements.produto.value || null, porte: f.elements.porte.value || null, setor: f.elements.setor.value.trim() || null,
+    canal: f.elements.canal.value, ref,
+    status: f.elements.status.value, faixa_qualificacao: f.elements.faixa_qualificacao.value.trim() || null,
+    observacoes: [f.elements.observacoes.value.trim(), $('n-msg').value.trim() && ('Primeira mensagem: ' + $('n-msg').value.trim())].filter(Boolean).join('\n\n') || null,
+    responsavel: (window.CP_USER && window.CP_USER.nome) || 'Mariana Barboza',
+    comissionavel: false, consentimento: true,
+    ...(ref ? separarRef(ref) : {})
+  };
+  if (dados.status !== 'novo') dados.primeiro_contato_em = new Date().toISOString();
+  try {
+    const r = await DB.insert(TABELA, dados);
+    if (Array.isArray(r) && r[0]) { leads.unshift(r[0]); registrarEvento(r[0].id, 'registro', { para: r[0].status, descricao: 'Lead registrado manualmente' }); }
+    else await carregar(true);
+    $('m-novo').hidden = true; toast('Lead registrado'); montarFiltroCanal(); desenhar();
+  } catch (e) { toast('Não foi possível registrar: ' + e.message); }
+}
+
+// ── Exportar ───────────────────────────────────────────────────────────────────
+function exportar(){
+  const cols = ['criado_em','nome','empresa','cnpj','whatsapp','email','produto','canal','ref','utm_source','utm_campaign','utm_content','pagina',
+    'status','faixa_qualificacao','primeiro_contato_em','reuniao_em','compareceu','proposta_em','valor_honorario_inicial','valor_exito_estimado',
+    'contrato_em','valor_contrato','motivo_desqualificacao','responsavel','observacoes'];
+  const linhas = filtrados().map(l => cols.map(c => {
+    let v = c === 'status' ? etapa(l.status).label : c === 'canal' ? (CANAIS[l.canal] || l.canal) : l[c];
+    v = v == null ? '' : String(v);
+    return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }).join(';'));
+  const csv = '﻿' + cols.join(';') + '\n' + linhas.join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'leads-campanha-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// ── Eventos ────────────────────────────────────────────────────────────────────
+$('chips').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { grupoAtivo = b.dataset.g; desenhar(); } });
+$('lista').addEventListener('click', e => {
+  const w = e.target.closest('[data-wpp]'); if (w) return chamarWhatsApp(w.dataset.wpp);
+  const a = e.target.closest('[data-abrir]'); if (a) return abrir(a.dataset.abrir);
+  const x = e.target.closest('[data-excluir]'); if (x) { leadAberto = leads.find(l => l.id === x.dataset.excluir); return excluir(); }
+});
+$('lista').addEventListener('change', e => { const s = e.target.closest('[data-status]'); if (s) mudarEtapa(s.dataset.status, s.value); });
+['busca','f-canal','f-periodo'].forEach(id => $(id).addEventListener('input', desenhar));
+$('b-novo').addEventListener('click', abrirNovo);
+$('b-exportar').addEventListener('click', exportar);
+$('n-msg').addEventListener('input', lerMensagem);
+$('n-salvar').addEventListener('click', salvarNovo);
+$('n-fechar').addEventListener('click', () => $('m-novo').hidden = true);
+$('d-salvar').addEventListener('click', salvarDetalhe);
+$('d-fechar').addEventListener('click', () => $('m-detalhe').hidden = true);
+$('d-excluir').addEventListener('click', excluir);
+document.querySelectorAll('.fundo').forEach(f => f.addEventListener('click', e => { if (e.target === f) f.hidden = true; }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.fundo').forEach(f => f.hidden = true); });
+
+carregar();
+setInterval(() => { if (document.querySelectorAll('.fundo:not([hidden])').length === 0) carregar(true); }, 60000);
+</script>
+</body>
+</html>

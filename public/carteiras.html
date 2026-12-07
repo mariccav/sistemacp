@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<script src="/auth.js"></script>
+<script src="/db-client.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1f3e3c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<title>Portal de Carteiras — Cavalcante Pinheiro</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --v1: #1f3e3c;
+  --v2: #2b5050;
+  --bg: #f2fdff;
+  --bege: #a7a897;
+  --card: #fff;
+  --border: #deeaea;
+  --green: #22c55e;
+  --yellow: #f59e0b;
+  --red: #ef4444;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--v1); min-height: 100vh; }
+
+/* HEADER */
+header { background: var(--v1); color: #fff; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 200; }
+header h1 { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 700; }
+header p { font-size: 11px; color: var(--bege); margin-top: 1px; }
+.hd-back { color: var(--bege); font-size: 12px; text-decoration: none; border: 1px solid rgba(167,168,151,.3); padding: 5px 12px; border-radius: 6px; }
+.hd-back:hover { color: #fff; border-color: #fff; }
+
+/* KPIs */
+.kpis { display: flex; gap: 12px; padding: 20px 28px 0; }
+.kpi { flex: 1; background: #fff; border-radius: 12px; padding: 14px 18px; border: 1px solid var(--border); text-align: center; }
+.kpi-num { font-size: 28px; font-weight: 700; font-family: 'Cormorant Garamond', serif; color: var(--v1); }
+.kpi-num.alerta { color: var(--red); }
+.kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--bege); margin-top: 3px; }
+
+/* ALERTAS */
+.alertas-banda { margin: 12px 28px 0; border-radius: 10px; overflow: hidden; }
+.alerta-item { display: flex; align-items: center; gap: 10px; padding: 9px 14px; font-size: 12px; }
+.alerta-item.red { background: #fee2e2; color: #991b1b; }
+.alerta-item.yellow { background: #fef9c3; color: #854d0e; }
+.alerta-item.renov { background: #e0ecea; color: #1f3e3c; }
+.card-flag { font-weight: 700; }
+.card-flag.renov { color: #b45309; }
+.card-flag.risco { color: #b91c1c; }
+.card-flag.pag { color: #9a3412; }
+.sem-wallet { grid-column: 1 / -1; }
+.sem-barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px; border-bottom: 1px solid var(--border); background: #fafbfa; }
+.sem-barra input[type=search], .sem-barra select { padding: 8px 10px; border: 1px solid rgba(167,168,151,.5); border-radius: 8px; font-family: 'Nunito', sans-serif; font-size: 13px; color: var(--v1); }
+.sem-barra input[type=search] { flex: 1; min-width: 180px; }
+.sem-barra button { padding: 8px 14px; border-radius: 8px; border: 0; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 12px; cursor: pointer; }
+.sem-barra .btn-atribuir { background: var(--v1); color: #fff; }
+.sem-barra .btn-atribuir:disabled { opacity: .45; cursor: default; }
+.sem-barra .btn-leve { background: #eef2f1; color: var(--v1); }
+.sem-lista { max-height: 460px; overflow-y: auto; }
+.sem-item { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid #f0f2f1; font-size: 13px; cursor: pointer; }
+.sem-item:hover { background: #f7faf9; }
+.sem-item input { width: 16px; height: 16px; accent-color: #1f3e3c; }
+.sem-item .sem-nome { flex: 1; color: var(--v1); font-weight: 600; }
+.sem-item .sem-meta { font-size: 11px; color: var(--bege); }
+.fin-box { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #7c2d12; margin-bottom: 12px; }
+.cec-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.cec-btns button { border: 1px solid rgba(167,168,151,.5); background: #fff; border-radius: 10px; padding: 10px; font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 700; color: var(--v1); cursor: pointer; text-align: left; }
+.cec-btns button:hover { border-color: var(--v2); }
+.cec-saida { white-space: pre-wrap; background: #f4f7f6; border-radius: 10px; padding: 12px; font-size: 13px; line-height: 1.5; color: var(--v1); min-height: 40px; }
+.cec-saida.carregando { color: var(--bege); font-style: italic; }
+.pos-box { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.pos-box h4 { margin: 0 0 4px; font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--v1); }
+.pos-resumo { font-size: 12px; color: var(--bege); margin-bottom: 12px; }
+.pos-box .fld { margin-bottom: 10px; }
+.mapa-hist { font-size: 12px; border-top: 1px solid var(--border); padding: 8px 0; color: var(--v1); }
+.mapa-hist b.Alto { color: #b91c1c; } .mapa-hist b.Médio { color: #b45309; } .mapa-hist b.Baixo { color: #15803d; }
+
+/* WALLETS */
+.wallets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 20px 28px 40px; }
+
+.wallet { background: #fff; border-radius: 18px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 2px 12px rgba(31,62,60,.06); }
+
+.wallet-header { background: var(--v1); padding: 18px 20px; display: flex; align-items: center; gap: 14px; }
+.wallet-avatar { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.15); border: 2px solid rgba(255,255,255,.3); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.wallet-nome { color: #fff; font-weight: 700; font-size: 15px; letter-spacing: .5px; }
+.wallet-stats { font-size: 11px; color: rgba(255,255,255,.6); margin-top: 2px; }
+.wallet-bonus-btn { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); color: rgba(255,255,255,.8); font-size: 10px; font-family: 'Nunito', sans-serif; font-weight: 700; padding: 5px 10px; border-radius: 6px; cursor: pointer; text-transform: uppercase; letter-spacing: .3px; }
+.wallet-bonus-btn:hover { background: rgba(255,255,255,.2); color: #fff; }
+
+.wallet-cards { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+.client-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; cursor: pointer; transition: transform .15s, box-shadow .15s; display: flex; align-items: center; gap: 12px; border-left: 4px solid var(--border); }
+.client-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(31,62,60,.1); }
+.client-card.green { border-left-color: var(--green); }
+.client-card.yellow { border-left-color: var(--yellow); }
+.client-card.red { border-left-color: var(--red); }
+
+.card-body { flex: 1; min-width: 0; }
+.card-nome { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-meta { font-size: 11px; color: var(--bege); margin-top: 3px; display: flex; gap: 10px; flex-wrap: wrap; }
+.card-seta { color: var(--bege); font-size: 18px; flex-shrink: 0; }
+.wallet-empty { text-align: center; padding: 24px; color: var(--bege); font-size: 12px; }
+
+/* DRAWER */
+.drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(6,30,28,.5); z-index: 300; backdrop-filter: blur(2px); }
+.drawer-overlay.show { display: block; }
+
+.drawer { position: fixed; top: 0; right: -480px; width: 460px; height: 100vh; background: #fff; z-index: 400; display: flex; flex-direction: column; transition: right .3s cubic-bezier(.4,0,.2,1); box-shadow: -4px 0 32px rgba(31,62,60,.18); }
+.drawer.open { right: 0; }
+
+.drawer-hd { background: var(--v1); padding: 18px 20px 14px; flex-shrink: 0; }
+.drawer-hd-top { display: flex; align-items: flex-start; gap: 12px; }
+.btn-drawer-close { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); color: #fff; width: 32px; height: 32px; border-radius: 8px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.btn-drawer-close:hover { background: rgba(255,255,255,.2); }
+.drawer-nome { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 700; color: #fff; line-height: 1.2; }
+.drawer-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.drawer-chip { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; background: rgba(255,255,255,.15); color: rgba(255,255,255,.9); }
+.drawer-chip.green { background: rgba(34,197,94,.3); }
+.drawer-chip.yellow { background: rgba(245,158,11,.35); }
+.drawer-chip.red { background: rgba(239,68,68,.3); }
+
+.drawer-stats { display: flex; gap: 0; border-top: 1px solid rgba(255,255,255,.1); margin-top: 14px; padding-top: 14px; }
+.drawer-stat { flex: 1; text-align: center; }
+.drawer-stat:not(:last-child) { border-right: 1px solid rgba(255,255,255,.1); }
+.drawer-stat-num { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 700; color: #fff; }
+.drawer-stat-label { font-size: 9px; text-transform: uppercase; letter-spacing: .5px; color: rgba(255,255,255,.5); margin-top: 2px; }
+.link-assessoria { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; color: rgba(255,255,255,.7); text-decoration: none; border: 1px solid rgba(255,255,255,.2); padding: 5px 10px; border-radius: 6px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+.link-assessoria:hover { background: rgba(255,255,255,.1); color: #fff; }
+
+/* Drawer tabs */
+.drawer-tabs { display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0; background: #fff; }
+.dr-tab { flex: 1; padding: 11px 4px; font-size: 10px; font-weight: 700; font-family: 'Nunito', sans-serif; color: var(--bege); border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; text-transform: uppercase; letter-spacing: .3px; transition: .15s; }
+.dr-tab.ativo { color: var(--v1); border-bottom-color: var(--v1); }
+.dr-tab:hover { color: var(--v2); }
+
+.drawer-body { flex: 1; overflow-y: auto; padding: 20px; }
+.dr-tab-panel { display: none; }
+.dr-tab-panel.ativo { display: block; }
+
+/* Visão Geral */
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.info-item { background: var(--bg); border-radius: 8px; padding: 10px 14px; }
+.info-label { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: var(--bege); margin-bottom: 3px; }
+.info-value { font-size: 13px; font-weight: 700; color: var(--v1); }
+
+.remuneracao-box { background: var(--bg); border-radius: 12px; padding: 16px; border: 1px solid var(--border); }
+.remuneracao-box h4 { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: var(--bege); margin-bottom: 12px; }
+.criterio-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.criterio-item:last-child { border-bottom: none; }
+.criterio-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.criterio-desc { flex: 1; font-size: 12px; }
+.criterio-label { font-weight: 700; }
+.criterio-sub { font-size: 10px; color: var(--bege); margin-top: 1px; }
+.criterio-chip { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 8px; flex-shrink: 0; margin-top: 1px; }
+.criterio-chip.ok { background: #dcfce7; color: #166534; }
+.criterio-chip.nok { background: #fee2e2; color: #991b1b; }
+
+/* Oportunidades */
+.opp-pipeline { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
+.opp-stage { padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; cursor: pointer; border: 1px solid transparent; }
+.opp-stage.identificado { background: #e0f2fe; color: #0369a1; }
+.opp-stage.proposto { background: #fef9c3; color: #854d0e; }
+.opp-stage.aceito { background: #dcfce7; color: #166534; }
+.opp-stage.recusado { background: #fee2e2; color: #991b1b; }
+.opp-stage.todos { background: #f1f5f9; color: #64748b; }
+
+.opp-list { display: flex; flex-direction: column; gap: 8px; }
+.opp-card { background: var(--bg); border-radius: 10px; padding: 12px 14px; border: 1px solid var(--border); }
+.opp-card-header { display: flex; align-items: flex-start; gap: 8px; }
+.opp-nome { font-size: 13px; font-weight: 700; flex: 1; }
+.opp-badge { font-size: 9px; font-weight: 700; padding: 2px 8px; border-radius: 12px; text-transform: uppercase; flex-shrink: 0; }
+.opp-sub { font-size: 10px; color: var(--bege); margin-top: 4px; }
+.opp-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.opp-btn { font-size: 10px; font-family: 'Nunito', sans-serif; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer; color: var(--v1); font-weight: 700; }
+.opp-btn:hover { background: var(--v1); color: #fff; border-color: var(--v1); }
+.opp-btn.propor { border-color: var(--v2); color: var(--v2); }
+.opp-btn.aceitar { border-color: #22c55e; color: #166534; }
+.opp-btn.recusar { border-color: #ef4444; color: #991b1b; }
+
+.add-opp-form { background: var(--bg); border-radius: 12px; padding: 16px; border: 1px solid var(--border); margin-top: 12px; }
+.add-opp-form h4 { font-size: 11px; font-weight: 700; color: var(--bege); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 12px; }
+
+/* Contatos */
+.reuniao-card { background: var(--v1); color: #fff; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+.reuniao-titulo { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: rgba(255,255,255,.6); margin-bottom: 8px; }
+.reuniao-item { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.1); }
+.reuniao-item:first-of-type { border-top: none; }
+.reuniao-data { font-size: 11px; color: rgba(255,255,255,.7); width: 80px; flex-shrink: 0; margin-top: 1px; }
+.reuniao-texto { font-size: 12px; font-weight: 700; }
+
+.contato-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.contato-item:last-child { border-bottom: none; }
+.contato-row1 { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; flex-wrap: wrap; }
+.contato-data { font-size: 11px; color: var(--bege); }
+.contato-ini { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 8px; }
+.contato-ini.gestora { background: #dcfce7; color: #166534; }
+.contato-ini.cliente { background: #dbeafe; color: #1e40af; }
+.contato-badge { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 8px; background: var(--bg); color: var(--v2); border: 1px solid var(--border); }
+.stars { display: flex; gap: 1px; }
+.star { font-size: 12px; color: #e2e8f0; }
+.star.on { color: #f59e0b; }
+.contato-resumo { font-size: 12px; color: var(--v1); line-height: 1.5; }
+
+/* Registrar */
+.form-registrar { display: flex; flex-direction: column; gap: 14px; }
+.fld label { display: block; font-size: 11px; font-weight: 700; color: var(--bege); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 5px; }
+.fld input, .fld select, .fld textarea { width: 100%; padding: 10px 12px; border: 1px solid rgba(167,168,151,.3); border-radius: 8px; font-family: 'Nunito', sans-serif; font-size: 13px; color: var(--v1); outline: none; }
+.fld input:focus, .fld select:focus, .fld textarea:focus { border-color: var(--v2); }
+.fld textarea { resize: vertical; min-height: 80px; }
+.fld-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.star-rating { display: flex; gap: 6px; }
+.star-btn { background: none; border: none; font-size: 26px; cursor: pointer; color: #e2e8f0; transition: color .1s; line-height: 1; }
+.star-btn.on { color: #f59e0b; }
+.star-btn:hover { color: #f59e0b; }
+
+.btn-reg { width: 100%; padding: 12px; background: var(--v1); color: #fff; border: none; border-radius: 10px; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 4px; }
+.btn-reg:hover { background: var(--v2); }
+.btn-reg:disabled { opacity: .5; cursor: not-allowed; }
+
+.btn-add { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: var(--v1); color: #fff; border: none; border-radius: 8px; font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+.btn-add:hover { background: var(--v2); }
+.btn-sec { display: inline-block; padding: 8px 14px; background: #f5f5f5; color: var(--v1); border: none; border-radius: 8px; font-family: 'Nunito', sans-serif; font-size: 12px; cursor: pointer; margin-top: 6px; width: 100%; }
+
+/* Bônus */
+.bonus-section { margin: 0 28px 40px; }
+.bonus-section-header { display: flex; align-items: center; gap: 12px; padding: 16px 0 12px; cursor: pointer; border-top: 1px solid var(--border); }
+.bonus-section-header h2 { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 700; flex: 1; }
+.bonus-toggle { font-size: 12px; color: var(--bege); }
+.bonus-mes-sel { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+.bonus-mes-sel input { padding: 8px 12px; border: 1px solid rgba(167,168,151,.3); border-radius: 8px; font-family: 'Nunito', sans-serif; font-size: 13px; color: var(--v1); outline: none; }
+.bonus-mes-sel button { padding: 8px 16px; background: var(--v1); color: #fff; border: none; border-radius: 8px; font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; }
+.bonus-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.bonus-card { background: #fff; border-radius: 16px; border: 1px solid var(--border); overflow: hidden; }
+.bonus-card-hd { background: var(--v2); padding: 14px 18px; }
+.bonus-card-hd h3 { font-size: 14px; font-weight: 700; color: #fff; }
+.bonus-card-body { padding: 16px 18px; }
+.bonus-row { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.bonus-row:last-child { border-bottom: none; }
+.bonus-row-label { font-size: 12px; flex: 1; }
+.bonus-row-label small { display: block; font-size: 10px; color: var(--bege); margin-top: 1px; }
+.bonus-resultado { font-size: 11px; font-weight: 700; color: var(--bege); }
+.chip-ok { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 10px; font-weight: 700; background: #dcfce7; color: #166534; }
+.chip-nao { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 10px; font-weight: 700; background: #fee2e2; color: #991b1b; }
+
+/* Utils */
+.section-title { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 700; color: var(--v1); margin: 12px 0 6px; }
+.section-sub { font-size: 11px; color: var(--bege); margin-bottom: 10px; }
+.empty-state { text-align: center; padding: 32px; color: var(--bege); font-size: 13px; }
+.chip-status { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+.chip-status.ativo { background: #dcfce7; color: #166534; }
+.chip-status.risco { background: #fef9c3; color: #854d0e; }
+.chip-status.inadimplente { background: #fee2e2; color: #991b1b; }
+.chip-status.cancelado { background: #f1f5f9; color: #64748b; }
+
+/* Kanban de tarefas */
+.kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+.kanban-col { background: var(--bg); border-radius: 10px; padding: 10px; border: 1px solid var(--border); min-height: 120px; }
+.kanban-col-hd { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.kanban-col-hd .cnt { background: rgba(0,0,0,.08); border-radius: 10px; padding: 1px 6px; font-size: 9px; }
+.kanban-col.afazer .kanban-col-hd { color: var(--v1); }
+.kanban-col.andamento .kanban-col-hd { color: #065f46; }
+.kanban-col.aguardando .kanban-col-hd { color: #92400e; }
+.tcard { background: #fff; border-radius: 8px; padding: 8px 10px; border: 1px solid var(--border); margin-bottom: 6px; cursor: default; }
+.tcard:last-child { margin-bottom: 0; }
+.tcard-titulo { font-size: 11px; font-weight: 700; color: var(--v1); line-height: 1.3; margin-bottom: 4px; }
+.tcard-meta { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.tcard-resp { font-size: 9px; background: var(--v1); color: #fff; padding: 1px 6px; border-radius: 8px; }
+.tcard-prazo { font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 8px; }
+.tcard-prazo.ok { background: #dcfce7; color: #166534; }
+.tcard-prazo.urg { background: #fef9c3; color: #854d0e; }
+.tcard-prazo.venc { background: #fee2e2; color: #991b1b; }
+.concluidas-toggle { font-size: 11px; color: var(--bege); cursor: pointer; margin-top: 12px; display: block; background: none; border: none; font-family: 'Nunito', sans-serif; padding: 0; }
+.concluidas-toggle:hover { color: var(--v1); }
+
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--v1); color: #fff; padding: 10px 22px; border-radius: 10px; font-size: 13px; font-weight: 600; z-index: 9999; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.toast.show { opacity: 1; }
+
+/* AGENDA DE CONTATOS */
+.agenda-sec { margin: 16px 28px 0; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+.agenda-hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+.agenda-hd h2 { font-family: 'Cormorant Garamond', serif; font-size: 20px; }
+.agenda-hd small { font-size: 11px; color: var(--bege); }
+.agenda-hd input[type=month] { padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font-family: 'Nunito', sans-serif; color: var(--v1); }
+.agenda-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.ag-card { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.ag-card-hd { background: var(--v1); color: #fff; padding: 10px 14px; }
+.ag-card-hd b { font-family: 'Cormorant Garamond', serif; font-size: 17px; }
+.ag-placar { display: flex; justify-content: space-between; font-size: 11px; color: var(--bege); margin-top: 4px; }
+.ag-barra { height: 7px; background: rgba(255,255,255,.18); border-radius: 4px; margin-top: 6px; overflow: hidden; }
+.ag-barra div { height: 100%; border-radius: 4px; }
+.ag-faixa { font-size: 11px; font-weight: 700; margin-top: 5px; }
+.ag-linha { display: grid; grid-template-columns: 62px 1fr auto; gap: 8px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--border); font-size: 12px; }
+.ag-linha .ag-dt { font-weight: 700; line-height: 1.2; }
+.ag-linha .ag-dt small { display: block; font-weight: 400; color: var(--bege); font-size: 10px; }
+.ag-linha .ag-cli { min-width: 0; }
+.ag-linha .ag-cli b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag-linha .ag-cli small { color: var(--bege); font-size: 10px; }
+.ag-st { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 10px; white-space: nowrap; border: 0; font-family: 'Nunito', sans-serif; }
+.ag-st.feito { background: #dcfce7; color: #166534; }
+.ag-st.perdido { background: #fee2e2; color: #991b1b; }
+.ag-st.hoje { background: var(--v1); color: #fff; cursor: pointer; }
+.ag-st.pendente { background: #eef2f1; color: var(--v1); cursor: pointer; }
+.ag-linha.e-hoje { background: #f3f8f6; }
+.ag-dias { margin-top: 14px; }
+.ag-dias summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--v1); }
+.ag-dias table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+.ag-dias th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: var(--bege); padding: 6px; }
+.ag-dias td { padding: 6px; border-top: 1px solid var(--border); }
+.ag-dias select { padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; font-family: 'Nunito', sans-serif; }
+.ag-aviso { font-size: 12px; background: #fef9c3; color: #854d0e; padding: 8px 12px; border-radius: 8px; margin-bottom: 10px; }
+@media (max-width: 600px) { .agenda-sec { margin: 12px 16px 0; padding: 12px; } }
+
+@media (max-width: 900px) {
+  .wallets { grid-template-columns: 1fr; }
+  .bonus-grid { grid-template-columns: 1fr; }
+  .drawer { width: 100%; right: -100%; }
+}
+@media (max-width: 600px) {
+  .kpis { flex-wrap: wrap; }
+  .kpi { min-width: calc(50% - 6px); }
+  header { padding: 12px 16px; }
+  .wallets, .bonus-section { padding: 16px; }
+  .info-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Portal de Carteiras</h1>
+    <p>Relacionamento ativo por gestora — Cavalcante Pinheiro Advocacia</p>
+  </div>
+  <a href="/dashboard.html" class="hd-back">← Dashboard</a>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><div class="kpi-num" id="k-total">—</div><div class="kpi-label">Clientes Ativos</div></div>
+  <div class="kpi"><div class="kpi-num" id="k-contato">—</div><div class="kpi-label">Contatados no Mês</div></div>
+  <div class="kpi"><div class="kpi-num alerta" id="k-sem-contato">—</div><div class="kpi-label">Sem Contato 21+d</div></div>
+  <div class="kpi"><div class="kpi-num alerta" id="k-risco">—</div><div class="kpi-label">Em Risco</div></div>
+  <div class="kpi"><div class="kpi-num alerta" id="k-renovar">—</div><div class="kpi-label">Renovar em 60d</div></div>
+</div>
+
+<div id="alertas-banda" class="alertas-banda" style="display:none"></div>
+
+<section class="agenda-sec" id="sec-agenda">
+  <div class="agenda-hd">
+    <div>
+      <h2>Agenda de contatos</h2>
+      <small>Cada cliente tem um dia fixo: o contato de valor na semana do vencimento e o contato do cardápio duas semanas depois. Vale no dia ou até o dia útil seguinte.</small>
+    </div>
+    <input type="month" id="agenda-mes" onchange="carregarAgenda()">
+  </div>
+  <div id="agenda-aviso"></div>
+  <div class="agenda-grid" id="agenda-grid"><div class="empty-state">Carregando agenda...</div></div>
+  <div id="agenda-dias"></div>
+</section>
+
+<div class="wallets" id="wallets-container">
+  <div style="text-align:center;padding:60px;color:var(--bege);grid-column:1/-1">Carregando carteiras...</div>
+</div>
+
+<section id="sec-bonus" class="bonus-section" style="display:none">
+  <div class="bonus-section-header" onclick="toggleBonus()">
+    <h2>Apuração de Bônus</h2>
+    <span class="bonus-toggle" id="bonus-toggle-lbl">▼ Expandir</span>
+  </div>
+  <div id="bonus-body" style="display:none">
+    <div class="bonus-mes-sel">
+      <span style="font-size:13px;color:var(--bege)">Competência:</span>
+      <input type="month" id="bonus-mes">
+      <button onclick="carregarTodosBonus()">Calcular</button>
+    </div>
+    <div class="bonus-grid" id="bonus-grid">
+      <div class="empty-state" style="grid-column:1/-1">Selecione a competência e clique em Calcular.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Drawer overlay -->
+<div class="drawer-overlay" id="drawer-overlay" onclick="fecharDetalhe()"></div>
+
+<!-- Drawer -->
+<aside class="drawer" id="drawer">
+  <div class="drawer-hd">
+    <div class="drawer-hd-top">
+      <button class="btn-drawer-close" onclick="fecharDetalhe()">✕</button>
+      <div style="flex:1;min-width:0">
+        <div class="drawer-nome" id="dr-nome">—</div>
+        <div class="drawer-chips" id="dr-chips"></div>
+      </div>
+      <a id="dr-link-ass" href="#" class="link-assessoria">↗ Visão geral</a>
+    </div>
+    <div class="drawer-stats">
+      <div class="drawer-stat">
+        <div class="drawer-stat-num" id="dr-horas">—</div>
+        <div class="drawer-stat-label">h este mês</div>
+      </div>
+      <div class="drawer-stat">
+        <div class="drawer-stat-num" id="dr-dias">—</div>
+        <div class="drawer-stat-label">dias s/ contato</div>
+      </div>
+      <div class="drawer-stat">
+        <div class="drawer-stat-num" id="dr-tarefas">—</div>
+        <div class="drawer-stat-label">tarefas abertas</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer-tabs">
+    <button class="dr-tab ativo" data-tab="geral" onclick="drTab('geral')">Visão Geral</button>
+    <button class="dr-tab" data-tab="oportunidades" onclick="drTab('oportunidades')">Oportunidades</button>
+    <button class="dr-tab" data-tab="pos" onclick="drTab('pos')">Contrato e risco</button>
+    <button class="dr-tab" data-tab="cecilia" onclick="drTab('cecilia')">Cecília ✦</button>
+    <button class="dr-tab" data-tab="contatos" onclick="drTab('contatos')">Contatos</button>
+    <button class="dr-tab" data-tab="tarefas" onclick="drTab('tarefas')">Tarefas</button>
+    <button class="dr-tab" data-tab="projetos" onclick="drTab('projetos')">Projetos</button>
+    <button class="dr-tab" data-tab="registrar" onclick="drTab('registrar')">+ Registrar</button>
+  </div>
+
+  <div class="drawer-body">
+    <!-- TAB: Visão Geral -->
+    <div id="dr-tab-geral" class="dr-tab-panel ativo">
+      <div class="info-grid" id="dr-info-grid">
+        <div class="info-item" style="grid-column:1/-1"><div class="info-label">Carregando...</div></div>
+      </div>
+      <div class="remuneracao-box">
+        <h4>Modelo de Remuneração — critérios deste cliente</h4>
+        <div id="dr-criterios"><div class="empty-state">Calculando...</div></div>
+      </div>
+    </div>
+
+    <!-- TAB: Oportunidades -->
+    <div id="dr-tab-oportunidades" class="dr-tab-panel">
+      <div class="section-title">Oportunidades</div>
+      <div class="section-sub">Pipeline de novas frentes de trabalho para este cliente.</div>
+      <div class="opp-pipeline">
+        <span class="opp-stage todos" onclick="filtrarOpp('')">Todas</span>
+        <span class="opp-stage identificado" onclick="filtrarOpp('Identificado')">Identificado</span>
+        <span class="opp-stage proposto" onclick="filtrarOpp('Proposto')">Proposto</span>
+        <span class="opp-stage aceito" onclick="filtrarOpp('Aceito')">Aceito</span>
+        <span class="opp-stage recusado" onclick="filtrarOpp('Recusado')">Recusado</span>
+      </div>
+      <div id="dr-opp-list" class="opp-list"><div class="empty-state">Carregando...</div></div>
+      <button class="btn-add" onclick="document.getElementById('opp-form-wrap').style.display='block';this.style.display='none'">+ Nova oportunidade</button>
+      <div class="add-opp-form" id="opp-form-wrap" style="display:none">
+        <h4>Nova oportunidade</h4>
+        <div class="fld" style="margin-bottom:10px"><label>Serviço / frente proposta *</label><input type="text" id="opp-servico" placeholder="Ex: Transação tributária municipal"></div>
+        <div class="fld-row" style="margin-bottom:10px">
+          <div class="fld"><label>Origem</label>
+            <select id="opp-origem">
+              <option value="Gestora identificou">Gestora identificou</option>
+              <option value="Cliente solicitou">Cliente solicitou</option>
+            </select>
+          </div>
+          <div class="fld"><label>Valor est. (R$/mês)</label><input type="number" id="opp-valor" placeholder="0"></div>
+        </div>
+        <button class="btn-reg" onclick="salvarOportunidade()">Salvar</button>
+        <button class="btn-sec" onclick="document.getElementById('opp-form-wrap').style.display='none';document.querySelector('.btn-add').style.display=''">Cancelar</button>
+      </div>
+    </div>
+
+    <!-- TAB: Cecília (assistente de pós-venda) -->
+    <div id="dr-tab-cecilia" class="dr-tab-panel">
+      <div class="section-title">Cecília, assistente de pós-venda</div>
+      <div class="section-sub">Ela lê o histórico deste cliente e prepara o texto. Nada é enviado sem você copiar e mandar.</div>
+      <div class="cec-btns">
+        <button onclick="pedirCecilia('contato_valor')">Contato de valor</button>
+        <button onclick="pedirCecilia('contato_cardapio')">Contato do cardápio</button>
+        <button onclick="pedirCecilia('revisao')">Preparar revisão trimestral</button>
+        <button onclick="pedirCecilia('venda_adicional')">Sugerir venda adicional</button>
+        <button onclick="pedirCecilia('responder')">Responder mensagem do cliente</button>
+      </div>
+      <div class="fld"><label>Mensagem do cliente ou pergunta livre</label><textarea id="cec-texto" placeholder="Cole aqui a mensagem do cliente (para 'Responder') ou escreva uma pergunta para a Cecília"></textarea></div>
+      <button class="btn-sec" onclick="pedirCecilia('livre')" style="margin-bottom:12px">Perguntar à Cecília</button>
+      <div class="cec-saida" id="cec-saida">A resposta aparece aqui.</div>
+      <button class="btn-sec" id="cec-copiar" onclick="copiarCecilia()" style="margin-top:8px;display:none">Copiar texto</button>
+
+      <div class="pos-box" style="margin-top:20px">
+        <h4>Relatório mensal ao cliente</h4>
+        <div class="pos-resumo">Gerado a partir do que foi registrado no sistema no mês (andamentos, atividades e etapas). Abre como rascunho editável para você revisar antes de salvar o PDF.</div>
+        <div class="fld"><label>Mês</label><input type="month" id="rel-mes"></div>
+        <button class="btn-reg" id="btn-rel" onclick="gerarRelatorio()">Gerar relatório</button>
+      </div>
+    </div>
+
+    <!-- TAB: Contrato e risco (pós-venda) -->
+    <div id="dr-tab-pos" class="dr-tab-panel">
+      <div id="fin-box"></div>
+      <div class="pos-box">
+        <h4>Contrato</h4>
+        <div class="pos-resumo" id="pos-contrato-resumo">—</div>
+        <div class="fld"><label>Produto contratado</label>
+          <select id="pos-produto">
+            <option value="">Selecione</option>
+            <option>Assessoria tributária mensal</option>
+            <option>Transação tributária</option>
+            <option>Equiparação hospitalar</option>
+            <option>Recuperação de créditos</option>
+            <option>Planejamento tributário</option>
+            <option>Execução fiscal e defesa</option>
+            <option>Simples Nacional</option>
+            <option>Contencioso e defesas administrativas</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div class="fld-row">
+          <div class="fld"><label>Início do contrato</label><input type="date" id="pos-inicio"></div>
+          <div class="fld"><label>Fim / renovação</label><input type="date" id="pos-fim"></div>
+        </div>
+        <div class="fld"><label>Situação da renovação</label>
+          <select id="pos-renov">
+            <option value="">Ainda não tratada</option>
+            <option>A tratar</option>
+            <option>Em negociação</option>
+            <option>Renovado</option>
+            <option>Não renovará</option>
+          </select>
+        </div>
+        <button class="btn-reg" id="btn-pos-contrato" onclick="salvarContrato()">Salvar contrato</button>
+      </div>
+
+      <div class="pos-box">
+        <h4>Mapa de risco</h4>
+        <div class="pos-resumo">Avaliação trimestral da saúde do cliente. Risco alto avisa a equipe automaticamente.</div>
+        <div class="fld-row">
+          <div class="fld"><label>Trimestre</label><input type="text" id="mapa-trimestre"></div>
+          <div class="fld"><label>Nível de risco *</label>
+            <select id="mapa-nivel">
+              <option value="">Selecione</option>
+              <option>Baixo</option>
+              <option>Médio</option>
+              <option>Alto</option>
+            </select>
+          </div>
+        </div>
+        <div class="fld"><label>Motivo do risco</label><textarea id="mapa-motivo" placeholder="Ex.: sócio insatisfeito com prazo, atraso de pagamento, troca de contador..."></textarea></div>
+        <div class="fld"><label>Oportunidade percebida</label><textarea id="mapa-oportunidade" placeholder="Ex.: tem débito estadual que pode entrar em transação"></textarea></div>
+        <button class="btn-reg" id="btn-mapa" onclick="salvarMapa()">Salvar mapa</button>
+        <div id="mapa-historico" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <!-- TAB: Contatos -->
+    <div id="dr-tab-contatos" class="dr-tab-panel">
+      <div id="dr-reunioes-futuras"></div>
+      <div class="section-title">Histórico de contatos</div>
+      <div id="dr-contatos-list"><div class="empty-state">Carregando...</div></div>
+    </div>
+
+    <!-- TAB: Projetos -->
+    <div id="dr-tab-projetos" class="dr-tab-panel">
+      <div class="section-title">Projetos do cliente</div>
+      <div class="section-sub">Projetos ativos com suas etapas.</div>
+      <div id="dr-projetos"><div class="empty-state">Carregando...</div></div>
+    </div>
+
+    <!-- TAB: Tarefas -->
+    <div id="dr-tab-tarefas" class="dr-tab-panel">
+      <div class="section-title">Tarefas do cliente</div>
+      <div class="section-sub">Kanban das tarefas ativas. Concluídas ficam ocultas por padrão.</div>
+      <div id="dr-kanban"><div class="empty-state">Carregando...</div></div>
+    </div>
+
+    <!-- TAB: Registrar -->
+    <div id="dr-tab-registrar" class="dr-tab-panel">
+      <div class="section-title">Registrar contato ou reunião</div>
+      <div class="form-registrar">
+        <div class="fld">
+          <label>Iniciativa *</label>
+          <select id="reg-iniciativa">
+            <option value="Gestora">Gestora (entrei em contato)</option>
+            <option value="Cliente">Cliente (me procurou)</option>
+          </select>
+        </div>
+        <div class="fld-row">
+          <div class="fld">
+            <label>Canal *</label>
+            <select id="reg-canal">
+              <option>WhatsApp</option>
+              <option>Ligação</option>
+              <option>E-mail</option>
+              <option>Reunião presencial</option>
+              <option>Videochamada</option>
+              <option>Outro</option>
+            </select>
+          </div>
+          <div class="fld">
+            <label>Tipo *</label>
+            <select id="reg-tipo">
+              <option>Contato de valor</option>
+              <option>Contato do cardápio</option>
+              <option>Proativo de relacionamento</option>
+              <option>Atualização processual</option>
+              <option>Proposta comercial</option>
+              <option>Reunião estratégica</option>
+              <option>Cobrança</option>
+              <option>Solicitação do cliente</option>
+              <option>Outro</option>
+            </select>
+          </div>
+        </div>
+        <div class="fld"><label>Data e hora do contato *</label><input type="datetime-local" id="reg-data"></div>
+        <div class="fld"><label>Agendar próxima reunião (opcional)</label><input type="datetime-local" id="reg-agendado-para" placeholder="Deixe em branco se não houver"></div>
+        <div class="fld"><label>Resumo do contato *</label><textarea id="reg-resumo" placeholder="Descreva o que foi tratado (mínimo 10 caracteres)..."></textarea></div>
+        <div class="fld">
+          <label>Avaliação da interação (opcional)</label>
+          <div class="star-rating" id="star-rating-reg">
+            <button class="star-btn" data-val="1" onclick="setStar(1)">★</button>
+            <button class="star-btn" data-val="2" onclick="setStar(2)">★</button>
+            <button class="star-btn" data-val="3" onclick="setStar(3)">★</button>
+            <button class="star-btn" data-val="4" onclick="setStar(4)">★</button>
+            <button class="star-btn" data-val="5" onclick="setStar(5)">★</button>
+          </div>
+          <div style="font-size:10px;color:var(--bege);margin-top:4px">Como foi a interação com o cliente?</div>
+        </div>
+        <button class="btn-reg" id="btn-reg-salvar" onclick="salvarRegistro()">Salvar Contato</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const esc = s => s == null ? '' : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+let U = null;
+let todosClientes = [];
+let _clienteAtual = null;
+let _detalheContatos = [];
+let _detalheDemandas = [];
+let _detalheMapa = [];
+let _oppFiltro = '';
+let _nota = 0;
+let _detalheTarefas = [];
+let _detalheProjetos = [];
+let _detalheEtapas = [];
+let _concluidasVisiveis = false;
+let _bonusAberto = false;
+let _pag = {};          // situação de pagamento por cliente (Asaas): gestoras recebem só o selo
+let _cecHist = [];      // conversa com a Cecília do cliente aberto
+
+function toast(msg, dur=2800) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), dur);
+}
+
+function statusCls(s) {
+  if (s === 'Em risco') return 'risco';
+  if (s === 'Inadimplente') return 'inadimplente';
+  if (s === 'Cancelado') return 'cancelado';
+  return 'ativo';
+}
+
+function diasTexto(d) {
+  if (d === null || d === undefined) return '<span style="color:var(--bege)">Nenhum contato</span>';
+  if (d === 0) return 'Hoje';
+  if (d === 1) return 'Ontem';
+  return `há ${d} dias`;
+}
+
+function formatDt(dt) {
+  if (!dt) return '—';
+  const d = new Date(dt);
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }) +
+    ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function starsHtml(nota) {
+  if (!nota) return '';
+  return `<div class="stars">${[1,2,3,4,5].map(i => `<span class="star ${i <= nota ? 'on' : ''}">★</span>`).join('')}</div>`;
+}
+
+// ── Carregar painel ───────────────────────────────────────────
+
+async function carregar() {
+  U = JSON.parse(sessionStorage.getItem('cp_user') || '{}');
+  U._primeiroNome = (U.nome || '').split(' ')[0];
+  const payload = { action: 'carteira_painel' };
+  if (!U.is_admin && U._primeiroNome) payload.gestora = U._primeiroNome;
+
+  try {
+    const data = await fetch('/api/db', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-session-token': U.session_token },
+      body: JSON.stringify(payload)
+    }).then(r => r.json());
+
+    todosClientes = data.clientes || [];
+    renderKPIs();
+    renderAlertas();
+    renderWallets();
+    carregarPagamentos();
+
+    if (U.is_admin) {
+      document.getElementById('sec-bonus').style.display = 'block';
+      const hoje = new Date();
+      document.getElementById('bonus-mes').value = `${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}`;
+    }
+  } catch(e) {
+    document.getElementById('wallets-container').innerHTML =
+      '<div style="text-align:center;padding:60px;color:#ef4444;grid-column:1/-1">Erro ao carregar dados.</div>';
+  }
+}
+
+function renderKPIs() {
+  const ativos = todosClientes.filter(c => c.status_relacionamento !== 'Cancelado');
+  const hoje = new Date();
+  const mesIni = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+  const semContato21 = ativos.filter(c => c.dias_sem_contato !== null && c.dias_sem_contato >= 21).length;
+  const emRisco = ativos.filter(c => ['Em risco','Inadimplente'].includes(c.status_relacionamento)).length;
+  const contatados = ativos.filter(c => c.ultimo_contato && new Date(c.ultimo_contato) >= mesIni).length;
+  document.getElementById('k-total').textContent = ativos.length;
+  document.getElementById('k-contato').textContent = contatados;
+  document.getElementById('k-sem-contato').textContent = semContato21;
+  document.getElementById('k-risco').textContent = ativos.filter(c => ['Em risco','Inadimplente'].includes(c.status_relacionamento) || c.risco_atual === 'Alto').length;
+  document.getElementById('k-renovar').textContent = ativos.filter(precisaRenovar).length;
+}
+
+function renderAlertas() {
+  const criticos = todosClientes.filter(c => c.cor_saude === 'red');
+  const atencao = todosClientes.filter(c => c.cor_saude === 'yellow');
+  const renovar = todosClientes.filter(precisaRenovar).sort((a, b) => a.dias_para_vencer - b.dias_para_vencer);
+  const riscoAlto = todosClientes.filter(c => c.risco_atual === 'Alto');
+  const banda = document.getElementById('alertas-banda');
+  if (!criticos.length && !atencao.length && !renovar.length && !riscoAlto.length) { banda.style.display = 'none'; return; }
+  banda.style.display = 'block';
+  banda.innerHTML = [
+    ...renovar.map(c => `<div class="alerta-item renov">📅 <strong>${esc(c.nome)}</strong> — ${c.dias_para_vencer < 0 ? 'contrato vencido há ' + (-c.dias_para_vencer) + ' dias' : 'contrato vence em ' + c.dias_para_vencer + ' dias'}${c.renovacao_status ? ' · ' + esc(c.renovacao_status) : ' · renovação não tratada'}${c.gestora_titular ? ' · ' + esc(c.gestora_titular) : ''}</div>`),
+    ...riscoAlto.map(c => `<div class="alerta-item red">🔴 <strong>${esc(c.nome)}</strong> — risco ALTO no mapa${c.risco_trimestre ? ' de ' + esc(c.risco_trimestre) : ''}${c.gestora_titular ? ' · ' + esc(c.gestora_titular) : ''}</div>`),
+    ...criticos.map(c => `<div class="alerta-item red">🔴 <strong>${esc(c.nome)}</strong> — ${c.dias_sem_contato} dias sem contato proativo${c.gestora_titular ? ' · ' + esc(c.gestora_titular) : ''}</div>`),
+    ...atencao.map(c => `<div class="alerta-item yellow">⚠️ <strong>${esc(c.nome)}</strong> — ${c.dias_sem_contato} dias sem contato proativo${c.gestora_titular ? ' · ' + esc(c.gestora_titular) : ''}</div>`)
+  ].join('');
+}
+
+// ── Wallets ───────────────────────────────────────────────────
+
+function renderWallets() {
+  const gestoras = U && !U.is_admin ? [U._primeiroNome || ''] : ['Jade', 'Laila', 'Diana', 'Mariana'];
+  const container = document.getElementById('wallets-container');
+
+  if (!todosClientes.length && !U.is_admin) {
+    container.innerHTML = '<div style="text-align:center;padding:60px;color:var(--bege);grid-column:1/-1">Nenhum cliente na carteira.</div>';
+    return;
+  }
+
+  container.innerHTML = gestoras.map(g => renderWallet(g)).join('') + (U && U.is_admin ? renderSemGestora() : '');
+}
+
+// ── Carteira "Sem gestora" (só administradora): distribuição em massa ──
+
+const GESTORAS = ['Jade', 'Laila', 'Diana', 'Mariana'];
+let _semSel = new Set();   // ids marcados
+let _semBusca = '';
+
+function clientesSemGestora() {
+  return todosClientes.filter(c => !c.gestora_titular && !c.co_gestora);
+}
+
+function semFiltrados() {
+  const b = _semBusca.trim().toLowerCase();
+  return clientesSemGestora().filter(c => !b || (c.nome || '').toLowerCase().includes(b) || (c.segmento || '').toLowerCase().includes(b));
+}
+
+function renderSemGestora() {
+  const todos = clientesSemGestora();
+  if (!todos.length) return '';
+  const lista = semFiltrados();
+  const opcoes = GESTORAS.map(g => `<option value="${g}">${g}</option>`).join('');
+  return `
+    <div class="wallet sem-wallet" id="sem-wallet">
+      <div class="wallet-header">
+        <div class="wallet-avatar">?</div>
+        <div style="flex:1;min-width:0">
+          <div class="wallet-nome">SEM GESTORA</div>
+          <div class="wallet-stats">${todos.length} cliente${todos.length !== 1 ? 's' : ''} ativo${todos.length !== 1 ? 's' : ''} fora de qualquer carteira · só você vê esta lista</div>
+        </div>
+      </div>
+      <div class="sem-barra">
+        <input type="search" id="sem-busca" placeholder="Buscar por nome ou segmento" value="${esc(_semBusca)}" oninput="_semBusca=this.value; atualizarSemLista()">
+        <button class="btn-leve" onclick="semMarcarVisiveis(true)">Marcar visíveis</button>
+        <button class="btn-leve" onclick="semMarcarVisiveis(false)">Desmarcar</button>
+        <select id="sem-gestora"><option value="">Gestora titular</option>${opcoes}</select>
+        <select id="sem-co"><option value="">Co-gestora (opcional)</option>${opcoes}</select>
+        <button class="btn-atribuir" id="sem-btn" onclick="atribuirEmMassa()" ${_semSel.size ? '' : 'disabled'}>Atribuir (${_semSel.size})</button>
+      </div>
+      <div class="sem-lista" id="sem-lista">${semListaHtml(lista)}</div>
+    </div>`;
+}
+
+function semListaHtml(lista) {
+  if (!lista.length) return '<div class="wallet-empty">Nenhum cliente encontrado.</div>';
+  return lista.map(c => `
+    <label class="sem-item">
+      <input type="checkbox" ${_semSel.has(c.id) ? 'checked' : ''} onchange="semMarcar('${c.id}', this.checked)">
+      <span class="sem-nome">${esc(c.nome)}</span>
+      <span class="sem-meta">${esc(c.segmento || '')}${c.produto ? ' · ' + esc(c.produto) : ''}</span>
+      ${(_pag[c.id] || {}).selo === 'atrasado' ? '<span class="card-flag pag">pagamento em atraso</span>' : ''}
+    </label>`).join('');
+}
+
+function atualizarSemLista() {
+  document.getElementById('sem-lista').innerHTML = semListaHtml(semFiltrados());
+}
+
+function atualizarSemBotao() {
+  const b = document.getElementById('sem-btn');
+  if (b) { b.disabled = !_semSel.size; b.textContent = `Atribuir (${_semSel.size})`; }
+}
+
+function semMarcar(id, on) {
+  if (on) _semSel.add(id); else _semSel.delete(id);
+  atualizarSemBotao();
+}
+
+function semMarcarVisiveis(on) {
+  semFiltrados().forEach(c => on ? _semSel.add(c.id) : _semSel.delete(c.id));
+  atualizarSemLista(); atualizarSemBotao();
+}
+
+async function atribuirEmMassa() {
+  const titular = document.getElementById('sem-gestora').value;
+  const co = document.getElementById('sem-co').value;
+  if (!titular) { toast('Escolha a gestora titular.'); return; }
+  if (co && co === titular) { toast('A co-gestora precisa ser outra pessoa.'); return; }
+  const ids = [..._semSel];
+  if (!ids.length) return;
+  if (!confirm(`Atribuir ${ids.length} cliente(s) a ${titular}${co ? ' (co-gestora: ' + co + ')' : ''}?`)) return;
+  const btn = document.getElementById('sem-btn'); btn.disabled = true; btn.textContent = 'Salvando...';
+  const dados = { gestora_titular: titular, co_gestora: co || null };
+  let feitos = 0;
+  try {
+    for (let i = 0; i < ids.length; i += 50) {   // em lotes, para não estourar o tamanho do endereço
+      const lote = ids.slice(i, i + 50);
+      await DB.update('clientes', `id=in.(${lote.join(',')})`, dados);
+      lote.forEach(id => { const c = todosClientes.find(x => x.id === id); if (c) Object.assign(c, dados); _semSel.delete(id); });
+      feitos += lote.length;
+    }
+    toast(`${feitos} cliente(s) atribuído(s) a ${titular}.`);
+  } catch (e) {
+    toast(`Parou em ${feitos} de ${ids.length}. Tente de novo para os restantes.`, 5000);
+  }
+  renderKPIs(); renderAlertas(); renderWallets();
+}
+
+function renderWallet(gestora) {
+  const clientes = (U && !U.is_admin)
+    ? todosClientes
+    : todosClientes.filter(c => c.gestora_titular === gestora || c.co_gestora === gestora);
+  const hoje = new Date();
+  const mesIni = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+  const ag = _agenda ? _agenda.gestoras.find(g => g.gestora === gestora) : null;
+  const contatadosMes = clientes.filter(c => c.ultimo_contato && new Date(c.ultimo_contato) >= mesIni).length;
+  const pct = ag ? (ag.vencidos < ag.previstos ? ag.pct_ate_hoje : ag.pct_mes) : (clientes.length > 0 ? Math.round(contatadosMes / clientes.length * 100) : 0);
+  const initials = gestora.substring(0, 2).toUpperCase();
+  const pctColor = pct === null ? 'var(--bege)' : pct >= 90 ? '#22c55e' : pct >= 70 ? '#f59e0b' : '#ef4444';
+  const statsLine = clientes.length === 0
+    ? 'Sem clientes atribuídos'
+    : `${clientes.length} cliente${clientes.length !== 1 ? 's' : ''} · ${ag ? (pct === null ? `agenda do mês: ${ag.previstos} contatos previstos` : `<span style="color:${pctColor};font-weight:700">${pct}%</span> da agenda em dia (${ag.feitos} de ${ag.previstos} no mês)`) : `<span style="color:${pctColor};font-weight:700">${pct}%</span> contatados no mês`}`;
+  const cards = clientes.length === 0
+    ? '<div class="wallet-empty">Nenhum cliente atribuído.</div>'
+    : clientes.map(c => renderClientCard(c)).join('');
+
+  return `
+    <div class="wallet">
+      <div class="wallet-header">
+        <div class="wallet-avatar">${initials}</div>
+        <div style="flex:1;min-width:0">
+          <div class="wallet-nome">${esc(gestora).toUpperCase()}</div>
+          <div class="wallet-stats">${statsLine}</div>
+        </div>
+        ${U && U.is_admin ? `<button class="wallet-bonus-btn" onclick="verBonusGestora(event)">Bônus</button>` : ''}
+      </div>
+      <div class="wallet-cards">${cards}</div>
+    </div>`;
+}
+
+function renderClientCard(c) {
+  const horas = `${c.horas_mes || 0}h/mês`;
+  const tarefas = c.n_tarefas_abertas ? `${c.n_tarefas_abertas} tarefa${c.n_tarefas_abertas !== 1 ? 's' : ''}` : '';
+  return `
+    <div class="client-card ${c.cor_saude}" onclick="abrirDetalhe('${c.id}')">
+      <div class="card-body">
+        <div class="card-nome">${esc(c.nome)}</div>
+        <div class="card-meta">
+          <span>${diasTexto(c.dias_sem_contato)}</span>
+          <span>${horas}</span>
+          ${tarefas ? `<span>${tarefas}</span>` : ''}
+          ${precisaRenovar(c) ? `<span class="card-flag renov">${c.dias_para_vencer < 0 ? 'vencido' : 'vence em ' + c.dias_para_vencer + 'd'}</span>` : ''}
+          ${c.risco_atual === 'Alto' ? '<span class="card-flag risco">risco alto</span>' : ''}
+          ${(_pag[c.id] || {}).selo === 'atrasado' ? '<span class="card-flag pag">pagamento em atraso</span>' : ''}
+        </div>
+      </div>
+      <div class="card-seta">›</div>
+    </div>`;
+}
+
+// ── Drawer ────────────────────────────────────────────────────
+
+async function abrirDetalhe(clienteId) {
+  _clienteAtual = todosClientes.find(c => c.id === clienteId);
+  if (!_clienteAtual) return;
+  const c = _clienteAtual;
+
+  document.getElementById('dr-nome').textContent = c.nome;
+
+  const saudeLabel = { green: 'Saudável', yellow: 'Atenção', red: 'Crítico' }[c.cor_saude] || c.cor_saude;
+  document.getElementById('dr-chips').innerHTML =
+    `<span class="drawer-chip ${c.cor_saude}">${saudeLabel}</span>` +
+    (c.gestora_titular ? `<span class="drawer-chip">${esc(c.gestora_titular)}</span>` : '') +
+    (c.segmento ? `<span class="drawer-chip">${esc(c.segmento)}</span>` : '') +
+    `<span class="drawer-chip"><span class="chip-status ${statusCls(c.status_relacionamento)}" style="font-size:9px">${esc(c.status_relacionamento || 'Ativo')}</span></span>` +
+    ((_pag[c.id] || {}).selo === 'atrasado' ? '<span class="drawer-chip" style="background:#fed7aa;color:#7c2d12">Pagamento em atraso</span>' : '');
+
+  document.getElementById('dr-horas').textContent = (c.horas_mes || 0) + 'h';
+  document.getElementById('dr-dias').textContent = c.dias_sem_contato === null ? '—' : c.dias_sem_contato + 'd';
+  document.getElementById('dr-tarefas').textContent = c.n_tarefas_abertas || 0;
+  document.getElementById('dr-link-ass').href = `/assessoria.html?id=${c.id}`;
+
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawer-overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+
+  drTab('geral');
+  resetForm();
+  await carregarDetalhes(c.id);
+}
+
+function fecharDetalhe() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawer-overlay').classList.remove('show');
+  document.body.style.overflow = '';
+  _clienteAtual = null;
+}
+
+function drTab(nome) {
+  document.querySelectorAll('.dr-tab').forEach(t => t.classList.toggle('ativo', t.dataset.tab === nome));
+  document.querySelectorAll('.dr-tab-panel').forEach(p => p.classList.toggle('ativo', p.id === 'dr-tab-' + nome));
+}
+
+function resetForm() {
+  const agora = new Date();
+  agora.setMinutes(agora.getMinutes() - agora.getTimezoneOffset());
+  document.getElementById('reg-data').value = agora.toISOString().slice(0,16);
+  document.getElementById('reg-agendado-para').value = '';
+  document.getElementById('reg-resumo').value = '';
+  document.getElementById('reg-iniciativa').value = 'Gestora';
+  document.getElementById('reg-canal').value = 'WhatsApp';
+  document.getElementById('reg-tipo').value = 'Proativo de relacionamento';
+  setStar(0);
+}
+
+// ── Detalhes do cliente ───────────────────────────────────────
+
+async function carregarDetalhes(clienteId) {
+  document.getElementById('dr-info-grid').innerHTML = '<div class="info-item" style="grid-column:1/-1"><div class="info-label">Carregando...</div></div>';
+  document.getElementById('dr-criterios').innerHTML = '<div class="empty-state">Calculando...</div>';
+  document.getElementById('dr-opp-list').innerHTML = '<div class="empty-state">Carregando...</div>';
+  document.getElementById('dr-contatos-list').innerHTML = '<div class="empty-state">Carregando...</div>';
+
+  try {
+    const [contatos, demandas, mapa, tarefas, projs] = await Promise.all([
+      DB.get('carteira_contatos', `cliente_id=eq.${clienteId}&order=data_contato.desc&limit=25`),
+      DB.get('carteira_demandas', `cliente_id=eq.${clienteId}&order=criado_em.desc`),
+      DB.get('carteira_mapa', `cliente_id=eq.${clienteId}&order=criado_em.desc&limit=6`),
+      DB.get('tarefas_astrea', `cliente_id=eq.${clienteId}&order=prazo_fatal.asc.nullslast,prazo.asc.nullslast&limit=60`),
+      DB.get('projetos_cp', `cliente_id=eq.${clienteId}&status=neq.arquivado&select=id,nome,status,responsavel&order=criado_em.desc`).catch(() => [])
+    ]);
+    _detalheContatos = Array.isArray(contatos) ? contatos : [];
+    _detalheDemandas = Array.isArray(demandas) ? demandas : [];
+    _detalheMapa = Array.isArray(mapa) ? mapa : [];
+    _detalheTarefas = Array.isArray(tarefas) ? tarefas : [];
+    _detalheProjetos = Array.isArray(projs) ? projs.filter(p => p.status !== 'arquivado') : [];
+    _concluidasVisiveis = false;
+
+    if (_detalheProjetos.length) {
+      const ids = _detalheProjetos.map(p => p.id).join(',');
+      const et = await DB.get('projetos_etapas', `projeto_id=in.(${ids})&order=ordem.asc&select=id,titulo,status,projeto_id`).catch(() => []);
+      _detalheEtapas = Array.isArray(et) ? et : [];
+    } else {
+      _detalheEtapas = [];
+    }
+
+    renderDetalheGeral();
+    renderDetalhePos();
+    renderDetalheOportunidades();
+    renderDetalheContatos();
+    renderDetalheKanban();
+    renderDetalheProjetos();
+  } catch(e) {
+    document.getElementById('dr-info-grid').innerHTML = '<div class="info-item" style="grid-column:1/-1"><div class="info-label" style="color:#ef4444">Erro ao carregar dados.</div></div>';
+  }
+}
+
+function renderDetalheGeral() {
+  const c = _clienteAtual;
+  const diasComoCliente = c.dias_como_cliente !== null
+    ? `${Math.floor(c.dias_como_cliente / 30.44)} meses`
+    : '—';
+  const dataEntrada = c.data_entrada
+    ? new Date(c.data_entrada + 'T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+    : '—';
+
+  document.getElementById('dr-info-grid').innerHTML = `
+    <div class="info-item"><div class="info-label">Gestora</div><div class="info-value">${esc(c.gestora_titular || '—')}</div></div>
+    <div class="info-item"><div class="info-label">Co-gestora</div><div class="info-value">${esc(c.co_gestora || '—')}</div></div>
+    <div class="info-item"><div class="info-label">Cliente desde</div><div class="info-value">${dataEntrada}</div></div>
+    <div class="info-item"><div class="info-label">Tempo na carteira</div><div class="info-value">${diasComoCliente}</div></div>
+    <div class="info-item"><div class="info-label">Segmento</div><div class="info-value">${esc(c.segmento || '—')}</div></div>
+    <div class="info-item"><div class="info-label">Horas este mês</div><div class="info-value">${c.horas_mes || 0}h</div></div>`;
+
+  // Critérios do modelo de novembro/2026: agenda, carteira saudável e crescimento
+  const slots = _agenda ? _agenda.gestoras.flatMap(g => g.slots).filter(x => x.cliente_id === c.id) : [];
+  const atrasado = (_pag[c.id] || {}).selo === 'atrasado';
+  const aceitas = _detalheDemandas.filter(d => d.status === 'Aceito');
+  const abertas = _detalheDemandas.filter(d => ['Identificado','Proposto'].includes(d.status));
+  const chipSlot = x => x.status === 'feito' ? 'ok' : 'nok';
+  const txtSlot = x => ({ feito: 'Feito', perdido: 'Não feito', hoje: 'Hoje', pendente: 'Pendente' })[x.status];
+  document.getElementById('dr-criterios').innerHTML = `
+    ${slots.length ? slots.map(x => `<div class="criterio-item">
+      <span class="criterio-icon">${x.status === 'feito' ? '✅' : '⭕'}</span>
+      <div class="criterio-desc">
+        <div class="criterio-label">${esc(x.tipo)} · ${x.data.slice(8,10)}/${x.data.slice(5,7)} (${esc(x.dia_semana)})</div>
+        <div class="criterio-sub">Responsável: ${esc(x.responsavel)}${x.contato ? ' · ' + esc(x.contato.canal || '') : ''}</div>
+      </div>
+      <span class="criterio-chip ${chipSlot(x)}">${txtSlot(x)}</span>
+    </div>`).join('') : `<div class="criterio-item"><span class="criterio-icon">⭕</span><div class="criterio-desc"><div class="criterio-label">Agenda do mês</div><div class="criterio-sub">Sem contatos previstos para este cliente neste mês.</div></div></div>`}
+    <div class="criterio-item">
+      <span class="criterio-icon">${atrasado ? '⭕' : '✅'}</span>
+      <div class="criterio-desc">
+        <div class="criterio-label">Carteira saudável</div>
+        <div class="criterio-sub">Cliente ativo e mensalidade em dia no fechamento do trimestre</div>
+      </div>
+      <span class="criterio-chip ${atrasado ? 'nok' : 'ok'}">${atrasado ? 'Pagamento em atraso' : 'Em dia'}</span>
+    </div>
+    <div class="criterio-item">
+      <span class="criterio-icon">${aceitas.length ? '✅' : '⭕'}</span>
+      <div class="criterio-desc">
+        <div class="criterio-label">Crescimento</div>
+        <div class="criterio-sub">Serviço novo identificado pela gestora: 20% do primeiro mês, sem teto</div>
+      </div>
+      <span class="criterio-chip ${aceitas.length ? 'ok' : 'nok'}">${aceitas.length ? aceitas.length + ' aceita(s)' : abertas.length ? abertas.length + ' em aberto' : 'Nenhuma'}</span>
+    </div>`;
+}
+
+// ── Pós-venda: contrato e mapa de risco ──────────────────────
+
+// Renovação pede atenção quando faltam 60 dias ou menos (ou já venceu) e ainda não foi resolvida.
+function precisaRenovar(c) {
+  return c.dias_para_vencer !== null && c.dias_para_vencer !== undefined && c.dias_para_vencer <= 60
+    && !['Renovado', 'Não renovará'].includes(c.renovacao_status);
+}
+
+function trimestreAtual() {
+  const d = new Date();
+  return `${d.getFullYear()}-T${Math.floor(d.getMonth() / 3) + 1}`;
+}
+
+function fmtData(d) {
+  return d ? new Date(d + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
+}
+
+function renderDetalhePos() {
+  const c = _clienteAtual;
+  const pg = _pag[c.id];
+  document.getElementById('fin-box').innerHTML = (U.is_admin && pg && pg.selo === 'atrasado')
+    ? `<div class="fin-box"><strong>Financeiro (só você vê):</strong> ${pg.cobrancas} cobrança(s) vencida(s), R$ ${Number(pg.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} em atraso, a mais antiga há ${pg.dias} dias.</div>`
+    : '';
+  const hoje = new Date(); const ant = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1);
+  document.getElementById('rel-mes').value = `${ant.getFullYear()}-${String(ant.getMonth() + 1).padStart(2, '0')}`;
+  document.getElementById('cec-saida').textContent = 'A resposta aparece aqui.';
+  document.getElementById('cec-saida').classList.remove('carregando');
+  document.getElementById('cec-copiar').style.display = 'none';
+  document.getElementById('cec-texto').value = '';
+  _cecHist = [];
+  document.getElementById('pos-produto').value = c.produto || '';
+  document.getElementById('pos-inicio').value = c.contrato_inicio || '';
+  document.getElementById('pos-fim').value = c.contrato_fim || '';
+  document.getElementById('pos-renov').value = c.renovacao_status || '';
+  let resumo = 'Sem datas de contrato registradas.';
+  if (c.contrato_fim) {
+    resumo = c.dias_para_vencer < 0
+      ? `Contrato vencido em ${fmtData(c.contrato_fim)} (há ${-c.dias_para_vencer} dias).`
+      : `Contrato vence em ${fmtData(c.contrato_fim)} (faltam ${c.dias_para_vencer} dias).`;
+  }
+  document.getElementById('pos-contrato-resumo').textContent = resumo;
+
+  document.getElementById('mapa-trimestre').value = trimestreAtual();
+  document.getElementById('mapa-nivel').value = '';
+  document.getElementById('mapa-motivo').value = '';
+  document.getElementById('mapa-oportunidade').value = '';
+  document.getElementById('mapa-historico').innerHTML = _detalheMapa.length
+    ? _detalheMapa.map(m => `<div class="mapa-hist">${esc(m.trimestre)} · <b class="${esc(m.nivel_risco)}">${esc(m.nivel_risco)}</b> · ${esc(m.gestora || '')}${m.motivo_risco ? '<br>Motivo: ' + esc(m.motivo_risco) : ''}${m.oportunidade ? '<br>Oportunidade: ' + esc(m.oportunidade) : ''}</div>`).join('')
+    : '<div class="empty-state">Nenhum mapa registrado ainda.</div>';
+}
+
+async function salvarContrato() {
+  const c = _clienteAtual;
+  const dados = {
+    produto: document.getElementById('pos-produto').value || null,
+    contrato_inicio: document.getElementById('pos-inicio').value || null,
+    contrato_fim: document.getElementById('pos-fim').value || null,
+    renovacao_status: document.getElementById('pos-renov').value || null
+  };
+  if (dados.contrato_inicio && dados.contrato_fim && dados.contrato_fim < dados.contrato_inicio) {
+    toast('O fim do contrato não pode ser antes do início.'); return;
+  }
+  const btn = document.getElementById('btn-pos-contrato');
+  btn.disabled = true;
+  try {
+    await DB.update('clientes', `id=eq.${c.id}`, dados);
+    Object.assign(c, dados);
+    c.dias_para_vencer = c.contrato_fim ? Math.ceil((new Date(c.contrato_fim + 'T12:00:00') - new Date()) / 86400000) : null;
+    renderDetalhePos(); renderKPIs(); renderAlertas(); renderWallets();
+    toast('Contrato salvo.');
+  } catch (e) {
+    toast('Não foi possível salvar. Confirme se a migração do pós-venda já foi rodada.');
+  } finally { btn.disabled = false; }
+}
+
+async function salvarMapa() {
+  const c = _clienteAtual;
+  const nivel = document.getElementById('mapa-nivel').value;
+  const trimestre = document.getElementById('mapa-trimestre').value.trim();
+  if (!nivel || !trimestre) { toast('Informe o trimestre e o nível de risco.'); return; }
+  const btn = document.getElementById('btn-mapa');
+  btn.disabled = true;
+  try {
+    const novo = await DB.action('carteira_mapa_add', {
+      cliente_id: c.id,
+      gestora: c.gestora_titular || U._primeiroNome,
+      trimestre, nivel_risco: nivel,
+      motivo_risco: document.getElementById('mapa-motivo').value.trim() || null,
+      oportunidade: document.getElementById('mapa-oportunidade').value.trim() || null
+    });
+    if (novo && novo.erro) throw new Error(novo.erro);
+    _detalheMapa.unshift(novo);
+    c.risco_atual = nivel; c.risco_trimestre = trimestre;
+    renderDetalhePos(); renderDetalheGeral(); renderKPIs(); renderAlertas(); renderWallets();
+    toast(nivel === 'Alto' ? 'Mapa salvo. A equipe foi avisada do risco alto.' : 'Mapa salvo.');
+  } catch (e) {
+    toast('Não foi possível salvar o mapa.');
+  } finally { btn.disabled = false; }
+}
+
+// ── Pagamentos (Asaas) e Cecília ─────────────────────────────
+
+async function carregarPagamentos() {
+  try {
+    const r = await fetch('/api/posvenda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'pagamentos' }) });
+    const d = await r.json();
+    if (!r.ok || d.erro) return;
+    _pag = d.por_cliente || {};
+    renderWallets();
+  } catch (e) { /* sem Asaas a carteira segue normal */ }
+}
+
+async function pedirCecilia(pedido) {
+  const c = _clienteAtual; if (!c) return;
+  const texto = document.getElementById('cec-texto').value.trim();
+  if (pedido === 'responder' && !texto) { toast('Cole a mensagem do cliente no campo abaixo dos botões.'); return; }
+  if (pedido === 'livre' && !texto) { toast('Escreva a pergunta para a Cecília.'); return; }
+  const saida = document.getElementById('cec-saida');
+  saida.textContent = 'A Cecília está lendo o histórico do cliente...'; saida.classList.add('carregando');
+  document.getElementById('cec-copiar').style.display = 'none';
+  const corpo = { acao: 'cecilia', cliente_id: c.id, historico: _cecHist };
+  if (pedido === 'livre') corpo.pergunta = texto; else corpo.pedido = pedido;
+  if (pedido === 'responder') corpo.mensagem = texto;
+  try {
+    const r = await fetch('/api/posvenda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+    const d = await r.json();
+    if (!r.ok || d.erro) throw new Error(d.erro || r.status);
+    // Negrito de títulos aparece como negrito; ao copiar, sai texto limpo, sem asteriscos.
+    saida.innerHTML = esc(d.resposta).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); saida.classList.remove('carregando');
+    document.getElementById('cec-copiar').style.display = '';
+    _cecHist.push({ role: 'user', content: pedido === 'livre' ? texto : 'Pedido: ' + pedido }, { role: 'assistant', content: d.resposta });
+  } catch (e) {
+    saida.textContent = 'Não foi possível falar com a Cecília agora (' + e.message + ').'; saida.classList.remove('carregando');
+  }
+}
+
+function copiarCecilia() {
+  navigator.clipboard.writeText(document.getElementById('cec-saida').textContent).then(() => toast('Texto copiado.'));
+}
+
+async function gerarRelatorio() {
+  const c = _clienteAtual; if (!c) return;
+  const mes = document.getElementById('rel-mes').value;
+  if (!mes) { toast('Escolha o mês.'); return; }
+  const janela = window.open('', '_blank');   // abre antes da espera para o navegador não bloquear
+  if (janela) janela.document.write('<p style="font-family:sans-serif;padding:30px;color:#1f3e3c">A Cecília está montando o relatório. Isso leva até um minuto...</p>');
+  const btn = document.getElementById('btn-rel'); btn.disabled = true;
+  try {
+    const r = await fetch('/api/posvenda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'relatorio', cliente_id: c.id, mes }) });
+    const d = await r.json();
+    if (!r.ok || d.erro) throw new Error(d.erro || r.status);
+    if (janela) { janela.document.open(); janela.document.write(d.html); janela.document.close(); }
+    if (d.sem_movimento) toast('Pouco movimento registrado neste mês: revise o relatório com atenção.', 5000);
+  } catch (e) {
+    if (janela) janela.close();
+    toast('Não foi possível gerar o relatório (' + e.message + ').', 5000);
+  } finally { btn.disabled = false; }
+}
+
+// ── Kanban de tarefas ─────────────────────────────────────────
+
+function renderDetalheKanban() {
+  const el = document.getElementById('dr-kanban');
+  const hoje = new Date().toISOString().split('T')[0];
+  const daqui7 = new Date(Date.now() + 7*86400000).toISOString().split('T')[0];
+
+  const ativas = _detalheTarefas.filter(t => t.status !== 'concluido');
+  const concluidas = _detalheTarefas.filter(t => t.status === 'concluido');
+
+  const colunas = [
+    { key: 'a_fazer',      cls: 'afazer',    label: 'A Fazer' },
+    { key: 'em_andamento', cls: 'andamento', label: 'Em Andamento' },
+    { key: 'aguardando',   cls: 'aguardando', label: 'Aguardando' }
+  ];
+
+  function prazoChip(t) {
+    const p = t.prazo_fatal || t.prazo;
+    if (!p) return '';
+    let cls = 'ok', label = fmtPrazo(p);
+    if (p < hoje) { cls = 'venc'; label = '⚠ ' + label; }
+    else if (p <= daqui7) { cls = 'urg'; label = '⏰ ' + label; }
+    return `<span class="tcard-prazo ${cls}">${label}</span>`;
+  }
+
+  function fmtPrazo(d) {
+    if (!d) return '';
+    const [a, m, dia] = d.split('-');
+    return `${dia}/${m}/${a.slice(2)}`;
+  }
+
+  function tCardHtml(t) {
+    const resp = t.responsavel ? `<span class="tcard-resp">${esc(t.responsavel.split(' ')[0])}</span>` : '';
+    return `<div class="tcard">
+      <div class="tcard-titulo">${esc(t.titulo || '—')}</div>
+      <div class="tcard-meta">${resp}${prazoChip(t)}</div>
+    </div>`;
+  }
+
+  const kanbanHtml = `<div class="kanban">
+    ${colunas.map(col => {
+      const itens = ativas.filter(t => t.status === col.key);
+      return `<div class="kanban-col ${col.cls}">
+        <div class="kanban-col-hd">${col.label}<span class="cnt">${itens.length}</span></div>
+        ${itens.length ? itens.map(tCardHtml).join('') : '<div style="font-size:11px;color:var(--bege);text-align:center;padding:8px 0">—</div>'}
+      </div>`;
+    }).join('')}
+  </div>`;
+
+  const concluidasHtml = concluidas.length ? `
+    <button class="concluidas-toggle" onclick="toggleConcluidas()">
+      ${_concluidasVisiveis ? '▲' : '▼'} ${concluidas.length} concluída(s)
+    </button>
+    <div id="kanban-concluidas" style="display:${_concluidasVisiveis ? 'block' : 'none'};margin-top:8px">
+      ${concluidas.map(t => `<div class="tcard" style="opacity:.6">
+        <div class="tcard-titulo" style="text-decoration:line-through">${esc(t.titulo || '—')}</div>
+      </div>`).join('')}
+    </div>` : '';
+
+  el.innerHTML = ativas.length === 0 && concluidas.length === 0
+    ? '<div class="empty-state">Nenhuma tarefa registrada para este cliente.</div>'
+    : kanbanHtml + concluidasHtml;
+}
+
+function toggleConcluidas() {
+  _concluidasVisiveis = !_concluidasVisiveis;
+  renderDetalheKanban();
+}
+
+// ── Projetos ──────────────────────────────────────────────────
+
+function renderDetalheProjetos() {
+  const el = document.getElementById('dr-projetos');
+  if (!el) return;
+  if (!_detalheProjetos.length) {
+    el.innerHTML = '<div class="empty-state">Nenhum projeto ativo para este cliente.</div>';
+    return;
+  }
+
+  const statusCor = { 'Em andamento': '#065f46', 'Concluído': '#1e3a5f', 'Pausado': '#92400e', 'A iniciar': '#a7a897' };
+  const statusBg  = { 'Em andamento': '#d1fae5', 'Concluído': '#dbeafe', 'Pausado': '#fef3c7', 'A iniciar': '#f2fdff' };
+
+  el.innerHTML = _detalheProjetos.map(p => {
+    const etapas = _detalheEtapas.filter(e => e.projeto_id === p.id);
+    const concluidas = etapas.filter(e => e.status === 'concluido').length;
+    const total = etapas.length;
+    const pct = total ? Math.round((concluidas / total) * 100) : 0;
+    const cor = statusCor[p.status] || '#a7a897';
+    const bg  = statusBg[p.status]  || '#f2fdff';
+
+    const etapasHtml = etapas.length ? `<div style="margin-top:8px">
+      ${etapas.map(e => {
+        const done = e.status === 'concluido';
+        return `<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:13px">${done ? '✅' : '⬜'}</span>
+          <span style="font-size:11px;color:${done ? 'var(--bege)' : 'var(--v1)'};${done ? 'text-decoration:line-through' : ''}">${esc(e.titulo)}</span>
+        </div>`;
+      }).join('')}
+    </div>` : '<div style="font-size:11px;color:var(--bege);margin-top:6px">Sem etapas cadastradas.</div>';
+
+    return `<div style="background:#fff;border-radius:10px;border:1px solid var(--border);padding:12px 14px;margin-bottom:10px">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px">
+        <div style="font-size:12px;font-weight:700;color:var(--v1);line-height:1.3">${esc(p.nome)}</div>
+        <span style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:8px;white-space:nowrap;background:${bg};color:${cor}">${esc(p.status || '—')}</span>
+      </div>
+      ${p.responsavel ? `<div style="font-size:10px;color:var(--bege);margin-bottom:6px">Responsável: ${esc(p.responsavel)}</div>` : ''}
+      ${total ? `<div style="margin-bottom:4px">
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--bege);margin-bottom:2px"><span>Progresso</span><span>${concluidas}/${total} etapas</span></div>
+        <div style="height:4px;background:var(--border);border-radius:4px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:var(--v1);border-radius:4px"></div>
+        </div>
+      </div>` : ''}
+      ${etapasHtml}
+    </div>`;
+  }).join('');
+}
+
+// ── Oportunidades ─────────────────────────────────────────────
+
+function filtrarOpp(status) {
+  _oppFiltro = status;
+  renderDetalheOportunidades();
+}
+
+function renderDetalheOportunidades() {
+  const lista = _oppFiltro ? _detalheDemandas.filter(d => d.status === _oppFiltro) : _detalheDemandas;
+  if (!lista.length) {
+    document.getElementById('dr-opp-list').innerHTML = `<div class="empty-state">Nenhuma oportunidade${_oppFiltro ? ' com status "' + _oppFiltro + '"' : ''}.</div>`;
+    return;
+  }
+  const stageMap = {
+    'Identificado': 'identificado',
+    'Proposto': 'proposto',
+    'Aceito': 'aceito',
+    'Recusado': 'recusado'
+  };
+  const proxMap = {
+    'Identificado': ['Proposto','Recusado'],
+    'Proposto': ['Aceito','Recusado'],
+    'Aceito': [],
+    'Recusado': ['Identificado']
+  };
+  document.getElementById('dr-opp-list').innerHTML = lista.map(d => {
+    const stgCls = stageMap[d.status] || '';
+    const acoes = (proxMap[d.status] || []).map(st =>
+      `<button class="opp-btn ${st.toLowerCase()}" onclick="atualizarOpp('${d.id}','${st}')">${st}</button>`
+    ).join('');
+    return `
+      <div class="opp-card">
+        <div class="opp-card-header">
+          <div class="opp-nome">${esc(d.servico_proposto)}</div>
+          <span class="opp-badge opp-stage ${stgCls}">${esc(d.status)}</span>
+        </div>
+        <div class="opp-sub">${esc(d.origem || '')}${d.valor_primeiro_mes ? ' · R$ ' + Number(d.valor_primeiro_mes).toLocaleString('pt-BR',{minimumFractionDigits:2}) + '/mês' : ''}</div>
+        ${acoes ? `<div class="opp-actions">${acoes}</div>` : ''}
+      </div>`;
+  }).join('');
+}
+
+async function salvarOportunidade() {
+  const servico = (document.getElementById('opp-servico').value || '').trim();
+  const origem = document.getElementById('opp-origem').value;
+  const valor = document.getElementById('opp-valor').value;
+  if (!servico) { toast('Informe o serviço ou frente proposta.', 3000); return; }
+  if (!_clienteAtual) return;
+  try {
+    await DB.insert('carteira_demandas', {
+      cliente_id: _clienteAtual.id,
+      gestora: _clienteAtual.gestora_titular || (U && U.nome) || '',
+      servico_proposto: servico,
+      origem,
+      status: 'Identificado',
+      valor_primeiro_mes: valor ? parseFloat(valor) : null
+    });
+    toast('✓ Oportunidade registrada!');
+    document.getElementById('opp-form-wrap').style.display = 'none';
+    document.querySelector('.btn-add').style.display = '';
+    document.getElementById('opp-servico').value = '';
+    document.getElementById('opp-valor').value = '';
+    await carregarDetalhes(_clienteAtual.id);
+  } catch(e) { toast('Erro: ' + e.message, 4000); }
+}
+
+async function atualizarOpp(id, status) {
+  try {
+    const r = await fetch('/api/db', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-session-token': U.session_token },
+      body: JSON.stringify({ action: 'carteira_demanda_update', id, status })
+    });
+    if (!r.ok) throw new Error('Erro');
+    toast(`✓ Oportunidade: "${status}"`);
+    await carregarDetalhes(_clienteAtual.id);
+    if (status === 'Aceito') carregar();
+  } catch(e) { toast('Erro ao atualizar.', 4000); }
+}
+
+// ── Contatos ──────────────────────────────────────────────────
+
+function renderDetalheContatos() {
+  const hoje = new Date();
+  const futuras = _detalheContatos.filter(c => c.agendado_para && new Date(c.agendado_para) > hoje);
+  const historico = _detalheContatos.filter(c => !c.agendado_para || new Date(c.agendado_para) <= hoje);
+
+  const reunioesEl = document.getElementById('dr-reunioes-futuras');
+  reunioesEl.innerHTML = futuras.length ? `
+    <div class="reuniao-card">
+      <div class="reuniao-titulo">📅 Próximas reuniões agendadas</div>
+      ${futuras.map(r => {
+        const d = new Date(r.agendado_para);
+        const dataStr = d.toLocaleDateString('pt-BR', {day:'2-digit',month:'2-digit'}) + ' ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+        return `<div class="reuniao-item"><div class="reuniao-data">${dataStr}</div><div class="reuniao-texto">${esc(r.resumo)}</div></div>`;
+      }).join('')}
+    </div>` : '';
+
+  if (!historico.length) {
+    document.getElementById('dr-contatos-list').innerHTML = '<div class="empty-state">Nenhum contato registrado ainda.</div>';
+    return;
+  }
+  document.getElementById('dr-contatos-list').innerHTML = historico.map(c => `
+    <div class="contato-item">
+      <div class="contato-row1">
+        <span class="contato-data">${formatDt(c.data_contato)}</span>
+        <span class="contato-ini ${(c.iniciativa||'').toLowerCase()}">${esc(c.iniciativa)}</span>
+        <span class="contato-badge">${esc(c.canal)}</span>
+        <span class="contato-badge">${esc(c.tipo)}</span>
+        ${c.nota ? starsHtml(c.nota) : ''}
+      </div>
+      <div class="contato-resumo">${esc(c.resumo)}</div>
+    </div>`).join('');
+}
+
+// ── Star rating ───────────────────────────────────────────────
+
+function setStar(val) {
+  _nota = val;
+  document.querySelectorAll('#star-rating-reg .star-btn').forEach(btn => {
+    btn.classList.toggle('on', parseInt(btn.dataset.val) <= val);
+  });
+}
+
+// ── Registrar contato ─────────────────────────────────────────
+
+async function salvarRegistro() {
+  if (!_clienteAtual) return;
+  const iniciativa = document.getElementById('reg-iniciativa').value;
+  const canal = document.getElementById('reg-canal').value;
+  const tipo = document.getElementById('reg-tipo').value;
+  const data_contato = document.getElementById('reg-data').value;
+  const agendado_para = document.getElementById('reg-agendado-para').value;
+  const resumo = document.getElementById('reg-resumo').value.trim();
+
+  if (!resumo || resumo.length < 10) { toast('Resumo precisa ter pelo menos 10 caracteres.', 3000); return; }
+  if (!data_contato) { toast('Informe a data do contato.', 3000); return; }
+
+  const btn = document.getElementById('btn-reg-salvar');
+  btn.disabled = true; btn.textContent = 'Salvando...';
+
+  try {
+    const r = await fetch('/api/db', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-session-token': U.session_token },
+      body: JSON.stringify({
+        action: 'carteira_contato_add',
+        cliente_id: _clienteAtual.id,
+        gestora: _clienteAtual.gestora_titular || (U && U.nome) || '',
+        iniciativa, canal, tipo, data_contato, resumo,
+        nota: _nota || null,
+        agendado_para: agendado_para || null
+      })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erro || 'Erro ao salvar');
+    toast('✓ Contato registrado!');
+    document.getElementById('reg-resumo').value = '';
+    setStar(0);
+    await Promise.all([carregarDetalhes(_clienteAtual.id), carregar(), carregarAgenda()]);
+    drTab('contatos');
+  } catch(e) {
+    toast('Erro: ' + e.message, 4000);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Salvar Contato';
+  }
+}
+
+// ── Bônus ─────────────────────────────────────────────────────
+
+// Clientes da carteira (titular ou subgestora) com pagamento em atraso no Asaas
+function carteiraAtraso(g) {
+  return todosClientes.filter(c => (primeiro(c.gestora_titular) === g || primeiro(c.co_gestora) === g) && (_pag[c.id] || {}).selo === 'atrasado').length;
+}
+function primeiro(n) { return String(n || '').trim().split(' ')[0]; }
+
+function toggleBonus() {
+  _bonusAberto = !_bonusAberto;
+  document.getElementById('bonus-body').style.display = _bonusAberto ? 'block' : 'none';
+  document.getElementById('bonus-toggle-lbl').textContent = _bonusAberto ? '▲ Recolher' : '▼ Expandir';
+}
+
+function verBonusGestora(e) {
+  e.stopPropagation();
+  if (!_bonusAberto) toggleBonus();
+  document.getElementById('sec-bonus').scrollIntoView({ behavior: 'smooth' });
+  setTimeout(carregarTodosBonus, 200);
+}
+
+async function carregarTodosBonus() {
+  const mes = document.getElementById('bonus-mes').value;
+  if (!mes) { toast('Selecione a competência.', 3000); return; }
+  const grid = document.getElementById('bonus-grid');
+  grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">Calculando...</div>';
+  try {
+    const gestoras = ['Jade','Laila','Diana'];
+    const ag = await fetch('/api/posvenda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'agenda', mes }) }).then(r => r.json()).catch(() => ({}));
+    const cad = {}; (ag.gestoras || []).forEach(g => { cad[g.gestora] = g; });
+    const resultados = await Promise.all(gestoras.map(g =>
+      fetch('/api/db', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-session-token': U.session_token },
+        body: JSON.stringify({ action: 'carteira_bonus', gestora: g, mes })
+      }).then(r => r.json()).catch(() => ({}))
+    ));
+    grid.innerHTML = resultados.map((data, i) => {
+      const ca = cad[gestoras[i]] || { feitos: 0, previstos: 0, pct_mes: 0, fator: 0, faixa: 'Sem contatos previstos' };
+      const mp = data.mapa_preenchido || {};
+      const nd = data.novas_demandas || {};
+      return `
+        <div class="bonus-card">
+          <div class="bonus-card-hd"><h3>${gestoras[i]}</h3></div>
+          <div class="bonus-card-body">
+            <div class="bonus-row">
+              <div class="bonus-row-label">Cadência da agenda<small>${esc(ca.faixa)} · gatilho 70%, cheio a partir de 90%</small></div>
+              <span class="bonus-resultado">${ca.feitos}/${ca.previstos} (${ca.pct_mes}%)${ca.premio_cadencia !== undefined ? ' · R$ ' + ca.premio_cadencia.toLocaleString('pt-BR') : ''}</span>
+              <span class="${ca.fator >= 1 ? 'chip-ok' : 'chip-nao'}">${ca.fator >= 1 ? '✓' : ca.fator > 0 ? '70%' : '✗'}</span>
+            </div>
+            <div class="bonus-row">
+              <div class="bonus-row-label">Carteira saudável<small>Trimestral · sem cancelamento e sem atraso acima de 15 dias</small></div>
+              <span class="bonus-resultado">${carteiraAtraso(gestoras[i])} em atraso hoje</span>
+              <span class="${carteiraAtraso(gestoras[i]) ? 'chip-nao' : 'chip-ok'}">${carteiraAtraso(gestoras[i]) ? '✗' : '✓'}</span>
+            </div>
+            <div class="bonus-row">
+              <div class="bonus-row-label">Crescimento<small>20% do primeiro mês das demandas aceitas · sem teto</small></div>
+              <span class="bonus-resultado">${nd.quantidade||0} aceita(s) · R$ ${((nd.receita_estimada||0) * 0.2).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}</span>
+              <span class="${nd.quantidade ? 'chip-ok' : 'chip-nao'}">${nd.quantidade ? '✓' : '—'}</span>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  } catch(e) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;color:#ef4444">Erro ao calcular bônus.</div>';
+  }
+}
+
+// ── Agenda de contatos ────────────────────────────────────────
+
+let _agenda = null;
+const NOMES_DIAS = ['', 'segunda', 'terça', 'quarta', 'quinta', 'sexta'];
+
+async function carregarAgenda() {
+  const sel = document.getElementById('agenda-mes');
+  if (!sel.value) {
+    const h = new Date();
+    const atual = `${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}`;
+    sel.value = atual < '2026-12' ? '2026-12' : atual; // o modelo novo começa em dezembro/2026
+  }
+  const grid = document.getElementById('agenda-grid');
+  try {
+    const r = await fetch('/api/posvenda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'agenda', mes: sel.value }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erro || 'erro');
+    _agenda = d;
+    renderAgenda();
+    if (todosClientes.length) renderWallets();
+  } catch (e) {
+    grid.innerHTML = '<div class="empty-state" style="color:#ef4444">Não foi possível carregar a agenda.</div>';
+  }
+}
+
+function corFaixa(fator) { return fator >= 1 ? '#22c55e' : fator > 0 ? '#f59e0b' : '#ef4444'; }
+
+function rotuloStatus(s) {
+  return { feito: '✓ Feito', perdido: 'Não feito', hoje: 'Hoje · registrar', pendente: 'Registrar' }[s.status];
+}
+
+function renderAgenda() {
+  const d = _agenda;
+  document.getElementById('agenda-aviso').innerHTML = (d.admin && !d.migracao)
+    ? '<div class="ag-aviso">O campo de dia fixo ainda não existe no banco. Rode o arquivo migracao-agenda-carteira.sql no Supabase. Até lá o sistema usa o dia sugerido pelo vencimento.</div>'
+    : (d.admin && !d.venc_manual) ? '<div class="ag-aviso">Para informar o vencimento à mão, rode o arquivo migracao-agenda-vencimento.sql no Supabase.</div>'
+    : (d.admin && d.clientes.some(c => !c.vencimento_dia)) ? '<div class="ag-aviso">Há cliente sem vencimento: a agenda dele usa datas provisórias. Informe o dia em "Definir o dia fixo de cada cliente".</div>' : '';
+  const grid = document.getElementById('agenda-grid');
+  if (!d.gestoras.length) { grid.innerHTML = '<div class="empty-state">Nenhum cliente com gestora titular.</div>'; }
+  else grid.innerHTML = d.gestoras.map(g => {
+    const pctHoje = g.pct_ate_hoje === null ? '—' : g.pct_ate_hoje + '%';
+    // Mês em andamento: a faixa mostra como está o que já venceu; o mês fechado usa o total.
+    const emAndamento = g.vencidos < g.previstos;
+    const pctFaixa = emAndamento ? g.pct_ate_hoje : g.pct_mes;
+    const fatorFaixa = pctFaixa === null ? null : pctFaixa >= 90 ? 1 : pctFaixa >= 70 ? 0.7 : 0;
+    const txtFaixa = pctFaixa === null ? 'Nenhum contato venceu ainda neste mês'
+      : (emAndamento ? 'Até agora: ' : '') + (fatorFaixa >= 1 ? 'prêmio cheio' : fatorFaixa > 0 ? '70% do prêmio' : 'abaixo do gatilho de 70%');
+    const corF = fatorFaixa === null ? 'var(--bege)' : corFaixa(fatorFaixa);
+    return `<div class="ag-card">
+      <div class="ag-card-hd">
+        <b>${esc(g.gestora)}</b>
+        <div class="ag-placar"><span>${g.feitos} de ${g.previstos} contatos no mês (${g.pct_mes}%)</span><span>Em dia: ${pctHoje}</span></div>
+        <div class="ag-barra"><div style="width:${Math.min(100, g.pct_mes)}%;background:${corF}"></div></div>
+        <div class="ag-faixa" style="color:${corF}">${esc(txtFaixa)}</div>
+      </div>
+      ${g.slots.map(s => {
+        const dt = s.data.slice(8, 10) + '/' + s.data.slice(5, 7);
+        const clicavel = s.status === 'hoje' || s.status === 'pendente' || (s.status === 'perdido' && d.admin);
+        const titulo = s.contato ? `title="${esc((s.contato.canal || '') + ': ' + (s.contato.resumo || ''))}"` : '';
+        return `<div class="ag-linha ${s.status === 'hoje' ? 'e-hoje' : ''}">
+          <div class="ag-dt">${dt}<small>${esc(s.dia_semana)}</small></div>
+          <div class="ag-cli"><b>${esc(s.cliente)}</b><small>${esc(s.tipo)}${s.vencimento && s.tipo === 'Contato de valor' ? ' · vence ' + s.vencimento.slice(8, 10) + '/' + s.vencimento.slice(5, 7) : ''}${s.co_gestora ? ' · em dupla com ' + esc(s.responsavel === s.gestora ? s.co_gestora : s.gestora) : ''}</small></div>
+          <button class="ag-st ${s.status}" ${titulo} ${clicavel && s.status !== 'perdido' ? `onclick="registrarDaAgenda('${s.cliente_id}','${s.tipo}')"` : 'disabled'}>${rotuloStatus(s)}</button>
+        </div>`;
+      }).join('') || '<div class="ag-linha"><span></span><span style="color:var(--bege)">Sem contatos previstos neste mês.</span><span></span></div>'}
+    </div>`;
+  }).join('');
+
+  // Dia fixo de cada cliente (só a administradora altera)
+  const box = document.getElementById('agenda-dias');
+  if (!d.admin) {
+    box.innerHTML = d.clientes.length ? `<details class="ag-dias"><summary>Meus clientes e dias fixos</summary><table><tr><th>Cliente</th><th>Dia fixo</th><th>Vencimento</th></tr>${d.clientes.map(c => `<tr><td>${esc(c.nome)}</td><td>${esc(c.dia_usado)}</td><td>${c.vencimento_dia ? 'dia ' + c.vencimento_dia : 'sem mensalidade no Asaas'}</td></tr>`).join('')}</table></details>` : '';
+    return;
+  }
+  box.innerHTML = `<details class="ag-dias"><summary>Definir o dia fixo de cada cliente (${d.clientes.length})</summary>
+    <table><tr><th>Cliente</th><th>Titular</th><th>Vencimento</th><th>Mensalidade</th><th>Dia fixo</th></tr>
+    ${d.clientes.map(c => `<tr>
+      <td>${esc(c.nome)}${c.co_gestora ? ' <small style="color:var(--bege)">· co: ' + esc(c.co_gestora) + '</small>' : ''}</td>
+      <td>${esc(c.gestora_titular)}</td>
+      <td>${c.vencimento_origem === 'Asaas' ? 'dia ' + c.vencimento_dia + ' <small style="color:var(--bege)">(Asaas)</small>'
+        : `<input type="number" min="1" max="31" value="${c.dia_vencimento || ''}" placeholder="dia" style="width:60px;padding:4px 6px;border:1px solid ${c.dia_vencimento ? 'var(--border)' : '#f59e0b'};border-radius:6px" ${d.venc_manual ? '' : 'disabled'} onchange="salvarVencimento('${c.id}', this.value)"> <small style="color:var(--bege)">${c.dia_vencimento ? 'manual' : 'não achado no Asaas'}</small>`}</td>
+      <td>${c.mensalidade ? 'R$ ' + Number(c.mensalidade).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '—'}</td>
+      <td><select ${d.migracao ? '' : 'disabled'} onchange="salvarDiaContato('${c.id}', this.value)">
+        <option value="">Sugerido (${esc(c.dia_sugerido)})</option>
+        ${[1,2,3,4,5].map(n => `<option value="${n}" ${Number(c.dia_contato) === n ? 'selected' : ''}>${NOMES_DIAS[n]}</option>`).join('')}
+      </select></td></tr>`).join('')}
+    </table></details>`;
+}
+
+async function salvarVencimento(id, valor) {
+  const n = Number(valor);
+  if (valor && !(n >= 1 && n <= 31)) { toast('Informe um dia entre 1 e 31.', 3000); return; }
+  try {
+    await DB.update('clientes', `id=eq.${id}`, { dia_vencimento: valor ? n : null });
+    toast('✓ Vencimento salvo');
+    await carregarAgenda();
+  } catch (e) { toast('Erro ao salvar o vencimento: ' + e.message, 4000); }
+}
+
+async function salvarDiaContato(id, valor) {
+  try {
+    await DB.update('clientes', `id=eq.${id}`, { dia_contato: valor ? Number(valor) : null });
+    toast('✓ Dia fixo salvo');
+    await carregarAgenda();
+  } catch (e) { toast('Erro ao salvar o dia: ' + e.message, 4000); }
+}
+
+async function registrarDaAgenda(clienteId, tipo) {
+  if (!todosClientes.find(c => c.id === clienteId)) { toast('Cliente não encontrado no painel.', 3000); return; }
+  await abrirDetalhe(clienteId);
+  drTab('registrar');
+  document.getElementById('reg-iniciativa').value = 'Gestora';
+  document.getElementById('reg-tipo').value = tipo;
+}
+
+carregar();
+carregarAgenda();
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js");</script>
+</body>
+</html>

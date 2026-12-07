@@ -32,6 +32,20 @@
     };
   }
 
+  // Rotas dos agentes (Natália, Laura, Helena, financeiro, marketing) exigem o crachá
+  // de sessão. Este ajuste coloca o crachá automaticamente em toda chamada a elas,
+  // sem precisar mexer em cada página.
+  const ROTAS_AGENTES = ['/api/natalia', '/api/laura', '/api/helena', '/api/agente', '/api/agente-marketing', '/api/posvenda', '/api/artigos'];
+  const fetchOriginal = window.fetch.bind(window);
+  window.fetch = function (url, opts = {}) {
+    const caminho = typeof url === 'string' ? url.split('?')[0] : '';
+    if (ROTAS_AGENTES.includes(caminho)) {
+      const token = getToken();
+      if (token) opts = { ...opts, headers: { ...(opts.headers || {}), 'x-session-token': token } };
+    }
+    return fetchOriginal(url, opts);
+  };
+
   // ── API pública ──────────────────────────────────────────────────
 
   window.DB = {
@@ -53,7 +67,7 @@
         headers: headers(),
         body: JSON.stringify({ tabela, filtros })
       });
-      if (!r.ok) { const e = await r.json(); throw new Error(e.erro || r.status); }
+      if (!r.ok) { let e = {}; try { e = await r.json(); } catch {} throw new Error(e.erro || e.message || e.hint || r.status); }
       return r.json();
     },
 
@@ -64,7 +78,7 @@
         headers: headers(),
         body: JSON.stringify({ tabela, dados, _op: 'insert' })
       });
-      if (!r.ok) { const e = await r.json(); throw new Error(e.erro || r.status); }
+      if (!r.ok) { let e = {}; try { e = await r.json(); } catch {} throw new Error(e.erro || e.message || e.hint || r.status); }
       return r.json();
     },
 
@@ -75,7 +89,18 @@
         headers: headers(),
         body: JSON.stringify({ tabela, filtros, dados })
       });
-      if (!r.ok) { const e = await r.json(); throw new Error(e.erro || r.status); }
+      if (!r.ok) { let e = {}; try { e = await r.json(); } catch {} throw new Error(e.erro || e.message || e.hint || r.status); }
+      return r.json();
+    },
+
+    // ACTION: DB.action('comercial_painel', { gestora: 'Jade' })
+    async action(nome, params = {}) {
+      const r = await fetch(API, {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({ action: nome, ...params })
+      });
+      if (!r.ok) { let e = {}; try { e = await r.json(); } catch {} throw new Error(e.erro || e.message || e.hint || r.status); }
       return r.json();
     },
 

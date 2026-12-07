@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="/auth.js"></script>
+<script src="/db-client.js"></script>
+<title>POPs e Manuais — Cavalcante Pinheiro Advocacia</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --v1: #1f3e3c; --bege: #a7a897; --bg: #f2fdff; --border: #deeaea; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--v1); min-height: 100vh; display: flex; flex-direction: column; }
+header { background: var(--v1); color: #fff; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+header h1 { font-family: 'Cormorant Garamond', serif; font-size: 20px; }
+header p { font-size: 11px; color: var(--bege); }
+.hd-back { color: var(--bege); font-size: 12px; text-decoration: none; border: 1px solid rgba(167,168,151,.3); padding: 5px 12px; border-radius: 6px; white-space: nowrap; }
+.barra { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 28px; border-bottom: 1px solid var(--border); background: #fff; align-items: center; }
+.barra button { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--v1); font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; }
+.barra button.ativo { background: var(--v1); color: #fff; border-color: var(--v1); }
+.barra .direita { margin-left: auto; }
+#estado { padding: 60px; text-align: center; color: var(--bege); }
+iframe { flex: 1; width: 100%; border: 0; display: none; min-height: calc(100vh - 120px); background: #eef1ef; }
+@media (max-width: 600px) { header, .barra { padding: 12px 16px; } .barra .direita { margin-left: 0; } }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>POPs e Manuais</h1><p>Uso interno · Cavalcante Pinheiro Advocacia</p></div>
+  <a href="/dashboard.html" class="hd-back">← Dashboard</a>
+</header>
+<div class="barra">
+  <button data-doc="pops" onclick="abrir('pops')">Caderno de POPs</button>
+  <button data-doc="manual-gestora" onclick="abrir('manual-gestora')">Manual da Gestora de Carteira</button>
+  <button class="direita" onclick="imprimir()">Imprimir ou salvar em PDF</button>
+</div>
+<div id="estado">Carregando...</div>
+<iframe id="doc" title="Documento"></iframe>
+<script>
+async function abrir(nome) {
+  document.querySelectorAll('.barra button[data-doc]').forEach(b => b.classList.toggle('ativo', b.dataset.doc === nome));
+  const estado = document.getElementById('estado'), fr = document.getElementById('doc');
+  estado.style.display = 'block'; estado.textContent = 'Carregando...'; fr.style.display = 'none';
+  try {
+    const u = JSON.parse(sessionStorage.getItem('cp_user') || '{}');
+    const r = await fetch('/api/docs?nome=' + encodeURIComponent(nome), { headers: { 'x-session-token': u.session_token || '' } });
+    if (r.status === 401) { location.href = '/login.html'; return; }
+    if (!r.ok) throw new Error('falha ' + r.status);
+    fr.srcdoc = await r.text();
+    fr.style.display = 'block'; estado.style.display = 'none';
+    history.replaceState(null, '', '?doc=' + nome);
+  } catch (e) {
+    estado.textContent = 'Não foi possível abrir o documento. Atualize a página e tente de novo.';
+  }
+}
+function imprimir() { const fr = document.getElementById('doc'); if (fr.contentWindow) fr.contentWindow.print(); }
+abrir(new URLSearchParams(location.search).get('doc') === 'manual-gestora' ? 'manual-gestora' : 'pops');
+</script>
+</body>
+</html>

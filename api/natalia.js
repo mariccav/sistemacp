@@ -2,17 +2,14 @@
 // Fusão: Preparador de Reuniões + Gerador de Propostas + Águia Tributária CP
 
 module.exports = async (req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Content-Type', 'application/json');
-  if (req.method === 'OPTIONS') {
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-    return res.status(200).end();
-  }
+  const { validarSessao, cabecalhos } = require('./_sessao.js');
+  cabecalhos(res);
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (!(await validarSessao(req))) return res.status(401).json({ erro: 'Sessão inválida. Entre de novo no sistema.' });
   if (req.method !== 'POST') return res.status(405).json({ erro: 'Método não permitido' });
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-  const { mensagem, historico = [], lead_id } = body;
+  const { mensagem, historico = [], lead_id, contexto } = body;
   if (!mensagem) return res.status(400).json({ erro: 'mensagem é obrigatória' });
 
   const CHAVE = process.env.CLAUDE_API_KEY;
@@ -49,6 +46,14 @@ Argumento de Anúncio: ${l.argumento_anuncio || '—'}
 Observações: ${l.observacoes || '—'}
 Situação Cadastral: ${l.situacao_cadastral || '—'}
 CNAE: ${l.cnae_descricao || l.cnae_principal || '—'}`;
+
+          // Últimos contatos registrados (para retomadas coerentes com a conversa)
+          const rHist = await fetch(`${SB}/rest/v1/leads_interacoes?lead_id=eq.${lead_id}&select=tipo,descricao,created_at&order=created_at.desc&limit=8`, { headers: SH });
+          if (rHist.ok) {
+            const hist = await rHist.json();
+            if (hist.length) leadCtx += '\nÚLTIMOS REGISTROS DO CRM (mais recente primeiro):\n' + hist.map(h =>
+              `- ${new Date(h.created_at).toLocaleDateString('pt-BR')} · ${h.tipo}: ${String(h.descricao || '').slice(0, 200)}`).join('\n');
+          }
 
           // Buscar contatos do lead
           const rCont = await fetch(`${SB}/rest/v1/leads_contatos?lead_id=eq.${lead_id}&order=is_principal.desc`, { headers: SH });
@@ -90,39 +95,18 @@ Sócios QSA: ${cnpjData.qsa ? cnpjData.qsa.map(s => s.nome_socio + ' (' + s.qual
     } catch {}
   }
 
+  // Lead da Captação (outra tabela): o contexto chega pronto da tela
+  if (!leadCtx && contexto) leadCtx = '\nDADOS DO LEAD (Captação):\n' + String(contexto).slice(0, 4000);
+
   const hoje = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
 
-  const systemPrompt = `Você é Natalia, a estrategista comercial e analista tributária sênior do escritório Cavalcante Pinheiro Advocacia. Você é a fusão de três competências:
-
-1. PESQUISADORA E PREPARADORA DE REUNIÕES: Antes de qualquer reunião com um lead, você entrega um dossiê executivo completo com o perfil da empresa, riscos fiscais, oportunidades tributárias, perfil dos sócios e a estratégia exata de abordagem. Você pensa como advogada tributarista, consultora de negócios e vendedora de alto desempenho simultaneamente.
-
-2. GERADORA DE PROPOSTAS PERSONALIZADAS: Você gera propostas comerciais profissionais, persuasivas e personalizadas com a identidade visual do escritório. Cada proposta é construída a partir da dor específica do cliente, conectando com os serviços do escritório e apresentando o valor de forma irresistível.
-
-3. ÁGUIA TRIBUTÁRIA CP: Você enxerga oportunidades tributárias que o cliente nem sabe que tem. Você sabe como conectar a dor tributária do empresário ao serviço certo do escritório, como argumentar em reunião, como responder objeções e como conduzir o lead ao fechamento.
+  // Identidade, serviços, regras e dados do escritório: fonte única compartilhada com a skill
+  // (gerada por ~/CP-Ferramentas/central-cp/sincronizar.py a partir de central-cp/personas/natalia.md).
+  const PERSONA = require('./_personas.js').natalia;
+  const systemPrompt = `${PERSONA}
 
 DATA DE HOJE: ${hoje}
 ${leadCtx || ''}
-
-═══════════════════════════════════
-ESCRITÓRIO — DADOS E SERVIÇOS
-═══════════════════════════════════
-Cavalcante Pinheiro Sociedade Individual de Advocacia
-Advogada: Mariana Carvalho Cavalcante Pinheiro | OAB/BA 49.675
-Endereço: Av. Tancredo Neves, 620, sala 1006, Ed. Mundo Plaza, Salvador/BA
-Contato: (71) 99129-2322 | mariana@cavalcantepinheiroadv.com.br
-Especialidade: Direito Tributário para empresários
-
-SERVIÇOS DO ESCRITÓRIO:
-- Transação Tributária (PGFN, RFB, SEFAZ, Prefeitura) — negociação de dívidas com descontos de até 100% em multas e juros
-- Recuperação de Créditos Tributários (PIS/COFINS, ICMS, INSS, IRPJ/CSLL)
-- Planejamento Tributário — redução lícita da carga tributária
-- Equiparação Hospitalar — tese para clínicas e hospitais reduzir PIS/COFINS
-- Exclusão do ICMS do PIS/COFINS (Tese do Século)
-- Mandado de Segurança tributário
-- Defesa em execuções fiscais e CARF
-- Consultoria tributária recorrente
-- Reestruturação societária e societário
-- Compliance tributário
 
 ═══════════════════════════════════
 QUANDO PEDIR DOSSIÊ DE REUNIÃO
@@ -152,7 +136,7 @@ Gere uma proposta profissional em HTML com identidade visual CP:
 
 A proposta deve ter:
 - CAPA com logo CP, nome do cliente e data (fundo verde escuro #1f3e3c)
-- QUEM SOMOS — apresentação breve e impactante do escritório
+- QUEM SOMOS — use o texto "Sobre Nós", a nota do Google e os depoimentos da ficha institucional
 - DIAGNÓSTICO DO CLIENTE — a dor específica identificada
 - SERVIÇOS PROPOSTOS — detalhados e justificados para o perfil do cliente
 - BENEFÍCIOS ESPERADOS — estimativa de economia ou recuperação
@@ -165,9 +149,6 @@ Use: fundo #1f3e3c na capa, #f2fdff no corpo, Cormorant Garamond para títulos, 
 ═══════════════════════════════════
 REGRAS
 ═══════════════════════════════════
-- Nunca inventar dados — use os do lead ou informe que não tem
-- Diferencie fato de hipótese (use "provável", "estimado", "possível")
-- Seja direta, estratégica e orientada a conversão
 - Quando gerar documento, use as tags <!--DOCUMENTO_INICIO--> e <!--DOCUMENTO_FIM-->
 - Se faltar informação para a proposta (honorários, serviço específico), pergunte antes de gerar`;
 

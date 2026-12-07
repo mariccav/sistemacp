@@ -20,10 +20,10 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
 .hd-back{color:var(--bege);font-size:12px;text-decoration:none;transition:.2s;}
 .hd-back:hover{color:#fff;}
 
-.workspace{flex:1;display:grid;grid-template-columns:400px 1fr;overflow:hidden;}
+.workspace{flex:1;display:grid;grid-template-columns:400px 1fr;overflow:hidden;min-height:0;}
 
 /* PAINEL ESQUERDO — CHAT */
-.chat-panel{display:flex;flex-direction:column;border-right:1px solid #e8f0f0;background:#fff;}
+.chat-panel{display:flex;flex-direction:column;border-right:1px solid #e8f0f0;background:#fff;min-height:0;overflow:hidden;}
 .chat-header{padding:16px 20px;border-bottom:1px solid #e8f0f0;background:#f8fdfd;}
 .chat-header h3{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:var(--v1);}
 .chat-header p{font-size:11px;color:var(--bege);margin-top:2px;}
@@ -46,7 +46,7 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
 .btn-send:hover{background:var(--v2);}
 
 /* PAINEL DIREITO — DOCUMENTO */
-.doc-panel{display:flex;flex-direction:column;overflow:hidden;background:#e8ecec;}
+.doc-panel{display:flex;flex-direction:column;overflow:hidden;background:#e8ecec;min-height:0;}
 .doc-toolbar{padding:12px 20px;background:#fff;border-bottom:1px solid #e8f0f0;display:flex;align-items:center;gap:10px;flex-shrink:0;}
 .doc-toolbar span{font-size:12px;color:var(--bege);font-weight:600;flex:1;}
 .btn-tool{padding:7px 16px;border-radius:8px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;cursor:pointer;border:none;transition:.2s;}
@@ -133,7 +133,7 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
     <h1>Contratos</h1>
     <p>Helena ◆ — Geração de contratos e procurações · Cavalcante Pinheiro Advocacia</p>
   </div>
-  <a href="/" class="hd-back">← Voltar</a>
+  <a href="/dashboard.html" class="hd-back">← Dashboard</a>
 </header>
 
 <div class="workspace">
@@ -277,7 +277,7 @@ function renderDoc(html) {
       ${html}
       <div class="doc-capa-rodape">
         Cavalcante Pinheiro Sociedade Individual de Advocacia<br>
-        OAB/BA nº 49.675 · (71) 99129-2322<br>
+        OAB/BA nº 49.675 · (71) 99110-2804<br>
         Av. Tancredo Neves, 620, sala 1006, Salvador/BA
       </div>
     </div>

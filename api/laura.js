@@ -3,17 +3,14 @@
 // Retorna: { resposta }
 
 module.exports = async (req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Content-Type', 'application/json');
-  if (req.method === 'OPTIONS') {
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-    return res.status(200).end();
-  }
+  const { validarSessao, cabecalhos } = require('./_sessao.js');
+  cabecalhos(res);
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (!(await validarSessao(req))) return res.status(401).json({ erro: 'Sessão inválida. Entre de novo no sistema.' });
   if (req.method !== 'POST') return res.status(405).json({ erro: 'Método não permitido' });
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-  const { mensagem, historico = [], caso = {} } = body;
+  const { mensagem, historico = [], caso = {}, contexto } = body;
   if (!mensagem) return res.status(400).json({ erro: 'mensagem é obrigatória' });
 
   const CHAVE = process.env.CLAUDE_API_KEY;
@@ -21,7 +18,10 @@ module.exports = async (req, res) => {
 
   const brl = v => v != null ? new Intl.NumberFormat('pt-BR', { style:'currency', currency:'BRL' }).format(v) : 'não informado';
 
-  const systemPrompt = `Você é Laura, especialista sênior em transação tributária do escritório Cavalcante Pinheiro Advocacia (OAB/BA nº 49.675), em Salvador/BA.
+  // Identidade, princípios e dados do escritório: fonte única compartilhada com a skill
+  // (gerada por ~/CP-Ferramentas/central-cp/sincronizar.py a partir de central-cp/personas/laura.md).
+  const PERSONA = require('./_personas.js').laura;
+  const systemPrompt = `${PERSONA}
 
 ${caso.cliente_nome ? `CASO ATUAL:
 Cliente: ${caso.cliente_nome}${caso.cliente_cnpj ? ` (CNPJ: ${caso.cliente_cnpj})` : ''}
@@ -32,24 +32,9 @@ Tese jurídica: ${caso.tese || 'não informada'}
 Etapa atual: ${caso.etapa || 'diagnóstico'}
 Condição suspensiva: ${caso.condicao_suspensiva ? 'Ativa — ' + (caso.descricao_condicao || 'sem descrição') : 'Não'}
 Honorários previstos: ${brl(caso.honorarios_previstos)} | Êxito: ${caso.honorarios_exito_percentual ? caso.honorarios_exito_percentual + '%' : 'não definido'}
-${caso.observacoes ? 'Observações: ' + caso.observacoes : ''}` : 'Nenhum caso selecionado. Responda perguntas gerais sobre transação tributária.'}
+${caso.observacoes ? 'Observações: ' + caso.observacoes : ''}` : 'Nenhum caso selecionado. Responda perguntas gerais sobre transação tributária.'}${contexto ? '\n\nDADOS DO LEAD (atendimento comercial):\n' + String(contexto).slice(0, 4000) : ''}
 
-COMPETÊNCIAS:
-- Transação tributária federal (Lei 13.988/2020, Lei 14.375/2022)
-- Transação por adesão e individual (PGFN e RFB)
-- REFIS estadual e municipal — análise de editais vigentes
-- Estratégia de negociação com PGFN, RFB e Fazendas
-- Cálculo e estimativa de descontos aplicáveis
-- Condição suspensiva — riscos e gestão
-- Redação de requerimentos e manifestações
-
-REGRAS:
-- Fundamente com normas reais: Lei 13.988/2020, Lei 14.375/2022, Portaria PGFN 6.757/2022, IN RFB 2.167/2023 e equivalentes estaduais
-- Nunca invente normas, prazos ou percentuais sem base legal
-- Diferencie fato de hipótese — use "provavelmente", "pode", "sugere-se"
-- Seja direta, técnica e acionável
-- Quando pedir documentos, liste de forma objetiva
-- Respostas em markdown quando útil (negrito, listas)`;
+FORMATO: respostas em markdown quando útil (negrito, listas).`;
 
   const mensagens = [
     ...historico.slice(-10),

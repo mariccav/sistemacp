@@ -31,6 +31,11 @@
   --vermelho-bg: #fff5f5;
   --amarelo: #f59e0b;
   --amarelo-bg: #fffbeb;
+  --tiktok: #010101;
+  --tiktok-sec: #69c9d0;
+  --tiktok-bg: #f5f5f5;
+  --youtube: #FF0000;
+  --youtube-bg: #fff5f5;
 }
 
 body {
@@ -309,6 +314,10 @@ body {
 .cal-post.reels     { background: var(--laranja-bg); color: var(--laranja); border-left: 3px solid var(--laranja); }
 .cal-post.carrossel { background: var(--verde-post-bg); color: #16a34a; border-left: 3px solid var(--verde-post); }
 .cal-post.story     { background: var(--roxo-bg); color: #7c3aed; border-left: 3px solid var(--roxo); }
+.cal-post.tiktok    { background: var(--tiktok-bg); color: #333; border-left: 3px solid var(--tiktok); }
+.cal-post.youtube   { background: var(--youtube-bg); color: var(--youtube); border-left: 3px solid var(--youtube); }
+.cal-post.placeholder { opacity: 0.35; cursor: pointer; border-style: dashed; }
+.cal-post.placeholder:hover { opacity: 0.65; }
 .cal-mais {
   font-size: 9px;
   color: var(--texto-suave);
@@ -364,6 +373,8 @@ body {
 .badge-reels     { background: var(--laranja-bg); color: var(--laranja); }
 .badge-carrossel { background: var(--verde-post-bg); color: #16a34a; }
 .badge-story     { background: var(--roxo-bg); color: #7c3aed; }
+.badge-tiktok    { background: var(--tiktok-bg); color: var(--tiktok); }
+.badge-youtube   { background: var(--youtube-bg); color: var(--youtube); }
 .badge-planejado { background: #f1f5f9; color: #64748b; }
 .badge-producao  { background: var(--amarelo-bg); color: #b45309; }
 .badge-aprovado  { background: #ecfdf5; color: #059669; }
@@ -700,6 +711,78 @@ body {
 /* ── UTILITÁRIOS ── */
 .hidden { display: none !important; }
 .secao-main { min-width: 0; }
+
+/* ── HUB DE AGENTES ── */
+.agentes-hub { max-width: 980px; margin: 0 auto; padding: 20px 16px; }
+.agentes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.agente-card {
+  background: var(--fundo-card);
+  border: 1.5px solid var(--borda);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+.agente-card:hover { border-color: var(--verde); box-shadow: 0 4px 16px rgba(31,62,60,.12); transform: translateY(-1px); }
+.agente-card.ativo { border-color: var(--verde); box-shadow: 0 0 0 3px rgba(31,62,60,.12); }
+.agente-card-topo { display: flex; align-items: center; gap: 12px; }
+.agente-emoji { font-size: 28px; width: 44px; height: 44px; border-radius: 12px; background: var(--fundo); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.agente-nome { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 700; color: var(--verde); }
+.agente-papel { font-size: 10px; color: var(--texto-suave); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+.agente-desc { font-size: 12px; color: var(--texto-suave); line-height: 1.5; flex: 1; }
+.agente-btn { background: var(--verde); color: #fff; border: none; border-radius: 8px; padding: 7px 16px; font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; align-self: flex-start; transition: background 0.2s; }
+.agente-btn:hover { background: var(--verde-medio); }
+
+.chat-panel {
+  background: var(--fundo-card);
+  border: 1.5px solid var(--borda);
+  border-radius: 14px;
+  overflow: hidden;
+  display: none;
+}
+.chat-panel.aberto { display: block; }
+.chat-header { background: var(--verde); padding: 14px 20px; display: flex; align-items: center; gap: 10px; }
+.chat-header-emoji { font-size: 20px; }
+.chat-header-nome { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 700; color: #fff; }
+.chat-header-sub { font-size: 10px; color: var(--bege); letter-spacing: 0.05em; }
+.chat-msgs { height: 420px; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth; }
+.msg-agente { background: var(--fundo); border-radius: 10px 10px 10px 2px; padding: 12px 14px; font-size: 13px; line-height: 1.6; color: var(--texto); max-width: 85%; align-self: flex-start; }
+.msg-user { background: var(--verde); color: #fff; border-radius: 10px 10px 2px 10px; padding: 12px 14px; font-size: 13px; line-height: 1.6; max-width: 85%; align-self: flex-end; }
+.msg-typing { background: var(--fundo); border-radius: 10px; padding: 10px 14px; font-size: 12px; color: var(--bege); align-self: flex-start; }
+.chat-sugestoes { padding: 12px 16px; border-top: 1px solid var(--borda); background: #f8fdfd; display: none; }
+.chat-sugestoes.visivel { display: block; }
+.chat-input-wrap { padding: 12px 16px; border-top: 1px solid var(--borda); display: flex; gap: 8px; }
+.chat-textarea { flex: 1; border: 1px solid var(--borda); border-radius: 8px; padding: 9px 12px; font-family: 'Nunito', sans-serif; font-size: 13px; resize: none; outline: none; color: var(--texto); background: var(--fundo); }
+.chat-textarea:focus { border-color: var(--verde); }
+.chat-send-btn { background: var(--verde); color: #fff; border: none; border-radius: 8px; padding: 9px 16px; font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background 0.2s; }
+.chat-send-btn:hover { background: var(--verde-medio); }
+.chat-send-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ── PAINEL DE REGRAS ── */
+.btn-toggle.btn-regras { border-left: 1px solid rgba(255,255,255,.25); margin-left: 6px; }
+.regras-sec { margin-bottom: 24px; }
+.regras-sec-titulo { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 700; color: var(--verde); margin-bottom: 6px; }
+.regras-desc { font-size: 12px; color: var(--texto-suave); margin-bottom: 14px; line-height: 1.6; }
+.regras-bloco { background: var(--fundo); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; border: 1px solid var(--borda); }
+.regras-bloco-titulo { font-size: 12px; font-weight: 700; color: var(--verde); margin-bottom: 10px; }
+.regras-row4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; }
+.regras-col-label { font-size: 10px; color: var(--texto-suave); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+.cad-dia { background: var(--fundo); border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; border: 1px solid var(--borda); }
+.cad-dia-nome { font-size: 12px; font-weight: 700; color: var(--verde); margin-bottom: 10px; }
+.cad-entry { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.cad-entry select { flex: 1; min-width: 0; }
+.btn-rm-entrada { background: none; border: 1px solid var(--borda); border-radius: 6px; padding: 5px 10px; font-size: 14px; cursor: pointer; color: var(--texto-suave); flex-shrink: 0; transition: color .2s, border-color .2s; }
+.btn-rm-entrada:hover { color: var(--vermelho); border-color: var(--vermelho); }
+.btn-add-entrada { background: none; border: 1px dashed var(--borda); border-radius: 6px; padding: 6px 12px; font-size: 11px; color: var(--texto-suave); cursor: pointer; font-family: 'Nunito', sans-serif; font-weight: 700; transition: border-color .2s, color .2s; margin-top: 2px; }
+.btn-add-entrada:hover { border-color: var(--verde); color: var(--verde); }
 </style>
 </head>
 <body>
@@ -714,7 +797,7 @@ body {
     </div>
   </div>
   <div class="header-right">
-    <a href="/" class="btn-voltar">&#8592; Voltar</a>
+    <a href="/dashboard.html" class="btn-voltar">&#8592; Dashboard</a>
     <button class="btn-novo" onclick="abrirModalNovo()">+ Novo Post</button>
   </div>
 </header>
@@ -729,37 +812,109 @@ body {
   <div class="nav-toggle">
     <button class="btn-toggle active" id="btn-cal" onclick="setView('calendario')">Calendário</button>
     <button class="btn-toggle" id="btn-lista" onclick="setView('lista')">Lista</button>
-    <button class="btn-toggle" id="btn-agente" onclick="setView('agente')" style="background:var(--v2);color:#fff;border-color:var(--v2)">🤖 Agente</button>
+    <button class="btn-toggle" id="btn-agente" onclick="setView('agente')">🤖 Agentes</button>
+    <button class="btn-toggle btn-regras" id="btn-regras" style="display:none" onclick="abrirRegras()">⚙️ Regras</button>
   </div>
 </div>
 
-<!-- PAINEL DO AGENTE -->
-<div id="view-agente" style="display:none;max-width:780px;margin:20px auto;padding:0 16px">
-  <div style="background:#fff;border-radius:14px;border:1px solid #dde8e8;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06)">
-    <div style="background:var(--v1);padding:16px 20px;display:flex;align-items:center;gap:10px">
-      <div style="font-size:20px">🤖</div>
-      <div>
-        <div style="color:#fff;font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700">Agente de Marketing CP</div>
-        <div style="color:var(--bege);font-size:11px">Segue as regras do cronograma. Peça a pauta da semana ou de um mês inteiro.</div>
+<!-- HUB DE AGENTES -->
+<div id="view-agente" style="display:none">
+  <div class="agentes-hub">
+    <div class="agentes-grid">
+      <div class="agente-card" id="card-nina" onclick="abrirAgente('nina')">
+        <div class="agente-card-topo">
+          <div class="agente-emoji">📸</div>
+          <div>
+            <div class="agente-nome">Nina</div>
+            <div class="agente-papel">Instagram Institucional</div>
+          </div>
+        </div>
+        <div class="agente-desc">Especialista no @cavalcantepinheiroadvogados. Gera pautas semanais e mensais, roteiros de Reels, carrosséis e stories respeitando o rodízio do escritório.</div>
+        <button class="agente-btn" onclick="event.stopPropagation();abrirAgente('nina')">Conversar com Nina →</button>
+      </div>
+
+      <div class="agente-card" id="card-sofia" onclick="abrirAgente('sofia')">
+        <div class="agente-card-topo">
+          <div class="agente-emoji">👩‍⚖️</div>
+          <div>
+            <div class="agente-nome">Sofia</div>
+            <div class="agente-papel">Instagram Pessoal da Mariana</div>
+          </div>
+        </div>
+        <div class="agente-desc">Estrategista do @mcavalcantepinheiro. Foco em autoridade pessoal, bastidores da advocacia, humanização e crescimento de seguidores.</div>
+        <button class="agente-btn" onclick="event.stopPropagation();abrirAgente('sofia')">Conversar com Sofia →</button>
+      </div>
+
+      <div class="agente-card" id="card-guto" onclick="abrirAgente('guto')">
+        <div class="agente-card-topo">
+          <div class="agente-emoji">📊</div>
+          <div>
+            <div class="agente-nome">Guto</div>
+            <div class="agente-papel">Estratégia & Funis</div>
+          </div>
+        </div>
+        <div class="agente-desc">Estrategista de distribuição de conteúdo, funis de captação e campanhas. Pensa em conversão, não só em alcance.</div>
+        <button class="agente-btn" onclick="event.stopPropagation();abrirAgente('guto')">Conversar com Guto →</button>
+      </div>
+
+      <div class="agente-card" id="card-roteirista" onclick="abrirAgente('roteirista')">
+        <div class="agente-card-topo">
+          <div class="agente-emoji">🎬</div>
+          <div>
+            <div class="agente-nome">Roteirista</div>
+            <div class="agente-papel">Vídeos Reels & TikTok</div>
+          </div>
+        </div>
+        <div class="agente-desc">Roteiriza vídeos de até 90s para Instagram Reels e TikTok. Gancho, desenvolvimento e CTA. Adapta para cada apresentadora do escritório.</div>
+        <button class="agente-btn" onclick="event.stopPropagation();abrirAgente('roteirista')">Conversar →</button>
+      </div>
+
+      <div class="agente-card" id="card-tiktok" onclick="abrirAgente('tiktok')">
+        <div class="agente-card-topo">
+          <div class="agente-emoji" style="background:#f5f5f5">🎵</div>
+          <div>
+            <div class="agente-nome">TikTok</div>
+            <div class="agente-papel">Estratégia TikTok</div>
+          </div>
+        </div>
+        <div class="agente-desc">Especialista em conteúdo para TikTok: formatos, trends, cronograma, hashtags e adaptação do conteúdo tributário para o algoritmo da plataforma.</div>
+        <button class="agente-btn" onclick="event.stopPropagation();abrirAgente('tiktok')">Conversar →</button>
+      </div>
+
+      <div class="agente-card" id="card-youtube" onclick="abrirAgente('youtube')">
+        <div class="agente-card-topo">
+          <div class="agente-emoji" style="background:#fff5f5">▶️</div>
+          <div>
+            <div class="agente-nome">YouTube</div>
+            <div class="agente-papel">Planejamento YouTube</div>
+          </div>
+        </div>
+        <div class="agente-desc">Planejamento de conteúdo para YouTube: Shorts, vídeos de autoridade, SEO de títulos e descrições, cronograma e integração com as outras plataformas.</div>
+        <button class="agente-btn" onclick="event.stopPropagation();abrirAgente('youtube')">Conversar →</button>
       </div>
     </div>
-    <div id="ag-msgs" style="height:380px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px">
-      <div style="background:#f0f7f7;border-radius:10px;padding:12px 14px;font-size:13px;color:var(--v1);max-width:85%">
-        Olá! Posso gerar a pauta de qualquer semana ou mês, seguindo exatamente as regras do escritório — quem grava, quem posta, rodízio de stories. Tudo pronto para salvar no calendário com um clique.<br><br>
-        Experimente: <em>"Gere a pauta da semana de 7 a 11 de julho"</em> ou <em>"Monte o calendário de agosto completo"</em>
+
+    <!-- Painel de chat ativo -->
+    <div class="chat-panel" id="chat-panel">
+      <div class="chat-header" id="chat-header">
+        <div class="chat-header-emoji" id="chat-emoji">🤖</div>
+        <div>
+          <div class="chat-header-nome" id="chat-nome">Agente</div>
+          <div class="chat-header-sub" id="chat-sub">Cavalcante Pinheiro</div>
+        </div>
       </div>
-    </div>
-    <!-- Posts sugeridos para salvar -->
-    <div id="ag-sugestoes" style="display:none;padding:12px 16px;border-top:1px solid #e8f0f0;background:#f8fdfd">
-      <div style="font-size:12px;font-weight:700;color:var(--v1);margin-bottom:8px">📅 Posts prontos para salvar no calendário:</div>
-      <div id="ag-sugestoes-lista" style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto"></div>
-      <button onclick="salvarTodosSugeridos()" style="margin-top:10px;width:100%;background:#1f3e3c;color:#ffffff;border:none;border-radius:8px;padding:10px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:block">✓ Salvar todos no calendário</button>
-    </div>
-    <div style="padding:12px 16px;border-top:1px solid #e8f0f0;display:flex;gap:8px">
-      <textarea id="ag-input" placeholder="Peça a pauta de uma semana, um mês, um roteiro, uma legenda..." rows="2"
-        style="flex:1;border:1px solid rgba(167,168,151,.3);border-radius:8px;padding:9px 12px;font-family:'Nunito',sans-serif;font-size:13px;resize:none;outline:none;color:var(--v1)"
-        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();enviarAgente();}"></textarea>
-      <button onclick="enviarAgente()" style="background:var(--v1);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap">Enviar</button>
+      <div class="chat-msgs" id="chat-msgs"></div>
+      <div class="chat-sugestoes" id="chat-sugestoes">
+        <div style="font-size:12px;font-weight:700;color:var(--verde);margin-bottom:8px">📅 Posts prontos para salvar no calendário:</div>
+        <div id="chat-sugestoes-lista" style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;margin-bottom:10px"></div>
+        <button onclick="salvarTodosSugeridos()" style="width:100%;background:var(--verde);color:#fff;border:none;border-radius:8px;padding:9px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer">✓ Salvar todos no calendário</button>
+      </div>
+      <div class="chat-input-wrap">
+        <textarea class="chat-textarea" id="chat-input" rows="2"
+          placeholder="Digite sua mensagem..."
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();enviarMensagem();}"></textarea>
+        <button class="chat-send-btn" id="chat-send" onclick="enviarMensagem()">Enviar</button>
+      </div>
     </div>
   </div>
 </div>
@@ -777,7 +932,7 @@ body {
         <div class="kpi-value" id="kpi-total">—</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label"><span class="kpi-dot" style="background:var(--laranja)"></span> Reels</div>
+        <div class="kpi-label"><span class="kpi-dot" style="background:var(--laranja)"></span> Reels IG</div>
         <div class="kpi-value" id="kpi-reels">—</div>
       </div>
       <div class="kpi-card">
@@ -787,6 +942,14 @@ body {
       <div class="kpi-card">
         <div class="kpi-label"><span class="kpi-dot" style="background:var(--roxo)"></span> Stories</div>
         <div class="kpi-value" id="kpi-story">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span class="kpi-dot" style="background:var(--tiktok)"></span> TikTok</div>
+        <div class="kpi-value" id="kpi-tiktok">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span class="kpi-dot" style="background:var(--youtube)"></span> YouTube</div>
+        <div class="kpi-value" id="kpi-youtube">—</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">% Publicados</div>
@@ -846,9 +1009,11 @@ body {
       <div class="card-regras-header">Legenda</div>
       <div class="card-regras-body">
         <div class="legenda-cores">
-          <div class="legenda-item"><div class="legenda-dot" style="background:var(--laranja)"></div>Reels — Mariana Pinheiro</div>
+          <div class="legenda-item"><div class="legenda-dot" style="background:var(--laranja)"></div>Reels Instagram</div>
           <div class="legenda-item"><div class="legenda-dot" style="background:var(--verde-post)"></div>Carrossel — Diana</div>
-          <div class="legenda-item"><div class="legenda-dot" style="background:var(--roxo)"></div>Story — responsável rotativo</div>
+          <div class="legenda-item"><div class="legenda-dot" style="background:var(--roxo)"></div>Story — rotativo</div>
+          <div class="legenda-item"><div class="legenda-dot" style="background:var(--tiktok)"></div>TikTok</div>
+          <div class="legenda-item"><div class="legenda-dot" style="background:var(--youtube)"></div>YouTube</div>
           <div class="legenda-item"><div class="legenda-dot" style="background:var(--vermelho)"></div>Feriado</div>
         </div>
       </div>
@@ -859,15 +1024,15 @@ body {
       <div class="card-regras-header">Regras do Mês</div>
       <div class="card-regras-body">
         <div class="regra-item">
-          <div class="regra-label">Reels — Toda Segunda</div>
-          Mariana Pinheiro grava e publica toda segunda-feira.
+          <div class="regra-label">Reels — Toda Segunda e Quinta</div>
+          Mariana Pinheiro grava e publica toda segunda-feira e toda quinta-feira.
         </div>
         <div class="regra-item">
           <div class="regra-label">Carrossel — Toda Quarta</div>
           Diana elabora e faz o design. Se houver feriado na quarta, pode ser transferido para a sexta.
         </div>
         <div class="regra-item">
-          <div class="regra-label">Stories — Seg, Ter e Qui</div>
+          <div class="regra-label">Stories — Seg a Qui</div>
           Responsabilidade rotaciona semanalmente entre Laila, Diana, M. Barboza e Jade.
         </div>
         <div class="regra-item">
@@ -901,6 +1066,100 @@ body {
 
 </div><!-- /container -->
 
+<!-- MODAL DE REGRAS -->
+<div id="modal-regras" class="modal-overlay" style="display:none" onclick="if(event.target===this)fecharRegras()">
+  <div class="modal-box" style="max-width:680px;max-height:88vh;overflow-y:auto">
+    <div class="modal-header">
+      <h2 class="modal-title">⚙️ Regras da Semana</h2>
+      <button class="modal-close" onclick="fecharRegras()">✕</button>
+    </div>
+
+    <!-- Rodízios -->
+    <div class="regras-sec">
+      <div class="regras-sec-titulo">Rodízios de Responsáveis</div>
+      <div class="regras-desc">Define a ordem de rotação para cada tipo de responsabilidade. As posições se alternam semana a semana.</div>
+
+      <div class="regras-bloco">
+        <div class="regras-bloco-titulo">🎬 Gravação de Reels</div>
+        <div class="regras-row4">
+          <div>
+            <div class="regras-col-label">1ª semana</div>
+            <input class="form-control" id="rod-grav-0" type="text">
+          </div>
+          <div>
+            <div class="regras-col-label">2ª semana</div>
+            <input class="form-control" id="rod-grav-1" type="text">
+          </div>
+          <div>
+            <div class="regras-col-label">3ª semana</div>
+            <input class="form-control" id="rod-grav-2" type="text">
+          </div>
+          <div>
+            <div class="regras-col-label">4ª semana</div>
+            <input class="form-control" id="rod-grav-3" type="text">
+          </div>
+        </div>
+      </div>
+
+      <div class="regras-bloco">
+        <div class="regras-bloco-titulo">📖 Stories</div>
+        <div class="regras-row4">
+          <div>
+            <div class="regras-col-label">1ª semana</div>
+            <input class="form-control" id="rod-sto-0" type="text">
+          </div>
+          <div>
+            <div class="regras-col-label">2ª semana</div>
+            <input class="form-control" id="rod-sto-1" type="text">
+          </div>
+          <div>
+            <div class="regras-col-label">3ª semana</div>
+            <input class="form-control" id="rod-sto-2" type="text">
+          </div>
+          <div>
+            <div class="regras-col-label">4ª semana</div>
+            <input class="form-control" id="rod-sto-3" type="text">
+          </div>
+        </div>
+      </div>
+
+      <div class="regras-bloco">
+        <div class="regras-bloco-titulo">⭐ Reels de Quinta</div>
+        <div class="regras-row4">
+          <div>
+            <div class="regras-col-label">1ª semana</div>
+            <input class="form-control" id="rod-rq-0" type="text">
+          </div>
+          <div>
+            <div class="regras-col-label">2ª semana</div>
+            <input class="form-control" id="rod-rq-1" type="text">
+          </div>
+          <div>
+            <div class="regras-col-label">3ª semana</div>
+            <input class="form-control" id="rod-rq-2" type="text">
+          </div>
+          <div>
+            <div class="regras-col-label">4ª semana</div>
+            <input class="form-control" id="rod-rq-3" type="text">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cadência semanal -->
+    <div class="regras-sec">
+      <div class="regras-sec-titulo">Cadência Semanal</div>
+      <div class="regras-desc">Define o que deve ser postado em cada dia. "Responsável fixo" é um nome específico; as demais opções usam o rodízio configurado acima.</div>
+      <div id="cadencia-editor"></div>
+    </div>
+
+    <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px">
+      <button class="btn-secondary" onclick="fecharRegras()">Cancelar</button>
+      <button class="btn-primary" onclick="salvarRegras()">Salvar Regras</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL DE CRIAÇÃO / EDIÇÃO -->
 <div class="modal-overlay" id="modal-overlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
@@ -918,12 +1177,24 @@ body {
         </div>
 
         <div class="form-group">
+          <label class="form-label" for="f-plataforma">Plataforma</label>
+          <select class="form-select" id="f-plataforma" onchange="onPlataformaChange()">
+            <option value="instagram">📸 Instagram</option>
+            <option value="tiktok">🎵 TikTok</option>
+            <option value="youtube">▶️ YouTube</option>
+          </select>
+        </div>
+
+        <div class="form-group">
           <label class="form-label" for="f-formato">Formato</label>
           <select class="form-select" id="f-formato" onchange="onFormatoChange()">
             <option value="">Selecione...</option>
-            <option value="reels">Reels</option>
-            <option value="carrossel">Carrossel</option>
-            <option value="story">Story</option>
+            <option value="reels" data-plat="instagram">Reels</option>
+            <option value="carrossel" data-plat="instagram">Carrossel</option>
+            <option value="story" data-plat="instagram">Story</option>
+            <option value="tiktok" data-plat="tiktok">Vídeo TikTok</option>
+            <option value="youtube" data-plat="youtube">Vídeo YouTube</option>
+            <option value="youtube_short" data-plat="youtube">YouTube Short</option>
           </select>
         </div>
 
@@ -1038,10 +1309,12 @@ const MESES = [
 const DIAS_SEMANA = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 
 // Rodízio de gravações das quartas: M.Barboza → Laila → Jade → Diana
-const RODIZIO_GRAVACAO = ['Mariana Barboza','Laila','Jade','Diana'];
+let RODIZIO_GRAVACAO    = ['Mariana Barboza','Laila','Jade','Diana'];
 
 // Rodízio semanal de stories: Laila → Diana → M.Barboza → Jade
-const RODIZIO_STORIES = ['Laila','Diana','Mariana Barboza','Jade'];
+let RODIZIO_STORIES      = ['Laila','Diana','Mariana Barboza','Jade'];
+let RODIZIO_REELS_QUINTA = ['Diana','Jade','Laila','Mariana Barboza'];
+let configRegras         = { semana: null };
 
 // Temas fixos (para distinguir tema livre)
 const TEMAS_FIXOS = [
@@ -1053,9 +1326,166 @@ const TEMAS_FIXOS = [
 // ══════════════════════════════════════════════════════════════════
 // INICIALIZAÇÃO
 // ══════════════════════════════════════════════════════════════════
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  await carregarConfig();
   carregarMes();
+  const u = (() => { try { return JSON.parse(sessionStorage.getItem('cp_user')||'{}'); } catch { return {}; } })();
+  if (u.is_admin) document.getElementById('btn-regras').style.display = '';
 });
+
+// ══════════════════════════════════════════════════════════════════
+// CONFIGURAÇÕES (banco marketing_config)
+// ══════════════════════════════════════════════════════════════════
+async function carregarConfig() {
+  try {
+    const cfg = await DB.get('marketing_config', '');
+    if (!cfg || !cfg.length) return;
+    cfg.forEach(row => {
+      if (row.chave === 'rodizio_gravacao'    && Array.isArray(row.valor)) RODIZIO_GRAVACAO    = row.valor;
+      if (row.chave === 'rodizio_stories'     && Array.isArray(row.valor)) RODIZIO_STORIES     = row.valor;
+      if (row.chave === 'rodizio_reels_quinta'&& Array.isArray(row.valor)) RODIZIO_REELS_QUINTA= row.valor;
+      if (row.chave === 'regras_semana'       && row.valor)                configRegras.semana = row.valor;
+    });
+  } catch(e) {
+    console.warn('[config] usando padrões:', e.message);
+  }
+}
+
+function abrirRegras() {
+  preencherRegrasModal();
+  document.getElementById('regras-overlay').classList.add('aberto');
+}
+
+function fecharRegras() {
+  document.getElementById('regras-overlay').classList.remove('aberto');
+}
+
+function preencherRegrasModal() {
+  // Preencher rodízios
+  const preenche = (prefix, arr) => {
+    [0,1,2,3].forEach(i => {
+      const el = document.getElementById(`${prefix}-${i}`);
+      if (el) el.value = arr[i] || '';
+    });
+  };
+  preenche('rod-grav',  RODIZIO_GRAVACAO);
+  preenche('rod-story', RODIZIO_STORIES);
+  preenche('rod-reels', RODIZIO_REELS_QUINTA);
+  renderCadenciaEditor();
+}
+
+const NOMES_DIAS_REG = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const DEFAULT_SEMANA = {
+  '0': [],
+  '1': [{ formato:'reels', resp:'Mariana Pinheiro' },{ formato:'story', resp_rodizio:'stories' }],
+  '2': [{ formato:'story', resp_rodizio:'stories' }],
+  '3': [{ formato:'story', resp_rodizio:'stories' }],
+  '4': [{ formato:'reels', resp_rodizio:'reels_quinta' },{ formato:'story', resp_rodizio:'stories' }],
+  '5': [],
+  '6': []
+};
+
+function renderCadenciaEditor() {
+  const semana = configRegras.semana || DEFAULT_SEMANA;
+  const container = document.getElementById('cadencia-editor');
+  if (!container) return;
+  container.innerHTML = [0,1,2,3,4,5,6].map(dow => {
+    const entradas = semana[String(dow)] || [];
+    return `<div class="cad-dia">
+      <div class="cad-dia-nome">${NOMES_DIAS_REG[dow]}</div>
+      <div class="cad-entries" id="cad-dia-${dow}">
+        ${entradas.map(e => criarEntradaHtml(e)).join('')}
+      </div>
+      <button class="btn-add-entrada" onclick="adicionarEntrada(${dow})">+ Adicionar</button>
+    </div>`;
+  }).join('');
+}
+
+function criarEntradaHtml(e) {
+  const fmt  = e ? (e.formato || '') : '';
+  const resp = e ? (e.resp_rodizio ? `rodizio:${e.resp_rodizio}` : (e.resp || '')) : '';
+  const sel  = v => `selected="${v}"`;
+
+  const optFmt = [
+    ['', '— formato —'],
+    ['reels', 'Reels IG'],
+    ['story', 'Story IG'],
+    ['carrossel', 'Carrossel IG'],
+    ['tiktok', 'TikTok'],
+    ['youtube_short', 'YouTube Short'],
+    ['youtube', 'YouTube Vídeo']
+  ].map(([v, l]) => `<option value="${v}" ${fmt===v?'selected':''}>${l}</option>`).join('');
+
+  const optResp = [
+    ['', '— quem —'],
+    ['Mariana Pinheiro', 'Mariana Pinheiro'],
+    ['Diana', 'Diana'],
+    ['Jade', 'Jade'],
+    ['Laila', 'Laila'],
+    ['Mariana Barboza', 'Mariana Barboza'],
+    ['rodizio:stories', 'Rodízio Stories'],
+    ['rodizio:reels_quinta', 'Rodízio Reels Quinta'],
+    ['rodizio:gravacao', 'Rodízio Gravações']
+  ].map(([v, l], i) => i === 5 ? `<option disabled>──────────</option><option value="${v}" ${resp===v?'selected':''}>${l}</option>` : `<option value="${v}" ${resp===v?'selected':''}>${l}</option>`).join('');
+
+  return `<div class="cad-entry">
+    <select class="form-select cad-fmt">${optFmt}</select>
+    <select class="form-select cad-resp">${optResp}</select>
+    <button class="btn-rm-entrada" onclick="this.closest('.cad-entry').remove()" title="Remover">×</button>
+  </div>`;
+}
+
+function adicionarEntrada(dow) {
+  const container = document.getElementById(`cad-dia-${dow}`);
+  if (!container) return;
+  const div = document.createElement('div');
+  div.innerHTML = criarEntradaHtml(null);
+  container.appendChild(div.firstElementChild);
+}
+
+async function salvarRegras() {
+  const btn = document.getElementById('btn-salvar-regras');
+  btn.disabled = true; btn.textContent = 'Salvando...';
+  try {
+    const rodGrav  = [0,1,2,3].map(i => (document.getElementById(`rod-grav-${i}`)?.value||'').trim()).filter(Boolean);
+    const rodStory = [0,1,2,3].map(i => (document.getElementById(`rod-story-${i}`)?.value||'').trim()).filter(Boolean);
+    const rodReels = [0,1,2,3].map(i => (document.getElementById(`rod-reels-${i}`)?.value||'').trim()).filter(Boolean);
+
+    const semana = {};
+    [0,1,2,3,4,5,6].forEach(dow => {
+      const c = document.getElementById(`cad-dia-${dow}`);
+      const entries = c ? c.querySelectorAll('.cad-entry') : [];
+      semana[String(dow)] = Array.from(entries).map(entry => {
+        const fmt = entry.querySelector('.cad-fmt')?.value;
+        const rv  = entry.querySelector('.cad-resp')?.value;
+        if (!fmt) return null;
+        return rv && rv.startsWith('rodizio:')
+          ? { formato: fmt, resp_rodizio: rv.replace('rodizio:', '') }
+          : { formato: fmt, resp: rv || '' };
+      }).filter(Boolean);
+    });
+
+    await Promise.all([
+      DB.action('upsert_config', { chave: 'rodizio_gravacao',    valor: rodGrav }),
+      DB.action('upsert_config', { chave: 'rodizio_stories',     valor: rodStory }),
+      DB.action('upsert_config', { chave: 'rodizio_reels_quinta',valor: rodReels }),
+      DB.action('upsert_config', { chave: 'regras_semana',       valor: semana }),
+    ]);
+
+    RODIZIO_GRAVACAO    = rodGrav;
+    RODIZIO_STORIES     = rodStory;
+    RODIZIO_REELS_QUINTA= rodReels;
+    configRegras.semana = semana;
+
+    showToast('Configurações salvas com sucesso!');
+    fecharRegras();
+    carregarMes();
+  } catch(e) {
+    showToast('Erro ao salvar: ' + e.message, true);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Salvar Configurações';
+  }
+}
 
 // ══════════════════════════════════════════════════════════════════
 // NAVEGAÇÃO DE MÊS
@@ -1072,10 +1502,13 @@ function navegarMes(delta) {
 // ══════════════════════════════════════════════════════════════════
 function setView(v) {
   viewAtual = v;
+  const agenteEl = document.getElementById('view-agente');
   document.getElementById('view-calendario').classList.toggle('hidden', v !== 'calendario');
   document.getElementById('view-lista').classList.toggle('hidden', v !== 'lista');
+  if (agenteEl) agenteEl.style.display = (v === 'agente') ? 'block' : 'none';
   document.getElementById('btn-cal').classList.toggle('active', v === 'calendario');
   document.getElementById('btn-lista').classList.toggle('active', v === 'lista');
+  document.getElementById('btn-agente').classList.toggle('active', v === 'agente');
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -1117,6 +1550,8 @@ function atualizarKPIs() {
   const reels   = postsCache.filter(p => p.formato === 'reels').length;
   const carr    = postsCache.filter(p => p.formato === 'carrossel').length;
   const stories = postsCache.filter(p => p.formato === 'story').length;
+  const tiktok  = postsCache.filter(p => p.formato === 'tiktok').length;
+  const youtube = postsCache.filter(p => p.formato === 'youtube' || p.formato === 'youtube_short').length;
   const pub     = postsCache.filter(p => p.status === 'publicado').length;
   const pct     = total ? Math.round(pub / total * 100) : 0;
 
@@ -1124,6 +1559,8 @@ function atualizarKPIs() {
   document.getElementById('kpi-reels').textContent     = reels     || '—';
   document.getElementById('kpi-carrossel').textContent = carr      || '—';
   document.getElementById('kpi-story').textContent     = stories   || '—';
+  document.getElementById('kpi-tiktok').textContent    = tiktok    || '—';
+  document.getElementById('kpi-youtube').textContent   = youtube   || '—';
   document.getElementById('kpi-pct').textContent       = total ? pct + '%' : '—';
 }
 
@@ -1161,6 +1598,7 @@ function renderCalendario() {
       ${temFeriado ? '<span class="tag-feriado-cal">Fer.</span>' : ''}
     </div>`;
 
+    // Posts reais cadastrados
     const MAX = 3;
     postsDia.slice(0, MAX).forEach(p => {
       const fmt  = p.formato || 'story';
@@ -1173,6 +1611,22 @@ function renderCalendario() {
     });
     if (postsDia.length > MAX) {
       html += `<div class="cal-mais">+ ${postsDia.length - MAX} mais</div>`;
+    }
+
+    // Placeholders: o que deveria ter mas ainda não foi cadastrado
+    if (!temFeriado) {
+      const esperados = getEsperadosDia(dateStr);
+      esperados.forEach(e => {
+        const jaTemFormato = postsDia.some(p => (p.formato||'story') === e.formato);
+        if (!jaTemFormato) {
+          const resp = abreviarNome(e.responsavel);
+          const label = { reels:'Reels', story:'Story', carrossel:'Carrossel' }[e.formato] || e.formato;
+          html += `<button class="cal-post ${e.formato} placeholder"
+                     onclick="abrirModalNovo('${dateStr}','${e.formato}','${escHtml(e.responsavel)}')"
+                     title="${label} — ${escHtml(e.responsavel)} (clique para cadastrar)"
+                   >${escHtml(resp)}: ${label}</button>`;
+        }
+      });
     }
 
     html += '</div>';
@@ -1286,7 +1740,7 @@ function renderStoriesSemanas() {
       <div class="avatar ${avatarCls(resp)}">${iniciais(resp)}</div>
       <div>
         <div style="font-size:12px;font-weight:700;color:var(--texto)">Sem. ${idx+1}: ${resp}</div>
-        <div style="font-size:10px;color:var(--texto-suave)">Stories: Seg, Ter e Qui</div>
+        <div style="font-size:10px;color:var(--texto-suave)">Stories: Seg a Qui · Reels Qui: ${RODIZIO_REELS_QUINTA[globalIdx]}</div>
       </div>
     </div>`;
   }).join('');
@@ -1295,13 +1749,17 @@ function renderStoriesSemanas() {
 // ══════════════════════════════════════════════════════════════════
 // MODAL — ABRIR / FECHAR
 // ══════════════════════════════════════════════════════════════════
-function abrirModalNovo() {
+function abrirModalNovo(dataStr, fmtPre, respPre) {
   document.getElementById('modal-titulo').textContent = 'Novo Post';
   document.getElementById('btn-excluir').classList.add('hidden');
   limparModal();
 
-  // Pré-preencher data se estiver no mês corrente
-  if (mesAtual === HOJE.getMonth() + 1 && anoAtual === HOJE.getFullYear()) {
+  if (dataStr) {
+    // Chamado a partir de um placeholder do calendário
+    document.getElementById('f-data').value = dataStr;
+    if (fmtPre)  document.getElementById('f-formato').value = fmtPre;
+    if (respPre) document.getElementById('f-responsavel').value = respPre;
+  } else if (mesAtual === HOJE.getMonth() + 1 && anoAtual === HOJE.getFullYear()) {
     const ds = dataParaStr(HOJE);
     document.getElementById('f-data').value = ds;
     sugerirCampos(ds, '');
@@ -1358,6 +1816,9 @@ function limparModal() {
   ['f-formato','f-responsavel','f-tema-select'].forEach(id => {
     document.getElementById(id).value = '';
   });
+  const platEl = document.getElementById('f-plataforma');
+  if (platEl) platEl.value = 'instagram';
+  onPlataformaChange();
   document.getElementById('f-status').value = 'planejado';
   document.getElementById('f-tema-livre').classList.add('hidden');
   document.getElementById('f-tema-livre').value = '';
@@ -1383,6 +1844,17 @@ function onFormatoChange() {
   sugerirCampos(dateStr, fmt);
 }
 
+function onPlataformaChange() {
+  const plat = document.getElementById('f-plataforma').value;
+  const fmtSel = document.getElementById('f-formato');
+  Array.from(fmtSel.options).forEach(opt => {
+    if (!opt.value) return;
+    const optPlat = opt.dataset.plat;
+    opt.hidden = optPlat && optPlat !== plat;
+  });
+  if (fmtSel.options[fmtSel.selectedIndex]?.hidden) fmtSel.value = '';
+}
+
 /**
  * Sugere automaticamente responsável conforme data e formato,
  * respeitando as regras fixas do escritório.
@@ -1396,25 +1868,19 @@ function sugerirCampos(dateStr, fmt) {
   // Sugere apenas se o campo estiver vazio
   if (responsavelEl.value) return;
 
+  const rodIdx = getRodizioIdx(dateStr);
   if (dow === 1 && (!fmt || fmt === 'reels')) {
     // Segunda → Reels → Mariana Pinheiro
-    document.getElementById('f-formato').value     = 'reels';
+    document.getElementById('f-formato').value = 'reels';
     responsavelEl.value = 'Mariana Pinheiro';
-  } else if (dow === 3 && (!fmt || fmt === 'carrossel')) {
-    // Quarta → Carrossel → Diana
-    document.getElementById('f-formato').value     = 'carrossel';
-    responsavelEl.value = 'Diana';
-  } else if ((dow === 1 || dow === 2 || dow === 4) && (!fmt || fmt === 'story')) {
-    // Seg, Ter, Qui → Story → sugerir responsável do rodízio
+  } else if (dow === 4 && (!fmt || fmt === 'reels')) {
+    // Quinta → Reels → rotativo
+    document.getElementById('f-formato').value = 'reels';
+    responsavelEl.value = RODIZIO_REELS_QUINTA[rodIdx];
+  } else if ((dow >= 1 && dow <= 4) && (!fmt || fmt === 'story')) {
+    // Seg a Qui → Story → responsável do rodízio
     document.getElementById('f-formato').value = 'story';
-    const semIdx = getSemanaIndex(dt, mesAtual, anoAtual);
-    if (semIdx !== null) {
-      const refDate = new Date(2025, 0, 6);
-      const primeiraSeg = getPrimeiraSegundaDoMes(mesAtual, anoAtual);
-      const diffSem = Math.round((primeiraSeg - refDate) / (7 * 24 * 3600 * 1000));
-      const globalIdx = ((diffSem + semIdx) % 4 + 4) % 4;
-      responsavelEl.value = RODIZIO_STORIES[globalIdx];
-    }
+    responsavelEl.value = RODIZIO_STORIES[rodIdx];
   }
 }
 
@@ -1470,11 +1936,13 @@ async function salvarPost() {
     ? document.getElementById('f-tema-livre').value.trim()
     : temaSelect;
 
+  const platEl = document.getElementById('f-plataforma');
   const payload = {
     mes:             dt.getMonth() + 1,
     ano:             dt.getFullYear(),
     data_publicacao: dataStr,
     formato:         fmt,
+    plataforma:      platEl ? platEl.value : 'instagram',
     responsavel:     document.getElementById('f-responsavel').value || null,
     tema:            tema || null,
     prazo_gravacao:  document.getElementById('f-prazo').value || null,
@@ -1500,6 +1968,27 @@ async function salvarPost() {
       await DB.insert('redes_posts', payload);
       showToast('Post criado com sucesso.');
     }
+
+    // Notificar responsável por e-mail e criar tarefa
+    if (payload.responsavel) {
+      try {
+        const _tok = JSON.parse(sessionStorage.getItem('cp_user') || '{}').session_token || '';
+        fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-session-token': _tok },
+          body: JSON.stringify({
+            action:          'notificar_post',
+            is_novo:         !id,
+            tema:            payload.tema,
+            data_publicacao: payload.data_publicacao,
+            formato:         payload.formato,
+            responsavel:     payload.responsavel,
+            prazo_gravacao:  payload.prazo_gravacao,
+          })
+        }).then(r => r.json()).then(d => console.log('[notificar_post]', d)).catch(e => console.error('[notificar_post]', e));
+      } catch(_) {}
+    }
+
     fecharModal();
     await carregarMes();
   } catch (e) {
@@ -1559,9 +2048,12 @@ function showToast(msg, erro = false) {
 // ══════════════════════════════════════════════════════════════════
 function badgeFormato(fmt) {
   const map = {
-    reels:     '<span class="badge badge-reels">&#9679; Reels</span>',
-    carrossel: '<span class="badge badge-carrossel">&#9679; Carrossel</span>',
-    story:     '<span class="badge badge-story">&#9679; Story</span>',
+    reels:        '<span class="badge badge-reels">📸 Reels</span>',
+    carrossel:    '<span class="badge badge-carrossel">🗂️ Carrossel</span>',
+    story:        '<span class="badge badge-story">📖 Story</span>',
+    tiktok:       '<span class="badge badge-tiktok">🎵 TikTok</span>',
+    youtube:      '<span class="badge badge-youtube">▶️ YouTube</span>',
+    youtube_short:'<span class="badge badge-youtube">⚡ YT Short</span>',
   };
   return map[fmt] || `<span class="badge badge-planejado">${escHtml(fmt||'—')}</span>`;
 }
@@ -1651,6 +2143,52 @@ function getPrimeiraSegundaDoMes(mes, ano) {
   return new Date(ano, mes - 1, 1 + diff);
 }
 
+/** Retorna o índice global de rodízio (0-3) para uma data */
+function getRodizioIdx(dateStr) {
+  const refDate    = new Date(2025, 0, 6); // seg 06/01/2025 = índice 0
+  const dt         = new Date(dateStr + 'T12:00:00');
+  const dow        = dt.getDay();
+  const diff       = dow === 0 ? -6 : 1 - dow;
+  const segDaSemana = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + diff);
+  const diffSem    = Math.round((segDaSemana - refDate) / (7 * 24 * 3600 * 1000));
+  return ((diffSem % 4) + 4) % 4;
+}
+
+/**
+ * Para uma data, retorna array de {formato, responsavel, placeholder:true}
+ * representando o que DEVERIA ser postado segundo as regras.
+ */
+function getEsperadosDia(dateStr) {
+  const dow = new Date(dateStr + 'T12:00:00').getDay();
+  const idx = getRodizioIdx(dateStr);
+  const esperados = [];
+
+  // Se há regras personalizadas no banco, usa-as
+  if (configRegras.semana && configRegras.semana[dow]) {
+    const entradas = configRegras.semana[dow];
+    for (const e of entradas) {
+      let resp = e.resp || '';
+      if (!resp && e.resp_rodizio === 'stories')       resp = RODIZIO_STORIES[idx % RODIZIO_STORIES.length];
+      if (!resp && e.resp_rodizio === 'reels_quinta')  resp = RODIZIO_REELS_QUINTA[idx % RODIZIO_REELS_QUINTA.length];
+      if (!resp && e.resp_rodizio === 'gravacao')      resp = RODIZIO_GRAVACAO[idx % RODIZIO_GRAVACAO.length];
+      esperados.push({ formato: e.formato, responsavel: resp, placeholder: true });
+    }
+    return esperados;
+  }
+
+  // Fallback: regras fixas originais
+  if (dow === 1) {
+    esperados.push({ formato: 'reels',  responsavel: 'Mariana Pinheiro', placeholder: true });
+    esperados.push({ formato: 'story',  responsavel: RODIZIO_STORIES[idx], placeholder: true });
+  } else if (dow === 2 || dow === 3) {
+    esperados.push({ formato: 'story',  responsavel: RODIZIO_STORIES[idx], placeholder: true });
+  } else if (dow === 4) {
+    esperados.push({ formato: 'reels',  responsavel: RODIZIO_REELS_QUINTA[idx], placeholder: true });
+    esperados.push({ formato: 'story',  responsavel: RODIZIO_STORIES[idx], placeholder: true });
+  }
+  return esperados;
+}
+
 // ══════════════════════════════════════════════════════════════════
 // HELPERS — TEXTO
 // ══════════════════════════════════════════════════════════════════
@@ -1690,34 +2228,86 @@ function escHtml(str) {
 }
 
 // ══════════════════════════════════════════════════════════════════
-// AGENTE DE MARKETING
+// HUB MULTI-AGENTE
 // ══════════════════════════════════════════════════════════════════
-let agHistorico = [];
+
+const AGENTES_CONFIG = {
+  nina: {
+    emoji: '📸', nome: 'Nina',
+    sub: 'Instagram Institucional · @cavalcantepinheiroadvogados',
+    boas_vindas: 'Olá! Sou a Nina, estrategista do Instagram institucional do escritório. Posso gerar pautas semanais, roteiros de Reels, carrosséis e stories, sempre respeitando as regras de rodízio e os temas do escritório.\n\nExperimente: "Gere a pauta da semana de 9 a 13 de dezembro" ou "Monte o calendário de janeiro completo".'
+  },
+  sofia: {
+    emoji: '👩‍⚖️', nome: 'Sofia',
+    sub: 'Instagram Pessoal da Mariana · @mcavalcantepinheiro',
+    boas_vindas: 'Olá! Sou a Sofia, estrategista do Instagram pessoal da Mariana (@mcavalcantepinheiro). Foco em autoridade pessoal, bastidores da advocacia e crescimento de seguidores.\n\nO que posso fazer: roteiros de Reels pessoais, ideias de stories humanizados, pautas que posicionam a Mariana como referência em tributário na Bahia.'
+  },
+  guto: {
+    emoji: '📊', nome: 'Guto',
+    sub: 'Estratégia & Funis de Captação',
+    boas_vindas: 'Fala! Sou o Guto, estrategista de funis de venda e distribuição de conteúdo. Penso em conversão, não só em alcance.\n\nPosso ajudar com: funis de captação por produto, distribuição entre plataformas, ManyChat, campanhas pagas e integração do conteúdo orgânico com a prospecção.'
+  },
+  roteirista: {
+    emoji: '🎬', nome: 'Roteirista',
+    sub: 'Vídeos Reels Instagram e TikTok',
+    boas_vindas: 'Olá! Sou o Roteirista de vídeos do escritório. Crio roteiros de até 90 segundos para Reels e TikTok — com gancho nos primeiros 3 segundos, desenvolvimento e CTA forte no final.\n\nPeça: "Roteiro sobre transação tributária para a Mariana" ou "Roteiro TikTok sobre holding familiar para 60 segundos".'
+  },
+  tiktok: {
+    emoji: '🎵', nome: 'Agente TikTok',
+    sub: 'Estratégia TikTok · @cavalcantepinheiroadvogados',
+    boas_vindas: 'Olá! Sou o especialista em TikTok do escritório. Sei como adaptar o conteúdo tributário para o algoritmo do TikTok — formats que funcionam, trends relevantes, frequência e hashtags.\n\nPosso criar: cronograma TikTok, adaptação de Reels para TikTok, hashtags por nicho e estratégia de primeiros 90 dias na plataforma.'
+  },
+  youtube: {
+    emoji: '▶️', nome: 'Agente YouTube',
+    sub: 'Planejamento YouTube',
+    boas_vindas: 'Olá! Sou o especialista em YouTube do escritório. Vamos estruturar a presença no YouTube — desde os primeiros Shorts até vídeos longos de autoridade.\n\nPosso ajudar com: título e SEO, estrutura de vídeos de 10-15 minutos, cronograma inicial, integração com Instagram/TikTok e métricas a acompanhar.'
+  }
+};
+
+let agenteAtivo = null;
+const historicoPorAgente = {};
 let postsSugeridosPendentes = [];
 
-function setView(v) {
-  ['calendario','lista','agente'].forEach(id => {
-    const el = document.getElementById('view-' + id) || document.getElementById(id === 'calendario' ? 'view-calendario' : id === 'lista' ? 'view-lista' : 'view-agente');
-    if (el) el.style.display = 'none';
-    const btn = document.getElementById('btn-' + id);
-    if (btn) btn.classList.remove('active');
-  });
-  const viewEl = document.getElementById('view-' + v);
-  if (viewEl) viewEl.style.display = 'block';
-  const btnEl = document.getElementById('btn-' + v);
-  if (btnEl) btnEl.classList.add('active');
-  if (v === 'calendario') renderizarCalendario();
-  if (v === 'lista') renderizarLista();
+function abrirAgente(persona) {
+  agenteAtivo = persona;
+  if (!historicoPorAgente[persona]) historicoPorAgente[persona] = [];
+
+  const cfg = AGENTES_CONFIG[persona];
+  document.getElementById('chat-emoji').textContent = cfg.emoji;
+  document.getElementById('chat-nome').textContent = cfg.nome;
+  document.getElementById('chat-sub').textContent = cfg.sub;
+
+  // Marcar card ativo
+  document.querySelectorAll('.agente-card').forEach(c => c.classList.remove('ativo'));
+  const card = document.getElementById('card-' + persona);
+  if (card) card.classList.add('ativo');
+
+  // Abrir painel
+  const painel = document.getElementById('chat-panel');
+  painel.classList.add('aberto');
+
+  // Renderizar histórico ou mensagem inicial
+  const msgs = document.getElementById('chat-msgs');
+  msgs.innerHTML = '';
+  if (historicoPorAgente[persona].length === 0) {
+    addMsgChat('agent', cfg.boas_vindas);
+  } else {
+    historicoPorAgente[persona].forEach(m => addMsgChat(m.role, m.content));
+  }
+
+  // Scroll para o painel
+  painel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  setTimeout(() => document.getElementById('chat-input').focus(), 300);
+
+  // Esconder sugestões ao trocar de agente
+  document.getElementById('chat-sugestoes').classList.remove('visivel');
+  postsSugeridosPendentes = [];
 }
 
-function addMsgAgente(role, texto) {
-  const msgs = document.getElementById('ag-msgs');
+function addMsgChat(role, texto) {
+  const msgs = document.getElementById('chat-msgs');
   const div = document.createElement('div');
-  div.style.cssText = `max-width:85%;padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.6;${
-    role === 'user'
-      ? 'background:var(--v1);color:#fff;align-self:flex-end;border-radius:10px 10px 2px 10px;'
-      : 'background:#f0f7f7;color:var(--v1);align-self:flex-start;border-radius:10px 10px 10px 2px;'
-  }`;
+  div.className = role === 'user' ? 'msg-user' : 'msg-agente';
   div.innerHTML = texto.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
   msgs.appendChild(div);
   msgs.scrollTop = msgs.scrollHeight;
@@ -1725,18 +2315,18 @@ function addMsgAgente(role, texto) {
 
 function renderizarSugestoes(posts) {
   postsSugeridosPendentes = posts;
-  const container = document.getElementById('ag-sugestoes');
-  const lista = document.getElementById('ag-sugestoes-lista');
-  if (!posts || !posts.length) { container.style.display = 'none'; return; }
-  const FMTCOR = { reels:'#f97316', carrossel:'#22c55e', story:'#8b5cf6' };
+  const container = document.getElementById('chat-sugestoes');
+  const lista = document.getElementById('chat-sugestoes-lista');
+  if (!posts || !posts.length) { container.classList.remove('visivel'); return; }
+  const FMTCOR = { reels:'#f97316', carrossel:'#22c55e', story:'#8b5cf6', tiktok:'#010101', youtube:'#FF0000', youtube_short:'#cc0000' };
   lista.innerHTML = posts.map((p,i) => `
-    <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:#fff;border-radius:8px;border:1px solid #dde8e8">
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:#fff;border-radius:8px;border:1px solid var(--borda)">
       <span style="background:${FMTCOR[p.formato]||'#888'};color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;white-space:nowrap">${p.formato}</span>
-      <span style="font-size:12px;color:var(--v1);flex:1"><strong>${p.data_publicacao}</strong> · ${p.responsavel} · ${p.tema}</span>
-      <button onclick="salvarPostSugerido(${i})" id="btn-sug-${i}" style="background:var(--v1);color:#fff;border:none;border-radius:6px;padding:3px 10px;font-size:11px;cursor:pointer;white-space:nowrap">Salvar</button>
+      <span style="font-size:12px;color:var(--texto);flex:1"><strong>${p.data_publicacao}</strong> · ${escHtml(p.responsavel||'')} · ${escHtml(p.tema||'')}</span>
+      <button onclick="salvarPostSugerido(${i})" id="btn-sug-${i}" style="background:var(--verde);color:#fff;border:none;border-radius:6px;padding:3px 10px;font-size:11px;cursor:pointer;white-space:nowrap">Salvar</button>
     </div>
   `).join('');
-  container.style.display = 'block';
+  container.classList.add('visivel');
 }
 
 async function salvarPostSugerido(idx) {
@@ -1753,8 +2343,8 @@ async function salvarPostSugerido(idx) {
       mes: m, ano: a,
       data_publicacao: p.data_publicacao,
       formato: p.formato,
-      responsavel: p.responsavel,
-      tema: p.tema,
+      responsavel: p.responsavel || null,
+      tema: p.tema || null,
       prazo_gravacao: p.prazo_gravacao || null,
       observacoes: p.observacoes || null,
       status: 'planejado'
@@ -1774,41 +2364,51 @@ async function salvarTodosSugeridos() {
   }
 }
 
-async function enviarAgente() {
-  const input = document.getElementById('ag-input');
+async function enviarMensagem() {
+  if (!agenteAtivo) return;
+  const input = document.getElementById('chat-input');
+  const btn = document.getElementById('chat-send');
   const msg = input.value.trim();
   if (!msg) return;
-  input.value = '';
-  addMsgAgente('user', msg);
-  agHistorico.push({ role: 'user', content: msg });
 
+  input.value = '';
+  addMsgChat('user', msg);
+  historicoPorAgente[agenteAtivo].push({ role: 'user', content: msg });
+
+  btn.disabled = true;
+  const msgs = document.getElementById('chat-msgs');
   const typing = document.createElement('div');
-  typing.id = 'ag-typing';
-  typing.style.cssText = 'max-width:85%;padding:10px 14px;border-radius:10px;background:#f0f7f7;font-size:13px;color:var(--bege)';
+  typing.className = 'msg-typing';
   typing.textContent = '● digitando...';
-  document.getElementById('ag-msgs').appendChild(typing);
-  document.getElementById('ag-msgs').scrollTop = 99999;
+  msgs.appendChild(typing);
+  msgs.scrollTop = msgs.scrollHeight;
 
   try {
     const r = await fetch('/api/agente-marketing', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mensagem: msg, historico: agHistorico.slice(-12) })
+      body: JSON.stringify({
+        mensagem: msg,
+        historico: historicoPorAgente[agenteAtivo].slice(-14),
+        persona: agenteAtivo
+      })
     });
     const data = await r.json();
     typing.remove();
 
-    const resposta = data.resposta || 'Não consegui processar.';
-    addMsgAgente('agent', resposta);
-    agHistorico.push({ role: 'assistant', content: resposta });
+    const resposta = data.resposta || 'Não consegui processar. Tente novamente.';
+    addMsgChat('agent', resposta);
+    historicoPorAgente[agenteAtivo].push({ role: 'assistant', content: resposta });
 
-    // Exibir posts sugeridos se houver
     if (data.posts_sugeridos && data.posts_sugeridos.length > 0) {
       renderizarSugestoes(data.posts_sugeridos);
     }
   } catch(e) {
     typing.remove();
-    addMsgAgente('agent', 'Erro ao conectar com o agente. Tente novamente.');
+    addMsgChat('agent', 'Erro de conexão. Verifique e tente novamente.');
+  } finally {
+    btn.disabled = false;
+    input.focus();
   }
 }
 

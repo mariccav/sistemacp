@@ -40,7 +40,7 @@ html,body{height:100%;font-family:'Nunito',sans-serif;background:var(--fundo);co
 #topbar .user-avatar{width:28px;height:28px;border-radius:50%;background:rgba(167,168,151,.35);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;}
 
 /* ── CONTEÚDO ── */
-#conteudo{flex:1;overflow:hidden;position:relative;}
+#conteudo{flex:1;overflow:hidden;position:relative;min-height:0;}
 
 /* ── VISTA LISTA ── */
 #vista-lista{height:100%;overflow-y:auto;padding:28px 32px;}
@@ -280,6 +280,7 @@ textarea.campo-input{resize:vertical;min-height:70px;}
     <img src="/logo-cp.png" alt="CP">
     <div class="sep"></div>
     <div class="title">Portal Colaborativo</div>
+    <a href="/dashboard.html" style="color:var(--bege,#a7a897);font-size:12px;text-decoration:none;border:1px solid rgba(167,168,151,.3);padding:5px 12px;border-radius:6px;margin-left:auto;white-space:nowrap">← Painel</a>
     <div class="user-info">
       <div class="user-avatar" id="user-avatar">M</div>
       <span id="user-nome">Usuário</span>

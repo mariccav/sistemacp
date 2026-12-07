@@ -273,6 +273,21 @@ body{font-family:'Manrope',sans-serif;background:var(--fundo);color:var(--texto)
 /* Vazio */
 .vazio{text-align:center;padding:28px;font-size:12px;color:var(--texto3);}
 
+/* Atividades (etapas) */
+.et-grupo{margin-bottom:14px;}
+.et-grupo-label{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--texto3);margin:12px 0 6px;}
+.et-item{display:flex;align-items:center;gap:9px;padding:9px 12px;background:var(--card);border:1px solid var(--borda);border-radius:8px;margin-bottom:5px;}
+.et-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.et-pend .et-dot,.et-dot.et-pend{background:var(--texto3);}
+.et-and .et-dot,.et-dot.et-and{background:var(--dourado);}
+.et-done .et-dot,.et-dot.et-done{background:var(--sucesso);}
+.et-nome{font-size:13px;color:var(--texto1);flex:1;}
+.et-nome.riscado{text-decoration:line-through;color:var(--texto3);}
+.et-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;flex-shrink:0;}
+.et-badge.et-pend{background:rgba(169,167,151,.12);color:var(--texto3);}
+.et-badge.et-and{background:rgba(212,170,80,.12);color:var(--dourado);}
+.et-badge.et-done{background:rgba(110,220,176,.12);color:var(--sucesso);}
+
 @media(max-width:480px){
   .kpi-row{gap:6px;}.kpi-n{font-size:22px;}
   .mgrid{grid-template-columns:1fr;}
@@ -336,7 +351,7 @@ body{font-family:'Manrope',sans-serif;background:var(--fundo);color:var(--texto)
   <img src="/logo-cp.png" alt="CP" style="height:32px;filter:brightness(0) invert(1);opacity:.5;">
   <h2>Acesso não encontrado</h2>
   <p id="erro-msg">Este link não é válido. Entre em contato com o escritório.</p>
-  <a href="https://wa.me/5571991292322" style="color:var(--verde);font-size:13px;">Falar com o escritório</a>
+  <a href="https://wa.me/5571991102804" style="color:var(--verde);font-size:13px;">Falar com o escritório</a>
 </div>
 
 <!-- Header -->
@@ -390,7 +405,7 @@ body{font-family:'Manrope',sans-serif;background:var(--fundo);color:var(--texto)
       <img src="/logo-cp.png" alt="CP" class="footer-logo">
       <div class="footer-txt">
         Cavalcante Pinheiro Advocacia · OAB/BA 49.675<br>
-        <a href="tel:+5571991292322" class="footer-a">(71) 99129-2322</a> ·
+        <a href="tel:+5571991102804" class="footer-a">(71) 99110-2804</a> ·
         <a href="mailto:mariana@cavalcantepinheiroadv.com.br" class="footer-a">mariana@cavalcantepinheiroadv.com.br</a>
       </div>
     </div>
@@ -430,7 +445,9 @@ body{font-family:'Manrope',sans-serif;background:var(--fundo);color:var(--texto)
     <div class="abas" id="abas">
       <button class="aba on" onclick="setAba('tl',this)">📅 Timeline</button>
       <button class="aba" onclick="setAba('upd',this)">💬 Atualizações</button>
+      <button class="aba" onclick="setAba('etapas',this)">✅ Atividades</button>
       <button class="aba" onclick="setAba('docs',this)">📄 Documentos</button>
+      <button class="aba" onclick="setAba('dils',this)">🏛️ Diligências</button>
     </div>
 
     <div class="aba-c on" id="aba-tl">
@@ -441,9 +458,15 @@ body{font-family:'Manrope',sans-serif;background:var(--fundo);color:var(--texto)
       <div id="upd-lista"></div>
       <button class="btn-nova-upd eq-only" id="btn-nova-upd" onclick="abrirModalUpd()">+ Nova atualização</button>
     </div>
+    <div class="aba-c" id="aba-etapas">
+      <div id="etapas-lista"></div>
+    </div>
     <div class="aba-c" id="aba-docs">
       <div id="docs-lista"></div>
       <button class="btn-solic-doc eq-only" id="btn-solic-doc" onclick="abrirModalSolicDoc()">+ Solicitar documento</button>
+    </div>
+    <div class="aba-c" id="aba-dils">
+      <div id="dils-lista" style="max-height:420px;overflow-y:auto;padding-right:4px;scrollbar-width:thin;"></div>
     </div>
   </div>
 
@@ -782,6 +805,7 @@ function renderDashboard() {
   renderPendencias();
   renderKPIs(dados.projetos);
   renderProjetos(dados.projetos);
+  renderDils();
 }
 
 function renderSaudacao(cliente) {
@@ -935,7 +959,39 @@ function abrirProcesso(projetoId) {
   setAba('tl', document.querySelector('.aba'));
   renderTimeline(projetoId);
   renderAtualizacoes(projetoId);
+  renderEtapas(projetoId);
   renderDocs(projetoId);
+}
+
+function renderEtapas(projetoId) {
+  const etapas = (dados.etapas || [])
+    .filter(e => e.projeto_id === projetoId)
+    .sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+  const el = document.getElementById('etapas-lista');
+  if (!etapas.length) {
+    el.innerHTML = '<p class="vazio">Nenhuma atividade registrada.</p>';
+    return;
+  }
+  const grupos = [
+    { key: ['pendente','bloqueado'], label: 'A fazer',       cls: 'et-pend' },
+    { key: ['em_andamento'],        label: 'Em andamento',   cls: 'et-and'  },
+    { key: ['concluido'],           label: 'Concluído',      cls: 'et-done' },
+  ];
+  let html = '';
+  grupos.forEach(g => {
+    const items = etapas.filter(e => g.key.includes(e.status));
+    if (!items.length) return;
+    html += `<div class="et-grupo-label">${g.label}</div>`;
+    items.forEach(e => {
+      const riscado = e.status === 'concluido' ? ' riscado' : '';
+      html += `<div class="et-item">
+        <span class="et-dot ${g.cls}"></span>
+        <span class="et-nome${riscado}">${esc(e.titulo)}</span>
+        <span class="et-badge ${g.cls}">${g.label}</span>
+      </div>`;
+    });
+  });
+  el.innerHTML = html;
 }
 
 function voltarAnterior() {
@@ -1014,6 +1070,46 @@ function setAba(nome, btn) {
   if (btn) btn.classList.add('on');
   const el = document.getElementById('aba-' + nome);
   if (el) el.classList.add('on');
+}
+
+// ── DILIGÊNCIAS ──────────────────────────────────────────────────
+function renderDils() {
+  const el = document.getElementById('dils-lista');
+  if (!el) return;
+  const dils = (dados.diligencias || []);
+  if (!dils.length) {
+    el.innerHTML = '<div class="vazio" style="padding:24px;text-align:center;color:#aaa;font-size:13px;">Nenhuma diligência registrada para este processo.</div>';
+    return;
+  }
+  const statusColor = { pendente: '#f59e0b', realizada: '#10b981', cancelada: '#ef4444' };
+  const statusLabel = { pendente: 'Pendente', realizada: 'Realizada', cancelada: 'Cancelada' };
+  const resultadoLabel = { movimentada: '✅ Movimentada', nao_movimentada: '❌ Não movimentada', nao_se_aplica: '— Não se aplica', realizada: '✓ Realizada' };
+
+  el.innerHTML = '<div style="display:flex;flex-direction:column;gap:10px;padding:4px 0">' +
+    dils.map(d => {
+      const dataBR = d.data_agendada ? d.data_agendada.split('T')[0].split('-').reverse().join('/') : null;
+      const sc = statusColor[d.status] || '#a7a897';
+      const sl = statusLabel[d.status] || d.status || 'Pendente';
+      const res = resultadoLabel[d.resultado] || '';
+      return `<div style="background:#fff;border:1px solid #e8f0f0;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--primario,#1f3e3c)">🏛️ ${esc(d.diligencia||'Diligência')}</div>
+            ${d.nome_parte ? `<div style="font-size:11px;color:#777;margin-top:2px">Parte: ${esc(d.nome_parte)}</div>` : ''}
+            ${d.numero_processo ? `<div style="font-size:11px;color:#777;font-family:monospace">Processo: ${esc(d.numero_processo)}</div>` : ''}
+            ${d.vara ? `<div style="font-size:11px;color:#777">${esc(d.vara)}${d.forum ? ' — ' + esc(d.forum) : ''}</div>` : ''}
+          </div>
+          <span style="background:${sc};color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap;flex-shrink:0">${sl}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:#888;">
+          ${dataBR ? `<span>📅 Agendado: <strong>${dataBR}</strong></span>` : ''}
+          ${d.responsavel ? `<span>👤 ${esc(d.responsavel)}</span>` : ''}
+          ${res ? `<span>Resultado: <strong>${res}</strong></span>` : ''}
+        </div>
+        ${(d.resultado_obs || d.obs) ? `<div style="font-size:12px;color:#555;background:#f8fdfd;border-radius:6px;padding:8px 10px;margin-top:2px">${esc(d.resultado_obs||d.obs)}</div>` : ''}
+        ${d.link ? `<div style="font-size:11px"><a href="${esc(d.link)}" target="_blank" style="color:var(--primario,#1f3e3c)">🔗 Ver processo</a></div>` : ''}
+      </div>`;
+    }).join('') + '</div>';
 }
 
 // ── TIMELINE ─────────────────────────────────────────────────────

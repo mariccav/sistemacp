@@ -2,13 +2,10 @@
 // Cavalcante Pinheiro Sociedade Individual de Advocacia
 
 module.exports = async (req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Content-Type', 'application/json');
-  if (req.method === 'OPTIONS') {
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-    return res.status(200).end();
-  }
+  const { validarSessao, cabecalhos } = require('./_sessao.js');
+  cabecalhos(res);
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (!(await validarSessao(req))) return res.status(401).json({ erro: 'Sessão inválida. Entre de novo no sistema.' });
   if (req.method !== 'POST') return res.status(405).json({ erro: 'Método não permitido' });
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
@@ -54,7 +51,7 @@ DADOS FIXOS DO ESCRITÓRIO (use sempre, nunca altere):
 - CPF: 857.672.195-32
 - Estado civil: casada
 - Endereço: Av. Tancredo Neves, nº 620, sala 1006, Ed. Mundo Plaza, Caminho das Árvores, Salvador/BA, CEP 41.820-020
-- Telefones: (71) 99129-2322 | (71) 99110-2804
+- Telefone e WhatsApp: (71) 99110-2804
 - E-mails: mariana@cavalcantepinheiroadv.com.br | juridico@cavalcantepinheiroadv.com.br | financeiro@cavalcantepinheiroadv.com.br | contato@cavalcantepinheiroadv.com.br | diana@cavalcantepinheiroadv.com.br
 - Foro: Comarca de Salvador/BA
 

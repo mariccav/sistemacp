@@ -321,40 +321,79 @@ main { max-width: 1280px; margin: 0 auto; padding: 28px 32px; }
 .acesso-titulo {
   font-family: 'Cormorant Garamond', serif;
   font-size: 22px; font-weight: 700; color: var(--v1);
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
-.modulos-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 14px;
-  margin-bottom: 40px;
+#modulos-grid { margin-bottom: 40px; }
+
+/* ── MÓDULOS — CATEGORIAS ─────────────────────── */
+.mod-sec { margin-bottom: 26px; }
+.mod-sec-hdr { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.mod-sec-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.mod-sec-dot.clientes   { background: #c8a04a; }
+.mod-sec-dot.juridico   { background: #2b5050; }
+.mod-sec-dot.operacional{ background: #4d8a87; }
+.mod-sec-dot.automacao  { background: #8a7a5a; }
+.mod-sec-lbl {
+  font-size: 9px; font-weight: 700; letter-spacing: .22em;
+  text-transform: uppercase; color: var(--bege); white-space: nowrap;
 }
-.modulo-card {
-  background: var(--card-bg);
-  border-radius: 14px;
-  padding: 20px 16px;
-  text-align: center;
-  text-decoration: none;
-  color: var(--v1);
-  box-shadow: var(--sombra);
-  transition: .2s ease;
-  cursor: pointer;
-  border: 2px solid transparent;
-  display: block;
+.mod-sec-line { flex: 1; height: 1px; background: var(--bege-claro); }
+
+.mod-cards { display: grid; gap: 10px; }
+.mod-cards.clientes    { grid-template-columns: 2fr 1fr 1fr 1fr; }
+.mod-cards.juridico    { grid-template-columns: repeat(4, 1fr); }
+.mod-cards.operacional { grid-template-columns: 2fr 1fr 1fr 1fr 1fr; }
+.mod-cards.automacao   { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 1000px) {
+  .mod-cards { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important; }
 }
-.modulo-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--sombra-md);
-  border-color: var(--bege-claro);
+
+.mc {
+  background: var(--card-bg); border: 1px solid var(--bege-claro);
+  border-radius: 14px; padding: 18px 20px; cursor: pointer;
+  transition: transform .18s, box-shadow .18s, border-color .18s;
+  display: flex; flex-direction: column; gap: 6px;
+  text-decoration: none; color: inherit;
 }
-.modulo-card.financeiro { border-color: var(--dourado); }
-.modulo-icone { font-size: 32px; margin-bottom: 10px; display: block; }
-.modulo-nome {
-  font-size: 13px; font-weight: 700; color: var(--v1); display: block; margin-bottom: 4px;
+.mc:hover { transform: translateY(-3px); box-shadow: var(--sombra-md); border-color: rgba(31,62,60,.22); }
+.mc-icon { font-size: 22px; line-height: 1; }
+.mc-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px; font-weight: 600; color: var(--v1); line-height: 1.2;
 }
-.modulo-desc {
-  font-size: 10px; color: var(--bege); display: block; line-height: 1.4;
+.mc-desc { font-size: 11px; color: var(--bege); line-height: 1.4; }
+
+.mc.feat {
+  background: #f6fbfb; border: 1px solid rgba(31,62,60,.14);
+  border-top: 2.5px solid #c8a04a; padding: 22px 24px;
 }
+.mc.feat .mc-name { font-size: 17px; }
+
+.mc.ai { background: #f8fcf4; border-style: dashed; border-color: rgba(167,168,151,.35); }
+.mc.ai:hover { border-style: solid; }
+.ai-avatar {
+  width: 34px; height: 34px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 700; color: #fff;
+}
+.ai-avatar.n { background: linear-gradient(135deg, #2b5050, #4d8a87); }
+.ai-avatar.l { background: linear-gradient(135deg, #8a6a2a, #c8a04a); }
+.ai-badge {
+  font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: #7a6a3a; background: rgba(200,160,74,.12);
+  padding: 2px 8px; border-radius: 20px; width: fit-content; margin-top: 2px;
+}
+
+/* ── FRASE DO DIA ─────────────────────────────── */
+.saudacao-frase {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px; font-style: italic; color: var(--bege);
+  margin-top: 10px; line-height: 1.5; max-width: 540px;
+}
+
+/* compatibilidade — mantém refs antigas sem quebrar */
+.modulo-card { display: none; }
+.modulo-icone, .modulo-nome, .modulo-desc { display: none; }
 
 /* ── MODAL SESSÃO ────────────────────────────── */
 .modal-overlay {
@@ -421,6 +460,239 @@ main { max-width: 1280px; margin: 0 auto; padding: 28px 32px; }
 }
 @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
+/* ── ABAS DO DASHBOARD ──────────────────────── */
+.dash-tabs {
+  background: var(--v1);
+  padding: 0 32px;
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid rgba(167,168,151,.2);
+  position: sticky;
+  top: 66px;
+  z-index: 90;
+}
+.dash-tab {
+  padding: 12px 22px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(167,168,151,.7);
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: .2s;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+}
+.dash-tab:hover { color: rgba(255,255,255,.8); }
+.dash-tab.ativo { color: #fff; border-bottom-color: #a7a897; }
+
+/* ── ABA COMERCIAL ───────────────────────────── */
+#tab-comercial {
+  display: none;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+}
+.com-kpis {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.com-kpi {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: var(--sombra);
+  border-top: 3px solid var(--bege-claro);
+}
+.com-kpi.verde { border-top-color: var(--verde-ok); }
+.com-kpi.verm  { border-top-color: var(--verm); }
+.com-kpi.gold  { border-top-color: #c8a04a; }
+.com-kpi.azul  { border-top-color: #1a5fa8; }
+.com-kpi-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px; font-weight: 700; color: var(--v1); line-height: 1;
+}
+.com-kpi-lbl { font-size: 10px; color: var(--bege); text-transform: uppercase; letter-spacing: .8px; margin-top: 4px; }
+.com-kpi-sub { font-size: 10px; color: var(--bege); margin-top: 2px; }
+
+.com-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+.com-card {
+  background: var(--card-bg);
+  border-radius: 14px;
+  box-shadow: var(--sombra);
+  overflow: hidden;
+}
+.com-card-hdr {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--bege-claro);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.com-card-hdr h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px; font-weight: 700; color: var(--v1);
+}
+.com-card-hdr a {
+  font-size: 11px; color: var(--bege); text-decoration: none; transition: .2s;
+}
+.com-card-hdr a:hover { color: var(--v1); }
+.com-card-body { padding: 18px 20px; }
+
+/* Barra de funil CRM */
+.funil-etapa {
+  display: grid;
+  grid-template-columns: 120px 1fr 36px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.funil-label { font-size: 11px; color: var(--v1); font-weight: 600; }
+.funil-bar-wrap { background: var(--bege-claro); border-radius: 4px; height: 8px; overflow: hidden; }
+.funil-bar { height: 100%; border-radius: 4px; background: var(--v2); transition: width .4s ease; }
+.funil-n { font-size: 12px; font-weight: 700; color: var(--v1); text-align: right; font-variant-numeric: tabular-nums; }
+.funil-etapa.convertido .funil-bar { background: var(--verde-ok); }
+.funil-etapa.perdido .funil-bar { background: var(--bege); }
+
+/* Expansão status chips */
+.exp-chips {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.exp-chip {
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.exp-chip.identificado { background: #f0f4ff; }
+.exp-chip.proposto     { background: #fff8e6; }
+.exp-chip.aceito       { background: #eaf7ef; }
+.exp-chip.recusado     { background: #fdf0f0; }
+.exp-chip-n {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px; font-weight: 700;
+}
+.exp-chip.identificado .exp-chip-n { color: #1a3fa8; }
+.exp-chip.proposto     .exp-chip-n { color: #8a5a00; }
+.exp-chip.aceito       .exp-chip-n { color: var(--verde-ok); }
+.exp-chip.recusado     .exp-chip-n { color: var(--verm); }
+.exp-chip-info { line-height: 1.3; }
+.exp-chip-lbl  { font-size: 11px; font-weight: 700; color: var(--v1); }
+.exp-chip-sub  { font-size: 10px; color: var(--bege); }
+
+/* Cards de gestoras */
+.com-gestoras-titulo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px; font-weight: 700; color: var(--v1);
+  margin-bottom: 16px;
+}
+.com-gestoras-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.gestora-card {
+  background: var(--card-bg);
+  border-radius: 14px;
+  box-shadow: var(--sombra);
+  overflow: hidden;
+}
+.gestora-hdr {
+  padding: 14px 18px;
+  background: var(--v1);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.gestora-av {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: var(--v1);
+  background: rgba(167,168,151,.4);
+  flex-shrink: 0;
+}
+.gestora-nome { font-size: 13px; font-weight: 700; color: #fff; }
+.gestora-stats {
+  display: flex; gap: 14px; margin-left: auto;
+}
+.gestora-stat { text-align: center; }
+.gestora-stat-n { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 700; color: #fff; line-height: 1; }
+.gestora-stat-l { font-size: 9px; color: rgba(167,168,151,.8); text-transform: uppercase; letter-spacing: .5px; }
+
+.gestora-body { padding: 14px; }
+.demanda-card {
+  border: 1px solid var(--bege-claro);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  transition: .15s;
+}
+.demanda-card:last-child { margin-bottom: 0; }
+.demanda-card:hover { border-color: var(--v2); }
+.demanda-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.demanda-servico { font-size: 12px; font-weight: 700; color: var(--v1); flex: 1; }
+.demanda-badge {
+  font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 20px;
+  white-space: nowrap; flex-shrink: 0;
+}
+.demanda-badge.Identificado { background: #eef0ff; color: #1a3fa8; }
+.demanda-badge.Proposto     { background: #fff8e6; color: #8a5a00; }
+.demanda-badge.Aceito       { background: #eaf7ef; color: #1a5a30; }
+.demanda-badge.Recusado     { background: #fdf0f0; color: #7a2020; }
+.demanda-cli { font-size: 10px; color: var(--bege); }
+.demanda-val { font-size: 10px; color: var(--verde-ok); font-weight: 700; margin-top: 4px; }
+.demanda-acoes { display: flex; gap: 5px; margin-top: 8px; }
+.demanda-btn {
+  font-size: 10px; font-family: 'Nunito', sans-serif;
+  padding: 3px 9px; border-radius: 5px; cursor: pointer;
+  border: 1px solid var(--bege-claro); background: #fff;
+  color: var(--v1); transition: .15s; font-weight: 600;
+}
+.demanda-btn:hover { background: var(--v1); color: #fff; border-color: var(--v1); }
+.demanda-btn.primary { background: var(--v1); color: #fff; border-color: var(--v1); }
+.demanda-btn.primary:hover { background: var(--v2); }
+.gestora-vazio { text-align: center; padding: 20px; color: var(--bege); font-size: 12px; }
+.gestora-add {
+  display: flex; align-items: center; gap: 6px;
+  width: 100%; padding: 8px 12px; border-radius: 8px;
+  border: 1.5px dashed var(--bege-claro); background: none;
+  font-family: 'Nunito', sans-serif; font-size: 11px; font-weight: 700;
+  color: var(--bege); cursor: pointer; transition: .2s; margin-top: 8px;
+}
+.gestora-add:hover { border-color: var(--v1); color: var(--v1); }
+
+/* Modal nova demanda */
+.demanda-modal {
+  display: none; position: fixed; inset: 0;
+  background: rgba(10,28,27,.6); backdrop-filter: blur(4px);
+  z-index: 999; align-items: center; justify-content: center; padding: 20px;
+}
+.demanda-modal.ativo { display: flex; }
+.demanda-modal-box {
+  background: #fff; border-radius: 16px;
+  padding: 28px; width: 100%; max-width: 440px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  animation: slideUp .2s ease;
+}
+.demanda-modal-box h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px; font-weight: 700; color: var(--v1); margin-bottom: 18px;
+}
+
 /* ── RESPONSIVO ──────────────────────────────── */
 @media (max-width: 900px) {
   main { padding: 20px 16px; }
@@ -457,7 +729,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 28px 32px; }
   </div>
   <div class="hd-right">
     <span class="relogio" id="relogio-hd">--:--</span>
-    <a href="/" style="padding:7px 16px;border-radius:8px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;color:#fff;border:1px solid rgba(255,255,255,.3);text-decoration:none;transition:.2s;" onmouseover="this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.background='transparent'">⊞ Sistema completo</a>
+    <a href="/index.html" style="padding:7px 16px;border-radius:8px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;color:#fff;border:1px solid rgba(255,255,255,.3);text-decoration:none;transition:.2s;" onmouseover="this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.background='transparent'">⊞ Sistema completo</a>
     <a href="/login.html" class="btn-sair" onclick="logout()">Sair</a>
   </div>
 </header>
@@ -468,7 +740,9 @@ main { max-width: 1280px; margin: 0 auto; padding: 28px 32px; }
     <h2>▶ Iniciar Sessão de Trabalho</h2>
     <div class="campo">
       <label>Cliente</label>
-      <input type="text" id="sess-cliente" placeholder="Nome do cliente ou caso">
+      <select id="sess-cliente-id">
+        <option value="">— Selecionar cliente —</option>
+      </select>
     </div>
     <div class="campo">
       <label>Processo / Referência</label>
@@ -492,6 +766,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 28px 32px; }
           <option value="analise">Análise de Processo</option>
           <option value="audiencia">Audiência</option>
           <option value="administrativo">Administrativo</option>
+          <option value="gestao">Gestão</option>
           <option value="outros">Outros</option>
         </select>
       </div>
@@ -507,14 +782,21 @@ main { max-width: 1280px; margin: 0 auto; padding: 28px 32px; }
   </div>
 </div>
 
-<!-- MAIN -->
-<main>
+<!-- ABAS -->
+<nav class="dash-tabs" id="dash-tabs">
+  <button class="dash-tab ativo" id="tab-btn-meudia" onclick="setTab('meudia')">Meu Dia</button>
+  <button class="dash-tab" id="tab-btn-comercial" onclick="setTab('comercial')">Comercial</button>
+</nav>
+
+<!-- ABA: MEU DIA -->
+<main id="tab-meudia">
 
   <!-- SEÇÃO 1: MEU DIA -->
   <section class="meu-dia">
     <div class="saudacao">
       <h2 id="saudacao-texto">Carregando...</h2>
       <p id="saudacao-sub"></p>
+      <p class="saudacao-frase" id="saudacao-frase"></p>
     </div>
     <div class="kpis-dia">
       <div class="kpi-card">
@@ -577,16 +859,6 @@ main { max-width: 1280px; margin: 0 auto; padding: 28px 32px; }
       </div>
     </div>
 
-    <!-- PUBLICAÇÕES -->
-    <div class="card">
-      <div class="card-header">
-        <h3>📰 Publicações</h3>
-        <a href="/publicacoes.html" class="ver-todas">Ver todas →</a>
-      </div>
-      <div class="card-body" id="lista-publicacoes">
-        <div class="skeleton"></div><div class="skeleton" style="width:80%"></div><div class="skeleton" style="width:70%"></div>
-      </div>
-    </div>
 
   </section>
 
@@ -620,6 +892,102 @@ main { max-width: 1280px; margin: 0 auto; padding: 28px 32px; }
 
 </main>
 
+<!-- ABA: COMERCIAL -->
+<div id="tab-comercial">
+
+  <!-- KPIs -->
+  <div class="com-kpis" id="com-kpis">
+    <div class="com-kpi"><div class="com-kpi-val" id="ck-leads-ativos">—</div><div class="com-kpi-lbl">Leads ativos</div><div class="com-kpi-sub" id="ck-leads-sub"></div></div>
+    <div class="com-kpi gold"><div class="com-kpi-val" id="ck-proposta">—</div><div class="com-kpi-lbl">Em proposta</div></div>
+    <div class="com-kpi verde"><div class="com-kpi-val" id="ck-contratos">—</div><div class="com-kpi-lbl">Contratos este mês</div></div>
+    <div class="com-kpi azul"><div class="com-kpi-val" id="ck-oportunidades">—</div><div class="com-kpi-lbl">Oportunidades na base</div></div>
+    <div class="com-kpi verm"><div class="com-kpi-val" id="ck-risco">—</div><div class="com-kpi-lbl">Em risco</div></div>
+  </div>
+
+  <!-- DUAS COLUNAS: Funil CRM + Expansão -->
+  <div class="com-cols">
+
+    <!-- FUNIL DE AQUISIÇÃO (CRM Mariana) -->
+    <div class="com-card">
+      <div class="com-card-hdr">
+        <h3>Funil de Aquisição</h3>
+        <a href="/crm.html">Abrir CRM →</a>
+      </div>
+      <div class="com-card-body" id="com-funil-body">
+        <div style="color:var(--bege);font-size:12px;text-align:center;padding:20px 0;">Carregando...</div>
+      </div>
+    </div>
+
+    <!-- PIPELINE DE EXPANSÃO (gestoras) -->
+    <div class="com-card">
+      <div class="com-card-hdr">
+        <h3>Expansão na Base</h3>
+        <a href="/carteiras.html">Ver carteiras →</a>
+      </div>
+      <div class="com-card-body">
+        <div class="exp-chips" id="com-exp-chips">
+          <div class="exp-chip identificado"><div class="exp-chip-n" id="exp-identificado">—</div><div class="exp-chip-info"><div class="exp-chip-lbl">Identificado</div><div class="exp-chip-sub">a propor</div></div></div>
+          <div class="exp-chip proposto"><div class="exp-chip-n" id="exp-proposto">—</div><div class="exp-chip-info"><div class="exp-chip-lbl">Proposto</div><div class="exp-chip-sub">aguardando</div></div></div>
+          <div class="exp-chip aceito"><div class="exp-chip-n" id="exp-aceito">—</div><div class="exp-chip-info"><div class="exp-chip-lbl">Aceito</div><div class="exp-chip-sub">este mês</div></div></div>
+          <div class="exp-chip recusado"><div class="exp-chip-n" id="exp-recusado">—</div><div class="exp-chip-info"><div class="exp-chip-lbl">Recusado</div><div class="exp-chip-sub">este mês</div></div></div>
+        </div>
+        <div style="font-size:10px;color:var(--bege);border-top:1px solid var(--bege-claro);padding-top:10px;" id="com-exp-valor"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- GESTORAS -->
+  <div class="com-gestoras-titulo">Pipeline das Gestoras</div>
+  <div class="com-gestoras-grid" id="com-gestoras-grid">
+    <!-- preenchido via JS -->
+  </div>
+
+</div>
+
+<!-- MODAL NOVA DEMANDA -->
+<div class="demanda-modal" id="demanda-modal">
+  <div class="demanda-modal-box">
+    <h3 id="dm-titulo">Nova Oportunidade</h3>
+    <div class="campo">
+      <label>Serviço / Oportunidade</label>
+      <input type="text" id="dm-servico" placeholder="Ex: Planejamento tributário, equiparação...">
+    </div>
+    <div class="campo">
+      <label>Cliente</label>
+      <select id="dm-cliente"></select>
+    </div>
+    <div class="modal-grid2">
+      <div class="campo">
+        <label>Status</label>
+        <select id="dm-status">
+          <option value="Identificado">Identificado</option>
+          <option value="Proposto">Proposto</option>
+          <option value="Aceito">Aceito</option>
+          <option value="Recusado">Recusado</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label>Valor estimado (1º mês)</label>
+        <input type="number" id="dm-valor" placeholder="0,00">
+      </div>
+    </div>
+    <div class="campo">
+      <label>Origem</label>
+      <select id="dm-origem">
+        <option value="Gestora identificou">Gestora identificou</option>
+        <option value="Cliente solicitou">Cliente solicitou</option>
+      </select>
+    </div>
+    <input type="hidden" id="dm-gestora">
+    <input type="hidden" id="dm-demanda-id">
+    <div class="modal-acoes">
+      <button class="btn-modal-cancelar" onclick="fecharDemandaModal()">Cancelar</button>
+      <button class="btn-modal-iniciar" onclick="salvarDemanda()">Salvar</button>
+    </div>
+  </div>
+</div>
+
 <script>
 'use strict';
 
@@ -649,7 +1017,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     carregarSessaoAtiva(),
     carregarTarefas(),
     carregarAgenda(),
-    carregarPublicacoes(),
     carregarKpis(),
     carregarProjetos()
   ]);
@@ -681,6 +1048,26 @@ function configurarSaudacao() {
 
   const dia = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
   document.getElementById('saudacao-sub').textContent = dia.charAt(0).toUpperCase() + dia.slice(1);
+
+  const frases = [
+    'O melhor argumento é aquele construído com antecedência.',
+    'Em tributário, quem planeja não litiga.',
+    'Cada cliente protegido é uma empresa que prospera.',
+    'Resultado para o cliente é o único critério que importa.',
+    'O detalhe que você viu e o outro não viu é o seu diferencial.',
+    'Advocacia de excelência é uma escolha feita a cada dia.',
+    'Tributação inteligente começa com assessoria competente.',
+    'A negociação mais vantajosa começa antes do processo.',
+    'Precisão técnica, resultado prático.',
+    'Estratégia tributária não é opção — é obrigação de quem empreende.',
+    'Não existe cliente pequeno para um escritório com visão grande.',
+    'Quem domina o tributo, domina o negócio.',
+    'A segurança jurídica começa antes do problema aparecer.',
+    'Honorários justos vêm de resultado concreto.',
+    'Construir excelência é o trabalho silencioso que o cliente sente.',
+  ];
+  const el = document.getElementById('saudacao-frase');
+  if (el) el.textContent = `"${frases[Math.floor(Math.random() * frases.length)]}"`;
 }
 
 // ── RELÓGIO ──────────────────────────────────────
@@ -754,9 +1141,18 @@ function atualizarTimer() {
 }
 
 // ── MODAL SESSÃO ────────────────────────────────
-function abrirModal() {
+async function abrirModal() {
+  if (sessaoAtiva) return; // já tem sessão ativa — não abre segundo modal
   document.getElementById('modal-sessao').classList.add('ativo');
-  document.getElementById('sess-cliente').focus();
+  const sel = document.getElementById('sess-cliente-id');
+  if (sel.options.length <= 1) {
+    try {
+      const clientes = await DB.get('clientes', 'select=id,nome&order=nome.asc');
+      sel.innerHTML = '<option value="">— Selecionar cliente —</option>' +
+        (clientes || []).map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+    } catch(e) { console.warn('clientes:', e); }
+  }
+  sel.focus();
 }
 
 function fecharModal() {
@@ -768,33 +1164,32 @@ document.getElementById('modal-sessao').addEventListener('click', function(e) {
 });
 
 async function iniciarSessao() {
-  const cliente = document.getElementById('sess-cliente').value.trim();
+  const sel = document.getElementById('sess-cliente-id');
+  const clienteId = sel.value || null;
+  const clienteNome = clienteId ? (sel.options[sel.selectedIndex]?.text || '') : '';
   const processo = document.getElementById('sess-processo').value.trim();
   const ambiente = document.getElementById('sess-ambiente').value;
   const tipo = document.getElementById('sess-tipo').value;
   const obs = document.getElementById('sess-obs').value.trim();
   const btn = document.querySelector('.btn-modal-iniciar');
 
-  if (!cliente) {
-    document.getElementById('sess-cliente').focus();
-    return;
-  }
-
   btn.textContent = 'Iniciando...';
   btn.disabled = true;
 
   try {
-    const nova = await DB.insert('sessoes', {
+    const payload = {
       colaboradora:    U.nome,
       cargo:           U.cargo || null,
-      cliente,
+      cliente:         clienteNome || null,
+      cliente_id:      clienteId,
       processo:        processo || null,
       ambiente,
       tipo_atividade:  tipo || null,
       comentario:      obs || null,
       inicio:          new Date().toISOString(),
       fim:             null
-    });
+    };
+    const nova = await DB.insert('sessoes', payload);
     sessaoAtiva = Array.isArray(nova) ? nova[0] : nova;
     fecharModal();
     renderSessaoAtiva();
@@ -811,7 +1206,8 @@ async function encerrarSessao() {
   if (!sessaoAtiva || !confirm('Encerrar sessão atual?')) return;
 
   try {
-    await DB.update('sessoes', { fim: new Date().toISOString() }, `id=eq.${sessaoAtiva.id}`);
+    const dur = Math.round((Date.now() - sessaoInicioMs) / 60000);
+    await DB.update('sessoes', `id=eq.${sessaoAtiva.id}`, { fim: new Date().toISOString(), duracao_minutos: dur });
     clearInterval(timerInterval);
     sessaoAtiva = null;
 
@@ -848,7 +1244,7 @@ async function carregarKpis() {
         `colaboradora=eq.${encodeURIComponent(U.nome)}&inicio=gte.${hoje}T00:00:00`
       ).catch(() => []),
       DB.get('tarefas_astrea',
-        `responsavel=eq.${encodeURIComponent(U.nome)}&status=eq.concluido&updated_at=gte.${hoje}T00:00:00`
+        `responsavel=eq.${encodeURIComponent(U.nome)}&status=eq.concluido&atualizado_em=gte.${hoje}T00:00:00`
       ).catch(() => [])
     ]);
 
@@ -877,8 +1273,7 @@ async function carregarAlertas() {
   const alertas = [];
 
   try {
-    const [pubsNT, vencidas, urgentes] = await Promise.all([
-      DB.get('publicacoes', 'status=eq.nao_tratada&select=id').catch(() => []),
+    const [vencidas, urgentes] = await Promise.all([
       DB.get('tarefas_astrea',
         `responsavel=eq.${encodeURIComponent(U.nome)}&prazo_fatal=lt.${hoje}&status=neq.concluido&select=id`
       ).catch(() => []),
@@ -887,14 +1282,7 @@ async function carregarAlertas() {
       ).catch(() => [])
     ]);
 
-    if (pubsNT && pubsNT.length > 0) {
-      alertas.push({
-        tipo: 'verm',
-        icone: '📰',
-        texto: `${pubsNT.length} publicação(ões) não tratada(s) aguardando revisão`,
-        link: '/publicacoes.html'
-      });
-    }
+
     if (vencidas && vencidas.length > 0) {
       alertas.push({
         tipo: 'verm',
@@ -948,7 +1336,7 @@ async function carregarTarefas() {
         <div class="tarefa-item" id="tar-${t.id}">
           <input type="checkbox" class="tarefa-check" onchange="concluirTarefa('${t.id}', this)">
           <div class="tarefa-dados">
-            <div class="tarefa-nome">${esc(t.titulo || t.descricao || 'Tarefa')}}</div>
+            <div class="tarefa-nome">${esc(t.titulo || t.descricao || 'Tarefa')}</div>
             <div class="tarefa-sub">${esc(t.cliente || t.processo || '')}</div>
           </div>
           <span class="badge-prazo ${badgeInfo.cls}">${badgeInfo.txt}</span>
@@ -1055,52 +1443,6 @@ async function carregarProjetos() {
   }
 }
 
-// ── PUBLICAÇÕES ─────────────────────────────────
-async function carregarPublicacoes() {
-  const container = document.getElementById('lista-publicacoes');
-  try {
-    const pubs = await DB.get('publicacoes',
-      'status=eq.nao_tratada&order=criado_em.desc&limit=4'
-    );
-
-    if (!pubs || pubs.length === 0) {
-      container.innerHTML = `<div class="vazio"><div class="vazio-icone">✅</div>Nenhuma publicação pendente.</div>`;
-      return;
-    }
-
-    container.innerHTML = pubs.map(p => {
-      const data = p.criado_em
-        ? new Date(p.criado_em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
-        : '';
-      return `
-        <div class="pub-item" id="pub-${p.id}">
-          <div class="pub-header-row">
-            <div class="pub-nome">${esc(p.parte || p.titulo || p.processo || 'Publicação')}</div>
-            <button class="btn-tratar" onclick="tratarPublicacao('${p.id}')">Tratar</button>
-          </div>
-          <div class="pub-sub">${esc(p.tribunal || p.orgao || '')}${data ? ` · ${data}` : ''}</div>
-        </div>
-      `;
-    }).join('');
-  } catch(e) {
-    container.innerHTML = `<div class="vazio">Não foi possível carregar as publicações.</div>`;
-  }
-}
-
-async function tratarPublicacao(id) {
-  try {
-    await DB.update('publicacoes', { status: 'tratada' }, `id=eq.${id}`);
-    const el = document.getElementById(`pub-${id}`);
-    if (el) {
-      el.style.opacity = '0';
-      el.style.transition = 'opacity .4s';
-      setTimeout(() => el.remove(), 400);
-    }
-    await carregarAlertas();
-  } catch(e) {
-    console.error('Erro ao tratar publicação:', e);
-  }
-}
 
 // ── ONLINE (admin) ───────────────────────────────
 async function carregarOnline() {
@@ -1152,35 +1494,76 @@ async function carregarOnline() {
 
 // ── MÓDULOS ─────────────────────────────────────
 function renderModulos() {
-  const modulos = [
-    { href: '/produtividade.html', icone: '⏱️', nome: 'Produtividade', desc: 'Sessões de trabalho e horas' },
-    { href: '/tarefas.html', icone: '📋', nome: 'Tarefas', desc: 'Kanban e prazos' },
-    { href: '/agenda.html', icone: '📅', nome: 'Agenda', desc: 'Compromissos e calendário' },
-    { href: '/publicacoes.html', icone: '📰', nome: 'Publicações', desc: 'OAB/BA monitoramento' },
-    { href: '/processos.html', icone: '⚖️', nome: 'Processos', desc: 'Histórico processual' },
-    { href: '/crm.html', icone: '🤝', nome: 'CRM', desc: 'Leads e pipeline comercial' },
-    { href: '/helena.html', icone: '📄', nome: 'Documentos', desc: 'Contratos e procurações' },
-    { href: '/transacao.html', icone: '🏦', nome: 'Transação', desc: 'Transação tributária' },
-    { href: '/marketing.html', icone: '📣', nome: 'Marketing', desc: 'Redes sociais e conteúdo' },
+  const categorias = [
+    {
+      cls: 'clientes', label: 'Clientes',
+      cards: [
+        { href: '/clientes.html', feat: true, icon: '👥', nome: 'Gestão de Clientes', desc: 'Cadastrar e consultar a carteira de clientes' },
+        { href: '/carteiras.html', feat: true, icon: '🗂️', nome: 'Portal de Carteiras', desc: 'Relacionamento ativo, saúde do cliente e apuração de bônus' },
+        { href: '/assessoria.html', icon: '🧑‍💼', nome: 'Visão Geral Cliente', desc: 'Horas, atividades, kanban e relatório mensal' },
+        { href: '/portal-cliente.html', icon: '🔗', nome: 'Portal do Cliente', desc: 'Gerenciar acessos e dashboards' },
+        { href: '/crm.html', icon: '🤝', nome: 'CRM', desc: 'Leads e pipeline comercial' },
+      ]
+    },
+    {
+      cls: 'juridico', label: 'Jurídico & Tributário',
+      cards: [
+        { href: '/processos.html', icon: '⚖️', nome: 'Processos', desc: 'Histórico processual' },
+
+        { href: '/transacao.html', icon: '🏦', nome: 'Transação', desc: 'Transação tributária' },
+        { href: '/helena.html', icon: '📄', nome: 'Contratos', desc: 'Contratos e procurações' },
+      ]
+    },
+    {
+      cls: 'operacional', label: 'Operacional',
+      cards: [
+        { href: '/documentos.html', feat: true, icon: '📘', nome: 'POPs e Manuais', desc: 'Caderno de POPs e Manual da Gestora de Carteira' },
+        { href: '/produtividade.html', feat: true, icon: '⏱️', nome: 'Produtividade', desc: 'Cronômetro, sessões e registro de horas' },
+        { href: '/tarefas.html', icon: '📋', nome: 'Tarefas', desc: 'Kanban e prazos' },
+        { href: '/colaborativo.html', icon: '🗂️', nome: 'Projetos', desc: 'Gestão colaborativa' },
+        { href: '/agenda.html', icon: '📅', nome: 'Agenda', desc: 'Compromissos' },
+        { href: '/agente-cobranca.html', icon: '💳', nome: 'Cobrança', desc: 'Agente automatizado' },
+      ]
+    },
+    {
+      cls: 'automacao', label: 'Automação & Conteúdo',
+      cards: [
+        { href: '/natalia.html', ai: true, aiCls: 'n', nome: 'Natalia', desc: 'Estrategista comercial' },
+        { href: '/laura.html', ai: true, aiCls: 'l', nome: 'Laura', desc: 'Especialista em transação' },
+        { href: '/artigos.html', feat: true, icon: '📰', nome: 'Artigos do site', desc: 'Rascunhos diários do blog para revisar e publicar' },
+        { href: '/marketing.html', icon: '🎬', nome: 'Redes Sociais', desc: 'Instagram, TikTok, YouTube e agentes de conteúdo' },
+      ]
+    },
   ];
 
   if (U.is_admin) {
-    modulos.push({
-      href: '/financeiro.html',
-      icone: '💰',
-      nome: 'Financeiro',
-      desc: 'Receitas, despesas e DRE',
-      cls: 'financeiro'
-    });
+    categorias[3].cards.push({ href: '/financeiro.html', icon: '💰', nome: 'Financeiro', desc: 'Receitas, despesas e DRE' });
   }
 
   const grid = document.getElementById('modulos-grid');
-  grid.innerHTML = modulos.map(m => `
-    <a href="${m.href}" class="modulo-card${m.cls ? ' ' + m.cls : ''}">
-      <span class="modulo-icone">${m.icone}</span>
-      <span class="modulo-nome">${m.nome}</span>
-      <span class="modulo-desc">${m.desc}</span>
-    </a>
+  grid.innerHTML = categorias.map(cat => `
+    <div class="mod-sec">
+      <div class="mod-sec-hdr">
+        <div class="mod-sec-dot ${cat.cls}"></div>
+        <span class="mod-sec-lbl">${cat.label}</span>
+        <div class="mod-sec-line"></div>
+      </div>
+      <div class="mod-cards ${cat.cls}">
+        ${cat.cards.map(c => {
+          if (c.ai) return `<a href="${c.href}" class="mc ai">
+            <div class="ai-avatar ${c.aiCls}">${c.aiCls.toUpperCase()}</div>
+            <div class="mc-name">${c.nome}</div>
+            <div class="mc-desc">${c.desc}</div>
+            <div class="ai-badge">Agente IA</div>
+          </a>`;
+          return `<a href="${c.href}" class="mc${c.feat ? ' feat' : ''}">
+            <span class="mc-icon">${c.icon}</span>
+            <div class="mc-name">${c.nome}</div>
+            <div class="mc-desc">${c.desc}</div>
+          </a>`;
+        }).join('')}
+      </div>
+    </div>
   `).join('');
 }
 
@@ -1208,6 +1591,210 @@ function esc(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+// ── ABAS ─────────────────────────────────────────
+let _tabComercialCarregado = false;
+
+function setTab(nome) {
+  document.getElementById('tab-meudia').style.display    = nome === 'meudia'    ? 'block' : 'none';
+  document.getElementById('tab-comercial').style.display = nome === 'comercial' ? 'block' : 'none';
+  document.getElementById('tab-btn-meudia').classList.toggle('ativo',    nome === 'meudia');
+  document.getElementById('tab-btn-comercial').classList.toggle('ativo', nome === 'comercial');
+  if (nome === 'comercial' && !_tabComercialCarregado) {
+    _tabComercialCarregado = true;
+    carregarComercial();
+  }
+}
+
+// ── ABA COMERCIAL ─────────────────────────────────
+let _clientesLista = [];
+
+async function carregarComercial() {
+  try {
+    const data = await DB.action('comercial_painel');
+
+    // KPIs
+    const crm = data.crm || {};
+    const exp = data.expansao || {};
+    const etapas = crm.por_etapa || {};
+
+    const ativos = Object.entries(etapas)
+      .filter(([k]) => !['convertido','perdido'].includes(k))
+      .reduce((s, [, v]) => s + v, 0);
+
+    document.getElementById('ck-leads-ativos').textContent  = ativos;
+    document.getElementById('ck-leads-sub').textContent     = `${etapas.proposta_enviada||0} em proposta`;
+    document.getElementById('ck-proposta').textContent      = etapas.proposta_enviada || 0;
+    document.getElementById('ck-contratos').textContent     = crm.convertidos_mes || 0;
+    document.getElementById('ck-oportunidades').textContent = (exp.por_status?.Identificado||0) + (exp.por_status?.Proposto||0);
+    document.getElementById('ck-risco').textContent         = (data.alertas?.clientes_risco || 0);
+
+    // Funil CRM
+    renderFunilAquisicao(etapas);
+
+    // Expansão chips
+    const ps = exp.por_status || {};
+    document.getElementById('exp-identificado').textContent = ps.Identificado || 0;
+    document.getElementById('exp-proposto').textContent     = ps.Proposto     || 0;
+    document.getElementById('exp-aceito').textContent       = ps.Aceito       || 0;
+    document.getElementById('exp-recusado').textContent     = ps.Recusado     || 0;
+
+    // Valor total em pipeline
+    const detalhe = exp.por_gestora_detalhe || {};
+    let totalVal = 0;
+    Object.values(detalhe).forEach(g => g.forEach(d => { totalVal += (d.valor||0); }));
+    if (totalVal > 0) {
+      document.getElementById('com-exp-valor').textContent =
+        `Valor total em aberto: R$ ${totalVal.toLocaleString('pt-BR', {minimumFractionDigits:2})}`;
+    }
+
+    // Cards das gestoras
+    renderGestorasExpansao(exp.por_gestora_detalhe || {});
+
+  } catch(e) {
+    console.error('Erro ao carregar comercial:', e);
+  }
+}
+
+const ETAPA_LABEL = {
+  novo:               'Novo',
+  contato_tentado:    'Contato tentado',
+  contato_feito:      'Contato feito',
+  reuniao_agendada:   'Reunião agendada',
+  proposta_enviada:   'Proposta enviada',
+  convertido:         'Convertido',
+  perdido:            'Perdido',
+};
+const ETAPAS_ORDEM = ['novo','contato_tentado','contato_feito','reuniao_agendada','proposta_enviada','convertido','perdido'];
+
+function renderFunilAquisicao(etapas) {
+  const el = document.getElementById('com-funil-body');
+  const total = Object.values(etapas).reduce((s, v) => s + v, 0) || 1;
+  el.innerHTML = ETAPAS_ORDEM.map(k => {
+    const n = etapas[k] || 0;
+    const pct = Math.max(4, Math.round((n / total) * 100));
+    return `<div class="funil-etapa ${k}">
+      <div class="funil-label">${ETAPA_LABEL[k]||k}</div>
+      <div class="funil-bar-wrap"><div class="funil-bar" style="width:${pct}%"></div></div>
+      <div class="funil-n">${n}</div>
+    </div>`;
+  }).join('');
+}
+
+const GESTORAS = ['Jade', 'Laila', 'Diana'];
+
+function renderGestorasExpansao(detalhe) {
+  const grid = document.getElementById('com-gestoras-grid');
+  const isAdmin = U && (U.is_admin || U.cargo?.includes('Sócia') || U.cargo === 'Administradora' || U.role === 'admin');
+
+  const lista = isAdmin ? GESTORAS : [U?.nome?.split(' ')[0]].filter(Boolean);
+
+  grid.innerHTML = lista.map(g => {
+    const demandas = (detalhe[g] || []).filter(d => d.status !== 'Recusado');
+    const aceitos  = demandas.filter(d => d.status === 'Aceito').length;
+    const abertos  = demandas.filter(d => ['Identificado','Proposto'].includes(d.status)).length;
+    const iniciais = g.slice(0,1);
+
+    const cardsHTML = demandas.length === 0
+      ? `<div class="gestora-vazio">Nenhuma oportunidade registrada</div>`
+      : demandas.slice(0,4).map(d => `
+          <div class="demanda-card">
+            <div class="demanda-topo">
+              <div class="demanda-servico">${esc(d.servico)}</div>
+              <span class="demanda-badge ${d.status}">${d.status}</span>
+            </div>
+            <div class="demanda-cli">${esc(d.cliente||d.cliente_id||'')}</div>
+            ${d.valor ? `<div class="demanda-val">R$ ${Number(d.valor).toLocaleString('pt-BR',{minimumFractionDigits:2})}/mês</div>` : ''}
+            <div class="demanda-acoes">
+              ${d.status === 'Identificado' ? `<button class="demanda-btn primary" onclick="atualizarStatusDemanda('${d.id}','Proposto','${g}')">Propor</button>` : ''}
+              ${d.status === 'Proposto' ? `<button class="demanda-btn primary" onclick="atualizarStatusDemanda('${d.id}','Aceito','${g}')">Aceito ✓</button><button class="demanda-btn" onclick="atualizarStatusDemanda('${d.id}','Recusado','${g}')">Recusado</button>` : ''}
+              ${isAdmin && d.status !== 'Aceito' && d.status !== 'Recusado' ? `<button class="demanda-btn" onclick="abrirDemandaModal('${g}','${d.id}','${esc(d.servico)}','${d.status}',${d.valor||0},'${d.cliente_id||''}')">Editar</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+
+    const verMais = demandas.length > 4
+      ? `<div style="text-align:center;font-size:11px;color:var(--bege);padding:6px 0;">+${demandas.length-4} mais — <a href="/carteiras.html" style="color:var(--v1)">ver todas</a></div>` : '';
+
+    const podeCriar = isAdmin || (U?.nome?.split(' ')[0] === g);
+
+    return `<div class="gestora-card">
+      <div class="gestora-hdr">
+        <div class="gestora-av">${iniciais}</div>
+        <div class="gestora-nome">${g}</div>
+        <div class="gestora-stats">
+          <div class="gestora-stat"><div class="gestora-stat-n">${aceitos}</div><div class="gestora-stat-l">Aceitos</div></div>
+          <div class="gestora-stat"><div class="gestora-stat-n">${abertos}</div><div class="gestora-stat-l">Em aberto</div></div>
+        </div>
+      </div>
+      <div class="gestora-body">
+        ${cardsHTML}${verMais}
+        ${podeCriar ? `<button class="gestora-add" onclick="abrirDemandaModal('${g}')">+ Nova oportunidade</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── MODAL NOVA/EDITAR DEMANDA ────────────────────
+async function abrirDemandaModal(gestora, id, servico, status, valor, clienteId) {
+  document.getElementById('dm-titulo').textContent  = id ? 'Editar Oportunidade' : 'Nova Oportunidade';
+  document.getElementById('dm-gestora').value       = gestora;
+  document.getElementById('dm-demanda-id').value    = id || '';
+  document.getElementById('dm-servico').value       = servico || '';
+  document.getElementById('dm-status').value        = status  || 'Identificado';
+  document.getElementById('dm-valor').value         = valor   || '';
+
+  // Carregar clientes para o select (cache)
+  if (!_clientesLista.length) {
+    try {
+      _clientesLista = await DB.get('clientes', 'order=nome.asc&select=id,nome');
+    } catch(e) { _clientesLista = []; }
+  }
+  const sel = document.getElementById('dm-cliente');
+  sel.innerHTML = '<option value="">— Selecionar cliente —</option>' +
+    _clientesLista.map(c => `<option value="${c.id}"${c.id===clienteId?' selected':''}>${esc(c.nome)}</option>`).join('');
+
+  document.getElementById('demanda-modal').classList.add('ativo');
+}
+
+function fecharDemandaModal() {
+  document.getElementById('demanda-modal').classList.remove('ativo');
+}
+
+async function salvarDemanda() {
+  const id       = document.getElementById('dm-demanda-id').value;
+  const gestora  = document.getElementById('dm-gestora').value;
+  const servico  = document.getElementById('dm-servico').value.trim();
+  const clienteId = document.getElementById('dm-cliente').value;
+  const status   = document.getElementById('dm-status').value;
+  const valor    = parseFloat(document.getElementById('dm-valor').value) || null;
+  const origem   = document.getElementById('dm-origem').value;
+
+  if (!servico) { alert('Informe o serviço ou oportunidade.'); return; }
+
+  try {
+    if (id) {
+      await DB.update('carteira_demandas', `id=eq.${id}`, { servico_proposto: servico, status, valor_primeiro_mes: valor, cliente_id: clienteId||null });
+    } else {
+      await DB.insert('carteira_demandas', { gestora, servico_proposto: servico, status, valor_primeiro_mes: valor, cliente_id: clienteId||null, origem });
+    }
+    fecharDemandaModal();
+    _tabComercialCarregado = false;
+    carregarComercial();
+  } catch(e) {
+    alert('Erro ao salvar. Tente novamente.');
+  }
+}
+
+async function atualizarStatusDemanda(id, novoStatus, gestora) {
+  try {
+    await DB.update('carteira_demandas', `id=eq.${id}`, { status: novoStatus });
+    _tabComercialCarregado = false;
+    carregarComercial();
+  } catch(e) {
+    alert('Erro ao atualizar status.');
+  }
 }
 </script>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js");</script>

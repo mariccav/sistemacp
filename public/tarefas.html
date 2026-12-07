@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <script src="/auth.js"></script>
 <script src="/db-client.js"></script>
+<script src="/notif.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#1f3e3c">
@@ -46,7 +47,7 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
 .kpi-lbl{font-size:10px;color:var(--bege);text-transform:uppercase;letter-spacing:1px;}
 
 /* KANBAN */
-.kanban-area{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.kanban-area{flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:0;}
 .kanban-scroll{flex:1;overflow-x:auto;overflow-y:hidden;padding:16px 28px 20px;}
 .kanban{display:flex;gap:14px;height:100%;min-width:max-content;}
 .col{width:280px;flex-shrink:0;display:flex;flex-direction:column;}
@@ -78,7 +79,7 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
 .astrea-badge{position:absolute;top:10px;right:10px;width:18px;height:18px;background:#5c6bc0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;title:'Via Astrea';}
 
 /* LISTA */
-.lista-area{display:none;flex:1;overflow-y:auto;padding:16px 28px;}
+.lista-area{display:none;flex:1;overflow-y:auto;padding:16px 28px;min-height:0;}
 .lista-table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(31,62,60,.05);}
 .lista-table th{background:var(--v1);color:#fff;padding:10px 14px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;text-align:left;}
 .lista-table td{padding:10px 14px;border-bottom:1px solid #f0f7f7;font-size:12px;}
@@ -106,6 +107,22 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
 /* URGÊNCIA highlight */
 @keyframes urgente{0%,100%{box-shadow:0 0 0 0 rgba(193,94,94,.3)}50%{box-shadow:0 0 0 4px rgba(193,94,94,.15)}}
 .tcard.vencida{border-color:rgba(193,94,94,.3);animation:urgente 2s infinite;}
+
+/* TIMER BAR */
+.timer-bar{background:var(--v2);color:#fff;padding:8px 28px;display:flex;align-items:center;gap:12px;font-size:12px;flex-shrink:0;}
+.timer-bar.hidden{display:none;}
+.timer-clock{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;letter-spacing:1px;min-width:70px;}
+.timer-info{flex:1;opacity:.9;}
+.timer-info strong{font-weight:700;}
+.btn-stop{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:6px;padding:4px 12px;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:.2s;white-space:nowrap;}
+.btn-stop:hover{background:rgba(255,255,255,.35);}
+
+/* BOTÃO PLAY NOS CARDS */
+.btn-play{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:none;cursor:pointer;font-size:11px;transition:.2s;flex-shrink:0;}
+.btn-play.play{background:#e8f5e9;color:#2e7d32;}
+.btn-play.play:hover{background:#c8e6c9;}
+.btn-play.stop{background:#ffebee;color:#c62828;}
+.btn-play.stop:hover{background:#ffcdd2;}
 </style>
 </head>
 <body>
@@ -115,8 +132,18 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
     <h1>Tarefas do Escritório</h1>
     <p>Via Astrea · Cavalcante Pinheiro Advocacia</p>
   </div>
-  <a href="/" class="hd-back">← Voltar</a>
+  <a href="/dashboard.html" class="hd-back">← Dashboard</a>
 </header>
+
+<!-- BARRA DE TEMPORIZADOR ATIVO -->
+<div class="timer-bar hidden" id="timer-bar">
+  <div class="timer-clock" id="timer-clock">00:00:00</div>
+  <div class="timer-info">
+    Sessão ativa: <strong id="timer-tarefa">—</strong>
+    <span id="timer-cliente" style="opacity:.75;margin-left:6px"></span>
+  </div>
+  <button class="btn-stop" onclick="encerrarSessaoTarefa()">⬛ Encerrar</button>
+</div>
 
 <!-- BARRA DE FILTROS -->
 <div class="barra">
@@ -198,6 +225,7 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
     <table style="width:100%;border-collapse:collapse;font-size:12px;">
       <thead>
         <tr style="background:var(--v1);color:#fff;">
+          <th style="padding:10px 12px;text-align:left;font-weight:700;font-size:11px;">Cliente</th>
           <th style="padding:10px 12px;text-align:left;font-weight:700;font-size:11px;">Parte</th>
           <th style="padding:10px 12px;text-align:left;font-weight:700;font-size:11px;">Processo</th>
           <th style="padding:10px 12px;text-align:left;font-weight:700;font-size:11px;">Vara</th>
@@ -222,6 +250,7 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
     <h2 id="modal-dil-titulo">Nova Diligência</h2>
     <input type="hidden" id="dil-id">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="mfld" style="grid-column:span 2"><label>Cliente vinculado</label><select id="dil-cliente" style="width:100%;padding:8px 10px;border:1px solid #d0e0e0;border-radius:8px;font-size:13px;color:var(--v1,#1f3e3c);background:#fff"><option value="">— Nenhum (sem vínculo) —</option></select></div>
       <div class="mfld" style="grid-column:span 2"><label>Nome da Parte *</label><input id="dil-parte" placeholder="Ex: João da Silva"></div>
       <div class="mfld"><label>Número do Processo</label><input id="dil-processo" placeholder="0000000-00.0000.0.00.0000"></div>
       <div class="mfld"><label>Local / Fórum *</label>
@@ -308,7 +337,11 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
       <div class="mfld"><label>Prazo Interno</label><input type="date" id="m-prazo-interno" title="Meta interna do escritório"></div>
     </div>
     <div class="mfld"><label>Descrição</label><textarea id="m-descricao" placeholder="Detalhes, orientações, contexto..." rows="3"></textarea></div>
-    <div class="mfld"><label>Cliente</label><input id="m-cliente" placeholder="Nome do cliente"></div>
+    <div class="mfld"><label>Cliente</label>
+      <select id="m-cliente-id">
+        <option value="">— Sem vínculo com cliente —</option>
+      </select>
+    </div>
     <div class="mfld"><label>Processo</label><input id="m-processo" placeholder="Partes / descrição"></div>
     <div class="mfld"><label>Nº do Processo</label><input id="m-numero" placeholder="0000000-00.0000.0.00.0000"></div>
     <div class="mfld"><label>Status</label>
@@ -316,6 +349,7 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
         <option value="a_fazer">A Fazer</option>
         <option value="em_andamento">Em Andamento</option>
         <option value="aguardando">Aguardando</option>
+        <option value="acompanhando">Acompanhando</option>
         <option value="concluido">Concluído</option>
       </select>
     </div>
@@ -336,6 +370,7 @@ const COLS_DEF = [
   { key:'a_fazer',      label:'A Fazer',      cor:'#1f3e3c' },
   { key:'em_andamento', label:'Em Andamento',  cor:'#2b6052' },
   { key:'aguardando',   label:'Aguardando',    cor:'#d97706' },
+  { key:'acompanhando', label:'Acompanhando',  cor:'#1a5fa8' },
   { key:'concluido',    label:'Concluído',     cor:'#a7a897' }
 ];
 
@@ -355,6 +390,11 @@ const fmtData = iso => iso ? new Date(iso+'T12:00:00').toLocaleDateString('pt-BR
 let todas = [], filtradas = [], viewAtual = 'kanban', editando = null;
 let dragId = null;
 
+// ── SESSÃO / TEMPORIZADOR ─────────────────────────────────────────
+let _sessaoAtiva = null;   // { id, tarefa_id, titulo, cliente, cliente_id }
+let _timerInt    = null;
+let _sessaoInicioMs = null;
+
 // ── SUPABASE ───────────────────────────────────────────────────────
 async function sbGet(q) { const sep=q.indexOf('?');const tab=sep>=0?q.slice(0,sep):q;const filt=sep>=0?q.slice(sep+1):'';return DB.get(tab,filt).catch(()=>[]); }
 async function sbPost(t,b) { const r=await DB.insert(t,b);return r; }
@@ -363,6 +403,7 @@ async function sbDelete(t,id) { await DB.delete(t,`id=eq.${id}`); }
 
 // ── CARREGAR ───────────────────────────────────────────────────────
 async function carregar() {
+  await carregarSessaoAtiva();
   todas = await sbGet('tarefas_astrea?order=prazo_fatal.asc.nullslast,prazo.asc.nullslast,criado_em.desc&limit=500');
   filtrar();
   renderView();
@@ -444,33 +485,6 @@ async function verificarNotificacoes() {
   });
 
   if (!Object.keys(porResponsavel).length) return;
-
-  // Enviar e-mail individualizado para cada responsável — máximo 1x por dia por pessoa
-  if (WEBHOOK_EMAIL) {
-    const diaHoje = hoje(); // ex: "2026-07-15"
-    for (const [resp, dados] of Object.entries(porResponsavel)) {
-      const emailResp = EQUIPE[resp]?.email;
-      if (!emailResp) continue;
-
-      // Cooldown: só envia se não enviou hoje ainda
-      const chaveLocal = `cp_notif_${resp.replace(/\s+/g,'_')}_${diaHoje}`;
-      if (localStorage.getItem(chaveLocal)) continue; // já enviou hoje
-
-      const subject = `⚠️ CP Tarefas — ${dados.vencidas.length} vencida(s) e ${dados.urgentes.length} urgente(s) — ${resp}`;
-      const linhas = [
-        dados.vencidas.length  ? `🔴 VENCIDAS:\n${dados.vencidas.map(t=>`• ${t.titulo} — prazo fatal: ${fmtData(t.prazo_fatal)} | ${t.cliente||'sem cliente'}`).join('\n')}` : '',
-        dados.urgentes.length  ? `🟡 VENCEM EM ATÉ 3 DIAS:\n${dados.urgentes.map(t=>`• ${t.titulo} — prazo fatal: ${fmtData(t.prazo_fatal)} | ${t.cliente||'sem cliente'}`).join('\n')}` : ''
-      ].filter(Boolean).join('\n\n');
-      const body = `Olá, ${resp.split(' ')[0]}!\n\nSeguem as tarefas com prazo próximo ou vencido:\n\n${linhas}\n\nAcesse: https://sistemacp.vercel.app/tarefas.html\n\nCavalcante Pinheiro Advocacia`;
-      try {
-        fetch(WEBHOOK_EMAIL, {
-          method:'POST', mode:'no-cors',
-          body: JSON.stringify({ to: emailResp, subject, body })
-        });
-        localStorage.setItem(chaveLocal, '1'); // marca como enviado hoje
-      } catch {}
-    }
-  }
 
   // Banner na tela
   const totalVenc = Object.values(porResponsavel).reduce((s,d)=>s+d.vencidas.length,0);
@@ -557,9 +571,12 @@ function renderCard(t) {
   const venc = t.prazo < hoje() && t.status !== 'concluido';
   const urg  = t.prazo >= hoje() && t.prazo <= daqui7() && t.status !== 'concluido';
   const prazoCls = venc ? 'prazo-venc' : urg ? 'prazo-urg' : 'prazo-ok';
-  const prazoTxt = t.prazo ? fmtData(t.prazo) : 'Sem prazo';
+  const isAtiva  = _sessaoAtiva && _sessaoAtiva.tarefa_id === t.id;
+  const playBtn  = isAtiva
+    ? `<button class="btn-play stop" title="Encerrar sessão" onclick="event.stopPropagation();encerrarSessaoTarefa()">⬛</button>`
+    : `<button class="btn-play play" title="Iniciar sessão" onclick="event.stopPropagation();iniciarSessaoTarefaPorId('${t.id}')">▶</button>`;
   return `
-    <div class="tcard${venc?' vencida':''}" draggable="true" id="tc-${t.id}"
+    <div class="tcard${venc?' vencida':''}${isAtiva?' sessao-ativa':''}" draggable="true" id="tc-${t.id}"
          ondragstart="dragStart(event,'${t.id}')" ondragend="dragEnd(event)"
          onclick="abrirDetalhe('${t.id}')">
       ${t.origem==='astrea'?'<div class="astrea-badge" title="Via Astrea">A</div>':''}
@@ -571,7 +588,10 @@ function renderCard(t) {
       </div>
       <div class="tcard-footer">
         <span class="prazo-badge ${prazoCls}">${venc?'⚠ ':urg?'🕐 ':''}${prazotxt(t)}</span>
-        <div class="origem-dot ${t.origem||'manual'}" title="${t.origem==='astrea'?'Via Astrea':'Manual'}"></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          ${playBtn}
+          <div class="origem-dot ${t.origem||'manual'}" title="${t.origem==='astrea'?'Via Astrea':'Manual'}"></div>
+        </div>
       </div>
     </div>`;
 }
@@ -583,6 +603,90 @@ function prazotxt(t) {
   if (diff < 0) return `Venceu há ${Math.abs(diff)} dia${Math.abs(diff)>1?'s':''}`;
   if (diff === 1) return 'Amanhã';
   return fmtData(t.prazo);
+}
+
+// ── SESSÃO / TEMPORIZADOR ─────────────────────────────────────────
+async function carregarSessaoAtiva() {
+  const U = window.CP_USER;
+  if (!U) return;
+  try {
+    const rows = await sbGet(`sessoes?colaboradora=eq.${encodeURIComponent(U.nome)}&fim=is.null&order=inicio.desc&limit=1`);
+    if (rows && rows.length) {
+      const s = rows[0];
+      _sessaoAtiva = { id: s.id, tarefa_id: null, titulo: s.tipo_atividade || '—', cliente: s.cliente || '', cliente_id: s.cliente_id };
+      _sessaoInicioMs = new Date(s.inicio).getTime();
+      mostrarTimerBar();
+      _timerInt = setInterval(atualizarTimerTarefa, 1000);
+    }
+  } catch(e) {}
+}
+
+async function iniciarSessaoTarefaPorId(id) {
+  const t = todas.find(x => x.id === id);
+  if (!t) return;
+  await iniciarSessaoTarefa({ id: t.id, titulo: t.titulo, cliente: t.cliente || '', cliente_id: t.cliente_id || null });
+}
+
+async function iniciarSessaoTarefa(tarefa) {
+  if (_sessaoAtiva) await encerrarSessaoTarefa();
+  const U = window.CP_USER;
+  if (!U) return;
+  try {
+    const payload = {
+      colaboradora: U.nome,
+      cargo: U.cargo || '',
+      cliente: tarefa.cliente || '',
+      cliente_id: tarefa.cliente_id || null,
+      tipo_atividade: tarefa.titulo,
+      ambiente: 'tarefas',
+      inicio: new Date().toISOString(),
+      fim: null
+    };
+    const rows = await sbPost('sessoes', payload);
+    const id = rows && rows[0] ? rows[0].id : null;
+    _sessaoAtiva = { id, tarefa_id: tarefa.id, titulo: tarefa.titulo, cliente: tarefa.cliente, cliente_id: tarefa.cliente_id };
+    _sessaoInicioMs = Date.now();
+    notificar('iniciou_timer', `${(window.CP_USER?.nome||'').split(' ')[0]} iniciou o timer em "${tarefa.titulo}"${tarefa.cliente?' ('+tarefa.cliente+')':''}`);
+    mostrarTimerBar();
+    if (_timerInt) clearInterval(_timerInt);
+    _timerInt = setInterval(atualizarTimerTarefa, 1000);
+    renderView();
+  } catch(e) { console.error('Erro ao iniciar sessão', e); }
+}
+
+async function encerrarSessaoTarefa() {
+  if (!_sessaoAtiva) return;
+  const { id } = _sessaoAtiva;
+  if (_timerInt) { clearInterval(_timerInt); _timerInt = null; }
+  _sessaoAtiva = null;
+  document.getElementById('timer-bar').classList.add('hidden');
+  if (id) {
+    try {
+      await sbPatch('sessoes', id, {
+        fim: new Date().toISOString(),
+        duracao_minutos: Math.round((Date.now() - _sessaoInicioMs) / 60000)
+      });
+    } catch(e) {}
+  }
+  _sessaoInicioMs = null;
+  renderView();
+}
+
+function atualizarTimerTarefa() {
+  if (!_sessaoInicioMs) return;
+  const seg = Math.floor((Date.now() - _sessaoInicioMs) / 1000);
+  const h = String(Math.floor(seg / 3600)).padStart(2,'0');
+  const m = String(Math.floor((seg % 3600) / 60)).padStart(2,'0');
+  const s = String(seg % 60).padStart(2,'0');
+  const el = document.getElementById('timer-clock');
+  if (el) el.textContent = `${h}:${m}:${s}`;
+}
+
+function mostrarTimerBar() {
+  document.getElementById('timer-bar').classList.remove('hidden');
+  document.getElementById('timer-tarefa').textContent = _sessaoAtiva.titulo || '—';
+  document.getElementById('timer-cliente').textContent = _sessaoAtiva.cliente ? `· ${_sessaoAtiva.cliente}` : '';
+  atualizarTimerTarefa();
 }
 
 // ── DRAG & DROP ────────────────────────────────────────────────────
@@ -600,6 +704,7 @@ async function dropCard(e, status) {
   t.status = status;
   renderKanban(); renderKPIs();
   await sbPatch('tarefas_astrea', dragId, { status });
+  if (status === 'concluido') notificar('concluiu', `${(window.CP_USER?.nome||'').split(' ')[0]} concluiu "${t.titulo}"${t.cliente?' ('+t.cliente+')':''}`);
   dragId = null;
 }
 
@@ -650,21 +755,24 @@ function acaoNova() {
 }
 
 // ── MODAL ──────────────────────────────────────────────────────────
-function abrirNova() {
+async function abrirNova() {
   editando = null;
   document.getElementById('modal-titulo').textContent = 'Nova Tarefa';
   document.getElementById('modal-sub').textContent = '';
   document.getElementById('m-id').value = '';
-  ['m-titulo','m-cliente','m-processo','m-numero','m-delegante','m-descricao'].forEach(id=>document.getElementById(id).value='');
+  ['m-titulo','m-processo','m-numero','m-delegante','m-descricao'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('m-resp').value = '';
   document.getElementById('m-prazo-fatal').value = '';
   document.getElementById('m-prazo-interno').value = '';
   document.getElementById('m-status').value = 'a_fazer';
   document.getElementById('btn-del').style.display = 'none';
+  const sel = document.getElementById('m-cliente-id');
+  if (sel.options.length <= 1) await carregarClientesDil();
+  sel.value = '';
   document.getElementById('modal').classList.add('show');
 }
 
-function abrirDetalhe(id) {
+async function abrirDetalhe(id) {
   const t = todas.find(x=>x.id===id);
   if (!t) return;
   editando = t;
@@ -677,7 +785,9 @@ function abrirDetalhe(id) {
   document.getElementById('m-prazo-fatal').value = t.prazo_fatal||t.prazo||'';
   document.getElementById('m-prazo-interno').value = t.prazo_interno||'';
   document.getElementById('m-descricao').value = t.descricao||'';
-  document.getElementById('m-cliente').value = t.cliente||'';
+  const selC = document.getElementById('m-cliente-id');
+  if (selC.options.length <= 1) await carregarClientesDil();
+  selC.value = t.cliente_id||'';
   document.getElementById('m-processo').value = t.processo||'';
   document.getElementById('m-numero').value = t.numero_processo||'';
   document.getElementById('m-status').value = t.status||'a_fazer';
@@ -698,20 +808,28 @@ async function salvarTarefa() {
     prazo_interno:   document.getElementById('m-prazo-interno').value||null,
     prazo:           document.getElementById('m-prazo-fatal').value||null, // retrocompat
     descricao:       document.getElementById('m-descricao').value.trim()||null,
-    cliente:         document.getElementById('m-cliente').value.trim()||null,
+    cliente_id:      document.getElementById('m-cliente-id').value||null,
+    cliente:         (() => { const s=document.getElementById('m-cliente-id'); return s.value ? (s.options[s.selectedIndex]?.text||null) : null; })(),
     processo:        document.getElementById('m-processo').value.trim()||null,
     numero_processo: document.getElementById('m-numero').value.trim()||null,
     status:          document.getElementById('m-status').value,
     origem:          editando?.origem||'manual'
   };
   const id = document.getElementById('m-id').value;
+  const _autor = (window.CP_USER?.nome||'').split(' ')[0];
   if (id) {
+    const _ant = todas.find(t=>t.id===id);
     await sbPatch('tarefas_astrea', id, dados);
     const idx = todas.findIndex(t=>t.id===id);
     if (idx>=0) Object.assign(todas[idx], dados);
+    if (dados.responsavel && dados.responsavel !== _ant?.responsavel)
+      notificar('atribuiu', `${_autor} atribuiu "${dados.titulo}" a ${dados.responsavel.split(' ')[0]}`);
+    if (dados.status === 'concluido' && _ant?.status !== 'concluido')
+      notificar('concluiu', `${_autor} concluiu "${dados.titulo}"${dados.cliente?' ('+dados.cliente+')':''}`);
   } else {
     const novo = await sbPost('tarefas_astrea', dados);
     if (novo) { const d=Array.isArray(novo)?novo[0]:novo; todas.unshift(d); }
+    if (dados.responsavel) notificar('atribuiu', `${_autor} criou e atribuiu "${dados.titulo}" a ${dados.responsavel.split(' ')[0]}`);
   }
   fecharModal(); renderView(); renderKPIs();
 }
@@ -727,9 +845,25 @@ async function excluirTarefa() {
 // ── DILIGÊNCIAS ────────────────────────────────────────────────────
 let todasDil = [];
 let editandoDilId = null;
+let _clientesMap = {}; // id → nome
+
+async function carregarClientesDil() {
+  try {
+    const lista = await sbGet('clientes?order=nome.asc&select=id,nome') || [];
+    _clientesMap = {};
+    lista.forEach(c => { _clientesMap[c.id] = c.nome; });
+    const opts = '<option value="">— Sem vínculo com cliente —</option>' +
+      lista.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+    const selDil = document.getElementById('dil-cliente');
+    if (selDil) selDil.innerHTML = opts;
+    const selTar = document.getElementById('m-cliente-id');
+    if (selTar) selTar.innerHTML = opts;
+  } catch(e) {}
+}
 
 async function carregarDiligencias() {
   try {
+    await carregarClientesDil();
     const resultado = await sbGet('diligencias?order=data_agendada.asc.nullslast,criado_em.desc');
     todasDil = Array.isArray(resultado) ? resultado : [];
     renderDiligencias();
@@ -773,7 +907,9 @@ function renderDiligencias() {
     const dataBR = d.data_agendada ? d.data_agendada.split('T')[0].split('-').reverse().join('/') : '—';
     const res = resultadoLabel[d.resultado||''] || d.resultado || '—';
     const sc  = statusColor[d.status] || '#a7a897';
+    const nomeCliente = d.cliente_id ? (_clientesMap[d.cliente_id] || d.cliente_id.slice(0,8)+'…') : '—';
     return `<tr style="background:${bg};border-bottom:1px solid #f0f4f4;cursor:pointer" onclick="abrirEditarDiligencia('${d.id}')">
+      <td style="padding:9px 12px;font-size:11px;color:#1f3e3c;font-weight:600;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${nomeCliente}">${nomeCliente}</td>
       <td style="padding:9px 12px;font-weight:600;color:var(--v1);font-size:12px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${d.nome_parte||''}">${d.nome_parte||'—'}</td>
       <td style="padding:9px 12px;font-size:11px;color:#555;font-family:monospace">${d.numero_processo||'—'}</td>
       <td style="padding:9px 12px;font-size:11px;color:#555;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.vara||'—'}</td>
@@ -805,6 +941,7 @@ function abrirNovaDiligencia() {
   document.getElementById('dil-data').value     = '';
   document.getElementById('dil-resultado').value= '';
   document.getElementById('dil-status').value   = 'pendente';
+  document.getElementById('dil-cliente').value  = '';
   document.getElementById('dil-btn-del').style.display = 'none';
   document.getElementById('modal-dil').classList.add('show');
 }
@@ -830,6 +967,7 @@ function abrirEditarDiligencia(id) {
   document.getElementById('dil-obs').value              = d.resultado_obs||d.obs||'';
   document.getElementById('dil-link').value             = d.link||'';
   document.getElementById('dil-status').value           = d.status||'pendente';
+  document.getElementById('dil-cliente').value          = d.cliente_id||'';
   document.getElementById('dil-btn-del').style.display  = 'inline-block';
   document.getElementById('modal-dil').classList.add('show');
 }
@@ -857,6 +995,7 @@ async function salvarDiligencia() {
     obs:             document.getElementById('dil-obs').value.trim()||null,
     link:            document.getElementById('dil-link').value.trim()||null,
     status:          document.getElementById('dil-status').value||'pendente',
+    cliente_id:      document.getElementById('dil-cliente').value||null,
     atualizado_em:   new Date().toISOString()
   };
 

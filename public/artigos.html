@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<script src="/auth.js"></script>
+<script src="/db-client.js"></script>
+<script src="/seo-artigo.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1f3e3c">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<title>Artigos do site — Cavalcante Pinheiro Advocacia</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Rascunhos diários de artigos para o blog do site (api/_artigos.js).
+   Nada vai ao ar sem leitura: o botão Publicar só libera com todos os pontos conferidos. */
+:root{
+  --v1:#1f3e3c; --v2:#2b5050; --bg:#f2fdff; --bege:#a7a897; --verde:#2a8f6e; --verm:#c25e5e;
+  --amarelo:#b8860b; --suave:#5b6b68; --linha:rgba(167,168,151,.3);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--v1);font-size:14px;}
+[hidden]{display:none!important;}
+header{background:var(--v1);color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:20;}
+header h1{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;}
+header p{font-size:11px;color:var(--bege);margin-top:2px;}
+.hd-back{color:var(--bege);font-size:12px;text-decoration:none;white-space:nowrap;}
+.main{max-width:1280px;margin:0 auto;padding:20px 24px 80px;}
+.barra{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center;}
+select.f,input.f,textarea.f{padding:10px 12px;border:1px solid rgba(167,168,151,.5);border-radius:10px;font:inherit;font-size:13px;background:#fff;color:var(--v1);width:100%;}
+select.f{width:auto;}
+.btn{padding:10px 16px;border-radius:10px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;border:none;white-space:nowrap;}
+.btn-p{background:var(--v1);color:#fff;} .btn-p:hover{background:var(--v2);}
+.btn-s{background:#fff;color:var(--v1);border:1px solid var(--linha);}
+.btn-d{background:#fff;color:var(--verm);border:1px solid rgba(194,94,94,.4);}
+.btn-pub{background:var(--verde);color:#fff;}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.msg{padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:13px;}
+.msg.erro{background:#fbecec;color:var(--verm);border:1px solid rgba(194,94,94,.35);}
+.msg.ok{background:#e9f5f0;color:var(--verde);border:1px solid rgba(42,143,110,.35);}
+.msg.info{background:#fff;border:1px solid var(--linha);color:var(--suave);}
+
+.grade{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start;}
+.lista{display:flex;flex-direction:column;gap:8px;}
+.card{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:12px 14px;cursor:pointer;}
+.card:hover{border-color:var(--bege);}
+.card.ativo{border-color:var(--v1);box-shadow:0 0 0 1px var(--v1);}
+.card-top{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--suave);margin-bottom:6px;}
+.card-tit{font-weight:700;line-height:1.35;}
+.chip{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:10px;background:#e3ebe8;color:var(--v1);}
+.st-rascunho{background:#fff6e0;color:var(--amarelo);} .st-publicado{background:#e9f5f0;color:var(--verde);}
+.st-erro,.st-erro_redacao,.st-conferir_painel{background:#fbecec;color:var(--verm);} .st-descartado{background:#f0f0ee;color:var(--suave);}
+.st-pauta,.st-publicando,.st-na_fila{background:#e3ebe8;color:var(--v2);}
+
+.painel{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:20px 22px;}
+.bloco{margin-bottom:18px;}
+.rot{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.1px;color:var(--bege);margin-bottom:6px;display:flex;justify-content:space-between;}
+.noticia{background:#f4f3ee;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.55;}
+.noticia a{color:var(--v2);}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.campos .full{grid-column:1/-1;}
+.capas{display:flex;gap:8px;flex-wrap:wrap;}
+.capas img{width:110px;height:66px;object-fit:cover;border-radius:8px;border:2px solid transparent;cursor:pointer;}
+.capas img.sel{border-color:var(--v1);}
+/* Prévia no estilo do blog do site */
+.previa{border:1px solid var(--linha);border-radius:12px;padding:22px 26px;background:#fff;}
+.previa h3.tit{font-family:'Cormorant Garamond',serif;font-size:28px;line-height:1.2;margin-bottom:12px;}
+.previa .capa{width:100%;max-height:300px;object-fit:cover;border-radius:10px;margin-bottom:14px;}
+.corpo{outline:none;font-size:15px;line-height:1.7;color:#333;}
+.corpo p{margin-bottom:12px;} .corpo h3{font-size:18px;margin:18px 0 8px;color:var(--v1);}
+.corpo ul{margin:0 0 12px 22px;} .corpo a{color:var(--v2);}
+.corpo:focus{background:#fffdf5;}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #eef0ec;font-size:13px;line-height:1.5;cursor:pointer;}
+.checks input{margin-top:3px;accent-color:var(--v1);}
+.seo-nota{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;}
+.seo-itens{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;font-size:12.5px;margin-top:6px;}
+.seo-itens div{padding:3px 0;} .seo-ok{color:var(--verde);} .seo-falta{color:var(--verm);}
+@media (max-width:900px){.seo-itens{grid-template-columns:1fr;}}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;position:sticky;bottom:0;background:#fff;padding:12px 0 0;border-top:1px solid var(--linha);}
+.vazio{color:var(--suave);padding:30px;text-align:center;}
+@media (max-width:900px){.grade{grid-template-columns:1fr;}.campos{grid-template-columns:1fr;}.main{padding:16px;}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Artigos do site</h1><p>Rascunhos diários a partir das notícias · nada vai ao ar sem o seu clique</p></div>
+  <a class="hd-back" href="/index.html">← Início</a>
+</header>
+
+<div class="main">
+  <div id="msg"></div>
+  <div class="barra">
+    <select class="f" id="filtro">
+      <option value="revisar">Para revisar</option>
+      <option value="publicado">Publicados</option>
+      <option value="descartado">Descartados</option>
+      <option value="todos">Todos</option>
+    </select>
+    <span style="flex:1"></span>
+    <button class="btn btn-s" id="bt-gerar">Gerar pautas de hoje agora</button>
+  </div>
+
+  <div class="grade">
+    <div class="lista" id="lista"><div class="vazio">Carregando…</div></div>
+    <div id="editor"><div class="painel vazio">Escolha um artigo na lista.</div></div>
+  </div>
+</div>
+
+<script>
+const TEMA = { transacao: 'Transação', decisoes: 'Decisões', reforma: 'Reforma e Simples', saude: 'Saúde', geral: 'Geral' };
+const STATUS = { pauta: 'Redigindo', rascunho: 'Para revisar', publicando: 'Publicando', publicado: 'Publicado', descartado: 'Descartado', erro: 'Erro ao publicar', erro_redacao: 'Erro na redação', conferir_painel: 'Conferir no painel', na_fila: 'Na fila (sai pelo Mac)' };
+const CAPAS = ['transacao.jpg', 'decisoes.jpg', 'reforma.jpg', 'saude.jpg'];
+let artigos = [], atual = null;
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const dm = s => s ? `${s.slice(8, 10)}/${s.slice(5, 7)}` : '';
+function aviso(tipo, texto) { document.getElementById('msg').innerHTML = texto ? `<div class="msg ${tipo}">${esc(texto)}</div>` : ''; }
+
+async function api(action, extra = {}) {
+  const r = await fetch('/api/artigos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...extra }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.erro || `Erro ${r.status}`);
+  return d;
+}
+
+async function carregar(manterId) {
+  try {
+    artigos = await DB.get('artigos_site', 'select=*&order=data_pauta.desc,criado_em.desc&limit=80');
+  } catch (e) { aviso('erro', 'Não foi possível carregar os artigos: ' + e.message); artigos = []; }
+  desenharLista();
+  const alvo = artigos.find(a => a.id === manterId) || null;
+  if (alvo) abrir(alvo.id); else if (!manterId) document.getElementById('editor').innerHTML = '<div class="painel vazio">Escolha um artigo na lista.</div>';
+}
+
+function filtrados() {
+  const f = document.getElementById('filtro').value;
+  if (f === 'todos') return artigos;
+  if (f === 'revisar') return artigos.filter(a => !['publicado', 'descartado'].includes(a.status));
+  return artigos.filter(a => a.status === f);
+}
+
+function desenharLista() {
+  const xs = filtrados(), el = document.getElementById('lista');
+  if (!xs.length) { el.innerHTML = '<div class="vazio">Nada aqui. As pautas chegam todo dia útil antes das 6h.</div>'; return; }
+  el.innerHTML = xs.map(a => `<div class="card ${atual && atual.id === a.id ? 'ativo' : ''}" data-id="${a.id}">
+    <div class="card-top"><span>${dm(a.data_pauta)} · <span class="chip ${(a.noticia || {}).formato === 'novidade' ? 'st-rascunho' : ''}">${(a.noticia || {}).formato === 'novidade' ? 'Novidade' : 'Tema'}</span> <span class="chip">${esc(TEMA[a.tema] || a.tema || '')}</span></span><span class="chip st-${a.status}">${esc(STATUS[a.status] || a.status)}</span></div>
+    <div class="card-tit">${esc(a.titulo || (a.noticia || {}).titulo || 'Pauta sem título')}</div></div>`).join('');
+  el.querySelectorAll('.card').forEach(c => c.onclick = () => abrir(c.dataset.id));
+}
+
+function abrir(id) {
+  atual = artigos.find(a => a.id === id);
+  desenharLista();
+  const a = atual, n = a.noticia || {}, ed = document.getElementById('editor');
+  const pontos = a.pontos_conferir || [];
+  const editavel = ['rascunho', 'erro'].includes(a.status);
+  const admin = !!(window.CP_USER && window.CP_USER.is_admin);
+  ed.innerHTML = `<div class="painel">
+    <div class="bloco"><div class="rot"><span>Notícia que originou a pauta</span><span>${esc(dm(n.data))}</span></div>
+      <div class="noticia"><strong>${esc(n.titulo)}</strong><br>${esc(n.resumo)}<br><em>${esc(n.por_que)}</em><br>
+      ${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">fonte oficial</a>` : ''} ${n.url_imprensa ? ` · <a href="${esc(n.url_imprensa)}" target="_blank" rel="noopener">imprensa</a>` : ''}</div></div>
+    ${a.status === 'pauta' ? '<div class="msg info">O texto desta pauta ainda está sendo redigido.</div>' : ''}
+    ${a.erro ? `<div class="msg erro">${esc(a.erro)}</div>` : ''}
+    ${a.url_publicada ? `<div class="msg ok">Publicado em ${esc(new Date(a.publicado_em).toLocaleString('pt-BR'))} por ${esc(a.publicado_por)}: <a href="${esc(a.url_publicada)}" target="_blank" rel="noopener">ver no site</a></div>` : ''}
+    ${a.titulo ? `
+    <div class="bloco campos">
+      <div class="full"><div class="rot">Título</div><input class="f" id="f-titulo" value="${esc(a.titulo)}" ${editavel ? '' : 'disabled'}></div>
+      <div><div class="rot">Palavra-chave principal</div><input class="f" id="f-kw" value="${esc(a.palavra_chave)}" ${editavel ? '' : 'disabled'}></div>
+      <div><div class="rot">Legenda da capa</div><input class="f" id="f-leg" maxlength="150" value="${esc(a.legenda)}" ${editavel ? '' : 'disabled'}></div>
+      <div><div class="rot">Endereço (final da URL)</div><input class="f" id="f-slug" value="${esc(a.slug)}" ${editavel ? '' : 'disabled'}></div>
+      <div><div class="rot">Tags</div><input class="f" id="f-tags" value="${esc(a.tags)}" ${editavel ? '' : 'disabled'}></div>
+      <div class="full"><div class="rot"><span>Descrição para o Google</span><span id="cont"></span></div><textarea class="f" id="f-desc" rows="2" maxlength="250" ${editavel ? '' : 'disabled'}>${esc(a.descricao)}</textarea></div>
+      <div class="full"><div class="rot">Capa</div><div class="capas">${CAPAS.map(c => `<img src="/capas-blog/${c}" data-c="${c}" class="${a.capa === c ? 'sel' : ''}" alt="">`).join('')}</div></div>
+    </div>
+    <div class="bloco"><div class="rot"><span>Texto (clique para editar)</span></div>
+      <div class="previa"><h3 class="tit" id="p-tit">${esc(a.titulo)}</h3><img class="capa" id="p-capa" src="/capas-blog/${esc(a.capa || CAPAS[0])}" alt="">
+      <div class="corpo" id="f-corpo" contenteditable="${editavel}">${a.corpo_html || ''}</div></div></div>
+    <div class="bloco"><div class="rot"><span>Google e buscas com IA</span><span id="seo-leitura"></span></div>
+      <div class="noticia"><span class="seo-nota" id="seo-nota"></span> <span style="font-size:12px;color:var(--suave);">de 100 · atualiza enquanto você edita</span><div class="seo-itens" id="seo-itens"></div></div></div>
+    <div class="bloco"><div class="rot"><span>Confira antes de publicar</span><span id="faltam"></span></div>
+      <div class="checks">${pontos.length ? pontos.map((p, i) => `<label><input type="checkbox" data-i="${i}" ${editavel ? '' : 'checked disabled'}><span>${esc(p)}</span></label>`).join('') : '<label><input type="checkbox" ' + (editavel ? '' : 'checked disabled') + '><span>Li o texto inteiro e conferi as fontes.</span></label>'}</div></div>
+    <div class="acoes">
+      ${editavel ? `<button class="btn btn-d" id="bt-desc">Descartar</button><button class="btn btn-s" id="bt-salvar">Salvar alterações</button>
+      ${admin ? '<button class="btn btn-pub" id="bt-pub" disabled>Publicar no site</button>' : '<span style="font-size:12px;color:var(--suave);align-self:center;">Só a Mariana publica.</span>'}` : ''}
+    </div>` : ''}
+  </div>`;
+  if (!a.titulo) return;
+  const desc = document.getElementById('f-desc'), cont = document.getElementById('cont');
+  const conta = () => cont.textContent = `${desc.value.length}/250`; conta(); desc.oninput = conta;
+  document.getElementById('f-titulo').oninput = e => { document.getElementById('p-tit').textContent = e.target.value; seo(); };
+  ['f-kw', 'f-slug', 'f-desc'].forEach(id => document.getElementById(id).addEventListener('input', seo));
+  document.getElementById('f-corpo').addEventListener('input', seo);
+  seo();
+  if (!editavel) return;
+  ed.querySelectorAll('.capas img').forEach(img => img.onclick = () => {
+    ed.querySelectorAll('.capas img').forEach(i => i.classList.remove('sel')); img.classList.add('sel');
+    document.getElementById('p-capa').src = img.src;
+  });
+  const checks = [...ed.querySelectorAll('.checks input')], pub = document.getElementById('bt-pub');
+  const confere = () => { const f = checks.filter(c => !c.checked).length; document.getElementById('faltam').textContent = f ? `faltam ${f}` : 'tudo conferido'; if (pub) pub.disabled = f > 0; };
+  checks.forEach(c => c.onchange = confere); confere();
+  document.getElementById('bt-salvar').onclick = () => salvar().then(() => aviso('ok', 'Alterações salvas.')).catch(e => aviso('erro', e.message));
+  document.getElementById('bt-desc').onclick = descartar;
+  if (pub) pub.onclick = publicar;
+}
+
+function dadosDoForm() {
+  const capa = document.querySelector('.capas img.sel');
+  return {
+    id: atual.id, titulo: document.getElementById('f-titulo').value, slug: document.getElementById('f-slug').value,
+    tags: document.getElementById('f-tags').value, descricao: document.getElementById('f-desc').value,
+    formato: (atual.noticia || {}).formato || 'tema', palavra_chave: document.getElementById('f-kw').value, legenda: document.getElementById('f-leg').value,
+    corpo_html: document.getElementById('f-corpo').innerHTML, capa: capa ? capa.dataset.c : atual.capa
+  };
+}
+function seo() {
+  const r = SeoArtigo.avaliar(dadosDoForm());
+  const nota = document.getElementById('seo-nota');
+  nota.textContent = r.nota; nota.style.color = r.nota >= 80 ? 'var(--verde)' : r.nota >= 60 ? 'var(--amarelo)' : 'var(--verm)';
+  document.getElementById('seo-leitura').textContent = `${r.palavras} palavras · ${r.leitura_min} min de leitura`;
+  document.getElementById('seo-itens').innerHTML = r.itens.map(i => `<div class="${i.ok ? 'seo-ok' : 'seo-falta'}">${i.ok ? '✓' : '○'} ${esc(i.txt)}</div>`).join('');
+}
+async function salvar() { await api('salvar', dadosDoForm()); }
+
+async function descartar() {
+  if (!confirm('Descartar este artigo? Ele sai da lista de revisão (fica em "Descartados").')) return;
+  try { await api('descartar', { id: atual.id }); aviso('ok', 'Artigo descartado.'); atual = null; await carregar(); } catch (e) { aviso('erro', e.message); }
+}
+
+async function publicar() {
+  const f = dadosDoForm();
+  if (!confirm(`Publicar no site agora?\n\n"${f.titulo}"\n\nO artigo vai ao ar no blog do cavalcantepinheiroadv.com.br, assinado por Mariana Pinheiro.`)) return;
+  const bt = document.getElementById('bt-pub'); bt.disabled = true; bt.textContent = 'Publicando…';
+  try {
+    await salvar();
+    const d = await api('publicar', { id: atual.id });
+    aviso('ok', d.fila ? 'Na fila de publicação. O seu Mac envia ao site em até 3 minutos (precisa estar ligado e com internet).' : 'Publicado. ' + (d.url ? 'Endereço: ' + d.url : ''));
+  } catch (e) { aviso('erro', 'Não publicou: ' + e.message); }
+  await carregar(atual.id);
+}
+
+document.getElementById('filtro').onchange = desenharLista;
+document.getElementById('bt-gerar').onclick = async () => {
+  const bt = document.getElementById('bt-gerar'); bt.disabled = true;
+  try {
+    bt.textContent = 'Pesquisando notícias… (até 2 min)';
+    const p = await api('gerar_pautas');
+    if (p.aviso) aviso('info', p.aviso);
+    await carregar();
+    bt.textContent = 'Redigindo os artigos… (até 3 min)';
+    const r = await api('redigir');
+    aviso(r.erros && r.erros.length ? 'erro' : 'ok', `${r.redigidos} artigo(s) prontos para revisão.${r.erros && r.erros.length ? ' Erros: ' + r.erros.join('; ') : ''}`);
+  } catch (e) { aviso('erro', e.message); }
+  bt.disabled = false; bt.textContent = 'Gerar pautas de hoje agora';
+  await carregar();
+};
+carregar();
+</script>
+</body>
+</html>

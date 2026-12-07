@@ -86,13 +86,52 @@ main.show{display:block;}
 .hoje-txt{font-size:13px;color:var(--texto);font-weight:500;line-height:1.4;margin-bottom:1px;}
 .hoje-sub{font-size:11px;color:var(--texto3);}
 
+/* HOME HERO */
+.home-hero{margin-bottom:14px;padding-bottom:16px;border-bottom:1px solid var(--borda);}
+.hero-label{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sage);margin-bottom:8px;}
+.hero-nome{font-family:'Playfair Display',serif;font-size:26px;font-weight:600;color:var(--v1);margin-bottom:8px;line-height:1.15;}
+.hero-frase{font-size:13px;color:var(--texto2);line-height:1.65;font-style:italic;}
+.hero-aniv{margin-top:12px;padding:9px 14px;border-left:3px solid var(--borda2);background:rgba(184,149,90,.05);font-size:12px;color:var(--ouro);border-radius:0 7px 7px 0;line-height:1.5;display:none;}
+/* PULSE */
+.pulse-card{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:10px;margin-bottom:14px;border:1px solid;}
+.pulse-card.ok{background:rgba(45,122,94,.07);border-color:rgba(45,122,94,.22);}
+.pulse-card.att{background:rgba(192,122,32,.07);border-color:rgba(192,122,32,.25);}
+.pulse-card.new{background:rgba(43,80,80,.08);border-color:rgba(43,80,80,.2);}
+.pulse-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;animation:pulsar 2s ease-in-out infinite;}
+@keyframes pulsar{0%,100%{opacity:1}50%{opacity:.4}}
+.pulse-card.ok .pulse-dot{background:var(--ok);}
+.pulse-card.att .pulse-dot{background:var(--av);}
+.pulse-card.new .pulse-dot{background:var(--v2);}
+.pulse-txt{font-size:12px;font-weight:600;line-height:1.4;}
+.pulse-card.ok .pulse-txt{color:var(--ok);}
+.pulse-card.att .pulse-txt{color:var(--av);}
+.pulse-card.new .pulse-txt{color:var(--v2);}
 /* KPIs */
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
-.kpi{background:var(--card);border:1px solid var(--borda);border-radius:var(--r);padding:14px 10px;text-align:center;box-shadow:0 1px 3px rgba(31,62,60,.04);}
-.kpi-n{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--v1);line-height:1;margin-bottom:3px;}
+.kpi{background:var(--card);border:1px solid var(--borda);border-radius:var(--r);padding:12px 8px;text-align:center;box-shadow:0 1px 3px rgba(31,62,60,.04);}
+.kpi-n{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--v1);line-height:1;margin-bottom:5px;}
 .kpi:nth-child(2) .kpi-n{color:var(--ok);}
 .kpi:nth-child(3) .kpi-n{color:var(--av);}
+.kpi-bar{height:3px;background:rgba(31,62,60,.08);border-radius:2px;margin:0 4px 5px;}
+.kpi-fill{height:3px;background:var(--v1);border-radius:2px;transition:width .5s ease;}
+.kpi-fill-ok{background:var(--ok);}
+.kpi-fill-av{background:var(--av);}
 .kpi-l{font-size:9px;color:var(--texto3);font-weight:600;letter-spacing:.06em;text-transform:uppercase;}
+/* INSIGHT CARDS */
+.insight-section{margin-bottom:16px;}
+.insight-lbl{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--texto3);margin-bottom:8px;}
+.insight-card{background:var(--card);border:1px solid var(--borda);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:7px;cursor:pointer;transition:box-shadow .12s,border-color .12s;}
+.insight-card:last-child{margin-bottom:0;}
+.insight-card:hover{box-shadow:0 2px 9px rgba(31,62,60,.07);border-color:rgba(31,62,60,.14);}
+.insight-card.urgente{border-color:rgba(192,122,32,.3);background:rgba(192,122,32,.04);}
+.insight-ic{font-size:16px;flex-shrink:0;}
+.insight-body{flex:1;min-width:0;}
+.insight-tit{font-size:12px;font-weight:700;color:var(--v1);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.insight-card.urgente .insight-tit{color:var(--av);}
+.insight-sub{font-size:11px;color:var(--texto3);}
+.insight-arr{font-size:16px;color:var(--texto3);flex-shrink:0;}
+/* Ocultar seções antigas (mantidas no DOM para compatibilidade) */
+.pend.show,.hoje.show{display:none!important;}
 
 /* GRUPO */
 .grp-lbl{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--texto3);margin:14px 0 7px 2px;}
@@ -181,7 +220,8 @@ main.show{display:block;}
 .kanban-col-hdr.done{background:rgba(45,122,94,.12);color:var(--ok);}
 .kanban-count{background:rgba(31,62,60,.1);border-radius:99px;padding:1px 7px;font-size:10px;}
 .kanban-col-body{padding:8px;display:flex;flex-direction:column;gap:6px;min-height:60px;}
-.kanban-card{background:var(--card);border-radius:8px;padding:11px 12px;box-shadow:0 1px 4px rgba(31,62,60,.06);border:1px solid var(--borda);}
+.kanban-card{background:var(--card);border-radius:8px;padding:11px 12px;box-shadow:0 1px 4px rgba(31,62,60,.06);border:1px solid var(--borda);cursor:pointer;transition:box-shadow .15s,transform .1s;}
+.kanban-card:hover{box-shadow:0 3px 12px rgba(31,62,60,.14);transform:translateY(-1px);}
 .kanban-card-nome{font-size:12px;font-weight:600;color:var(--texto);margin-bottom:3px;line-height:1.4;}
 .kanban-card-desc{font-size:11px;color:var(--texto2);line-height:1.4;margin-bottom:5px;}
 .kanban-card-ck{font-size:10px;color:var(--texto3);margin-bottom:6px;}
@@ -331,7 +371,7 @@ main.show{display:block;}
 <div id="screen-erro">
   <h2>Acesso não encontrado</h2>
   <p id="erro-msg">Este link não é válido ou expirou. Entre em contato com o escritório.</p>
-  <a href="https://wa.me/5571991292322" style="color:#a9cfbe;font-size:13px;">Falar com o escritório →</a>
+  <a href="https://wa.me/5571991102804" style="color:#a9cfbe;font-size:13px;">Falar com o escritório →</a>
 </div>
 
 <div id="screen-verif" style="position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;background:var(--v1);padding:20px;">
@@ -357,37 +397,37 @@ main.show{display:block;}
   <!-- LISTA / DASHBOARD -->
   <div class="view on" id="view-lista">
 
-    <!-- Saudação -->
-    <div class="sauda">
-      <div class="sauda-label">Cavalcante Pinheiro Advocacia</div>
-      <div class="sauda-h" id="sauda-h">—</div>
-      <div class="sauda-s" id="sauda-s"></div>
-      <div class="sauda-p" id="sauda-p"></div>
+    <!-- Hero -->
+    <div class="home-hero">
+      <div class="hero-label">Cavalcante Pinheiro Advocacia</div>
+      <div class="hero-nome" id="sauda-h">—</div>
+      <div class="hero-frase" id="sauda-s"></div>
+      <div class="hero-aniv" id="sauda-p"></div>
+    </div>
+    <div class="pulse-card ok" id="pulse-card" style="display:none">
+      <div class="pulse-dot"></div>
+      <div class="pulse-txt" id="pulse-txt"></div>
     </div>
 
-    <!-- O que depende de você? -->
-    <div class="pend" id="pend-box">
-      <div class="pend-hdr">
-        <div class="pend-tit">O que depende de você?</div>
-        <div class="pend-sub" id="pend-sub-txt">Itens que precisam da sua atenção agora.</div>
-      </div>
-      <div class="pend-body" id="pend-lista"></div>
-    </div>
-
-    <!-- O que temos para hoje? -->
-    <div class="hoje" id="hoje-box">
-      <div class="hoje-hdr">
-        <div class="hoje-lbl">O que temos para hoje?</div>
-        <div class="hoje-sub-hdr">Novidades e compromissos do dia.</div>
-      </div>
-      <div class="hoje-body" id="hoje-itens"></div>
-    </div>
+    <!-- Seções antigas mantidas ocultas (usadas internamente pelo JS) -->
+    <div class="pend" id="pend-box"><div class="pend-sub" id="pend-sub-txt"></div><div class="pend-body" id="pend-lista"></div></div>
+    <div class="hoje" id="hoje-box"><div class="hoje-body" id="hoje-itens"></div></div>
 
     <!-- KPIs -->
     <div class="kpis">
-      <div class="kpi"><div class="kpi-n" id="kpi-and">—</div><div class="kpi-l">Em andamento</div></div>
-      <div class="kpi"><div class="kpi-n" id="kpi-conc">—</div><div class="kpi-l">Concluídos</div></div>
-      <div class="kpi"><div class="kpi-n" id="kpi-ag">—</div><div class="kpi-l">Aguardando você</div></div>
+      <div class="kpi"><div class="kpi-n" id="kpi-and">—</div><div class="kpi-bar"><div class="kpi-fill" id="kbar-and" style="width:0%"></div></div><div class="kpi-l">Em andamento</div></div>
+      <div class="kpi"><div class="kpi-n" id="kpi-conc">—</div><div class="kpi-bar"><div class="kpi-fill kpi-fill-ok" id="kbar-conc" style="width:0%"></div></div><div class="kpi-l">Concluídos</div></div>
+      <div class="kpi"><div class="kpi-n" id="kpi-ag">—</div><div class="kpi-bar"><div class="kpi-fill kpi-fill-av" id="kbar-ag" style="width:0%"></div></div><div class="kpi-l">Aguard. você</div></div>
+    </div>
+    <div class="insight-section" id="insights-section" style="display:none">
+      <div class="insight-lbl">Em destaque agora</div>
+      <div id="insights-lista"></div>
+    </div>
+
+    <!-- Assessoria mensal -->
+    <div id="assessoria-section" style="display:none;margin-bottom:16px;">
+      <div class="insight-lbl">O que fizemos por você este mês</div>
+      <div id="assessoria-lista" style="display:flex;flex-direction:column;gap:7px;"></div>
     </div>
 
     <!-- Projetos -->
@@ -407,7 +447,7 @@ main.show{display:block;}
     <div class="footer">
       <div class="footer-txt">
         Cavalcante Pinheiro Advocacia · OAB/BA 49.675<br>
-        <a href="tel:+5571991292322" class="footer-a">(71) 99129-2322</a> ·
+        <a href="tel:+5571991102804" class="footer-a">(71) 99110-2804</a> ·
         <a href="mailto:mariana@cavalcantepinheiroadv.com.br" class="footer-a">mariana@cavalcantepinheiroadv.com.br</a>
       </div>
     </div>
@@ -459,6 +499,7 @@ main.show{display:block;}
     </div>
     <div class="aba-c" id="aba-kanban">
       <div id="kanban-lista"></div>
+      <button class="btn-sec" onclick="abrirModalEtapa()" style="margin-top:10px;">+ Nova atividade</button>
     </div>
     <div class="aba-c" id="aba-upd">
       <div id="upd-lista"></div>
@@ -585,6 +626,8 @@ main.show{display:block;}
   <div class="m-acts"><button class="btn-mc" onclick="fecharModais()">Cancelar</button><button class="btn-mok" onclick="salvarCkItem()">Adicionar</button></div>
 </div></div>
 
+<div class="modal-bg" id="modal-kdet"><div class="modal-box" id="kdet-box" style="max-width:540px;padding:20px"></div></div>
+
 <!-- ── SCRIPTS ── -->
 <script>
 const API = '/api/db';
@@ -688,6 +731,8 @@ function mostrarPortal() {
   renderPendencias();
   renderHoje();
   renderKPIs();
+  renderInsightCards();
+  renderAssessoria();
   renderProjetos();
 
   // Sempre mostra o dashboard primeiro
@@ -696,7 +741,7 @@ function mostrarPortal() {
   localStorage.setItem('cp_v_' + portalToken, Date.now().toString());
 }
 
-// ── SAUDAÇÃO ─────────────────────────────────────────────────────────
+// ── SAUDAÇÃO + PULSE ─────────────────────────────────────────────────
 function renderSaudacao() {
   const nome = (dados.cliente.nome||'').split(' ')[0];
   const h = new Date().getHours();
@@ -704,23 +749,48 @@ function renderSaudacao() {
   document.getElementById('sauda-h').textContent = sauda + ', ' + esc(nome) + '.';
 
   const ult = localStorage.getItem('cp_v_' + portalToken);
-  let sub = dados.isParceiro
-    ? 'Você está acessando como parceiro de ' + esc(dados.cliente.nome) + '. Pode comentar, adicionar documentos e acompanhar tudo.'
-    : 'Sua área exclusiva de acompanhamento. Aqui você vê tudo, colabora e interage com a equipe.';
-  if (ult && !dados.isParceiro) {
-    const novas = (dados.logs||[]).filter(l => l.criado_em && new Date(l.criado_em).getTime() > Number(ult) && l.subtipo === 'atualizacao').length;
-    const dias = Math.floor((Date.now() - Number(ult)) / 86400000);
-    if (novas > 0) {
-      sub = 'Sua equipe publicou ' + novas + ' nova' + (novas > 1 ? 's atualizações' : ' atualização') + ' desde a sua última visita.';
-    } else if (dias === 0) {
-      sub = 'Tudo em dia por aqui. Fique à vontade para explorar seus assuntos.';
-    } else if (dias === 1) {
-      sub = 'Bem-vinda de volta. Passamos ontem sem novidades — mas a equipe está trabalhando.';
-    } else {
-      sub = 'Faz ' + dias + ' dias desde sua última visita. Veja o que avançou por aqui.';
-    }
+  const solic = (dados.docs||[]).filter(d => d.status === 'solicitado');
+  const hoje = new Date().toISOString().split('T')[0];
+  const vencidos = solic.filter(d => d.prazo_entrega && d.prazo_entrega.split('T')[0] <= hoje);
+  const novas = ult ? (dados.logs||[]).filter(l => l.criado_em && new Date(l.criado_em).getTime() > Number(ult) && l.subtipo === 'atualizacao').length : 0;
+  const dias = ult ? Math.floor((Date.now() - Number(ult)) / 86400000) : -1;
+
+  let sub, pulseClass, pulseTxt;
+
+  if (dados.isParceiro) {
+    sub = 'Você está acessando como parceiro de ' + esc(dados.cliente.nome) + '. Pode comentar, adicionar documentos e acompanhar tudo.';
+    pulseClass = 'ok'; pulseTxt = 'Acesso de parceiro ativo';
+  } else if (vencidos.length) {
+    sub = 'Há um prazo que chegou. ' + (vencidos.length === 1 ? 'Um documento precisa' : vencidos.length + ' documentos precisam') + ' da sua atenção agora para o processo não parar.';
+    pulseClass = 'att'; pulseTxt = vencidos.length === 1 ? '1 prazo vencido — envio urgente' : vencidos.length + ' prazos vencidos — envio urgente';
+  } else if (solic.length) {
+    sub = 'Há ' + (solic.length === 1 ? 'algo esperando' : solic.length + ' itens esperando') + ' você. A sua participação mantém o processo em movimento.';
+    pulseClass = 'att'; pulseTxt = solic.length === 1 ? '1 documento aguarda o seu envio' : solic.length + ' documentos aguardam o seu envio';
+  } else if (novas > 0) {
+    sub = 'Sua equipe ' + (novas === 1 ? 'publicou uma novidade' : 'publicou ' + novas + ' novidades') + ' enquanto você estava fora. Vale conferir.';
+    pulseClass = 'new'; pulseTxt = novas === 1 ? '1 novidade desde a sua última visita' : novas + ' novidades desde a sua última visita';
+  } else if (dias === 0) {
+    sub = 'Tudo em ordem. Sua equipe trabalha enquanto você lê isso — nenhuma ação é necessária agora.';
+    pulseClass = 'ok'; pulseTxt = 'Processo fluindo — sem pendências';
+  } else if (dias === 1) {
+    sub = 'Bem-vinda de volta. Passamos ontem sem novidades, mas a equipe continua trabalhando nos seus processos.';
+    pulseClass = 'ok'; pulseTxt = 'Nenhuma novidade desde ontem — tudo avança';
+  } else if (dias > 1) {
+    sub = 'Faz ' + dias + ' dias desde sua última visita. Veja o que avançou — sua equipe não parou.';
+    pulseClass = 'ok'; pulseTxt = 'Processo ativo — sem pendências para você';
+  } else {
+    sub = 'Bem-vinda à sua área exclusiva. Aqui você acompanha tudo, colabora e interage com a equipe.';
+    pulseClass = 'ok'; pulseTxt = 'Portal ativo';
   }
+
   document.getElementById('sauda-s').textContent = sub;
+
+  const pc = document.getElementById('pulse-card');
+  if (pc) {
+    pc.className = 'pulse-card ' + pulseClass;
+    document.getElementById('pulse-txt').textContent = pulseTxt;
+    pc.style.display = 'flex';
+  }
 
   if (dados.cliente.criado_em) {
     const cr = new Date(dados.cliente.criado_em), ag = new Date();
@@ -731,6 +801,36 @@ function renderSaudacao() {
       el.style.display = 'block';
     }
   }
+}
+
+// ── ASSESSORIA MENSAL (visão cliente) ────────────────────────────────
+async function renderAssessoria() {
+  try {
+    const r = await fetch('/api/db', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({action:'assessoria_portal', portal_token: portalToken})
+    });
+    if (!r.ok) return;
+    const d = await r.json();
+    const sessoes = d.sessoes || [];
+    const section = document.getElementById('assessoria-section');
+    const lista = document.getElementById('assessoria-lista');
+    if (!sessoes.length || !section || !lista) { if(section) section.style.display='none'; return; }
+    section.style.display = '';
+    lista.innerHTML = sessoes.map(s => {
+      const data = new Date(s.inicio).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+      const titulo = esc(s.tipo_atividade || s.processo || 'Atividade realizada');
+      const sub = s.processo && s.tipo_atividade ? esc(s.processo) : '';
+      return `<div class="insight-card" style="cursor:default;display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--v1)">${titulo}</div>
+          ${sub ? `<div style="font-size:11px;color:var(--texto2);margin-top:2px">${sub}</div>` : ''}
+        </div>
+        <div style="font-size:10px;color:var(--texto3);white-space:nowrap;margin-left:8px">${data}</div>
+      </div>`;
+    }).join('');
+  } catch(e) {}
 }
 
 // ── PENDÊNCIAS ─────────────────────────────────────────────────────────
@@ -803,9 +903,68 @@ function renderHoje() {
 // ── KPIs ────────────────────────────────────────────────────────────
 function renderKPIs() {
   const raiz=(dados.projetos||[]).filter(p=>!p.parent_id);
-  document.getElementById('kpi-and').textContent=raiz.filter(p=>p.status!=='concluido').length;
-  document.getElementById('kpi-conc').textContent=raiz.filter(p=>p.status==='concluido').length;
-  document.getElementById('kpi-ag').textContent=(dados.docs||[]).filter(d=>d.status==='solicitado').length;
+  const total=raiz.length||1;
+  const and=raiz.filter(p=>p.status!=='concluido').length;
+  const conc=raiz.filter(p=>p.status==='concluido').length;
+  const ag=(dados.docs||[]).filter(d=>d.status==='solicitado').length;
+  document.getElementById('kpi-and').textContent=and;
+  document.getElementById('kpi-conc').textContent=conc;
+  document.getElementById('kpi-ag').textContent=ag;
+  const b1=document.getElementById('kbar-and');
+  const b2=document.getElementById('kbar-conc');
+  const b3=document.getElementById('kbar-ag');
+  if(b1)b1.style.width=Math.round((and/total)*100)+'%';
+  if(b2)b2.style.width=Math.round((conc/total)*100)+'%';
+  if(b3)b3.style.width=(ag>0?'100%':'0%');
+}
+
+// ── INSIGHT CARDS ────────────────────────────────────────────────────
+function renderInsightCards() {
+  const sec=document.getElementById('insights-section');
+  const lista=document.getElementById('insights-lista');
+  if(!sec||!lista)return;
+  const itens=[];
+  const hoje=new Date().toISOString().split('T')[0];
+  const ult=localStorage.getItem('cp_v_'+portalToken);
+  const lim=Date.now()-86400000*2;
+
+  // Docs urgentes (prazo passado primeiro, depois os demais)
+  const solic=(dados.docs||[]).filter(d=>d.status==='solicitado').sort((a,b)=>{
+    if(a.prazo_entrega&&b.prazo_entrega)return a.prazo_entrega.localeCompare(b.prazo_entrega);
+    if(a.prazo_entrega)return -1;
+    if(b.prazo_entrega)return 1;
+    return 0;
+  });
+  solic.slice(0,2).forEach(d=>{
+    const proj=(dados.projetos||[]).find(p=>p.id===d.projeto_id);
+    const vencido=d.prazo_entrega&&d.prazo_entrega.split('T')[0]<=hoje;
+    const prazoStr=d.prazo_entrega?d.prazo_entrega.split('T')[0].split('-').reverse().join('/'):'';
+    itens.push({ic:'📤',tit:d.titulo,sub:(proj?proj.nome:'')+(prazoStr?' · prazo: '+prazoStr:' · envio pendente'),urgente:vencido,pjId:proj?proj.id:null});
+  });
+
+  // Atualizações das últimas 48h
+  (dados.logs||[]).filter(l=>l.subtipo==='atualizacao'&&l.criado_em&&new Date(l.criado_em).getTime()>lim).slice(0,2).forEach(l=>{
+    const proj=(dados.projetos||[]).find(p=>p.id===l.projeto_id);
+    itens.push({ic:'🔔',tit:l.titulo||'Nova atualização da equipe',sub:proj?proj.nome:'',urgente:false,pjId:l.projeto_id});
+  });
+
+  // Etapas em andamento (preenche até 3 cards)
+  if(itens.length<3){
+    (dados.etapas||[]).filter(e=>e.status==='em_andamento').slice(0,3-itens.length).forEach(e=>{
+      const proj=(dados.projetos||[]).find(p=>p.id===e.projeto_id);
+      const ckTot=(dados.checklist||[]).filter(c=>c.etapa_id===e.id).length;
+      const ckConc=(dados.checklist||[]).filter(c=>c.etapa_id===e.id&&c.concluido).length;
+      itens.push({ic:'⚡',tit:e.titulo,sub:(proj?proj.nome:'')+(ckTot?' · '+ckConc+'/'+ckTot+' itens':''),urgente:false,pjId:e.projeto_id});
+    });
+  }
+
+  if(!itens.length){sec.style.display='none';return;}
+  lista.innerHTML=itens.map(i=>`<div class="insight-card${i.urgente?' urgente':''}" ${i.pjId?'onclick="abrirProcesso(\''+i.pjId+'\')"':''}>
+    <div class="insight-ic">${i.ic}</div>
+    <div class="insight-body"><div class="insight-tit">${esc(i.tit)}</div>${i.sub?'<div class="insight-sub">'+esc(i.sub)+'</div>':''}</div>
+    <div class="insight-arr">›</div>
+  </div>`).join('');
+  sec.style.display='block';
 }
 
 // ── PROJETOS ─────────────────────────────────────────────────────────
@@ -1031,7 +1190,7 @@ async function uploadDoc(docId,input) {
     await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'portal_upload_done',token:usandoPortalToken?undefined:portalToken,portal_token:usandoPortalToken?portalToken:undefined,doc_id:docId,path:r1.path,nome_arquivo:file.name})}).then(r=>r.json());
     const docLocal=(dados.docs||[]).find(d=>d.id===docId);
     if (docLocal){docLocal.status='recebido';docLocal.arquivo_nome=file.name;}
-    renderDocs(projetoAtual.id);renderPendencias();renderKPIs();
+    renderDocs(projetoAtual.id);renderPendencias();renderKPIs();renderInsightCards();renderSaudacao();
     toast('Arquivo enviado!','ok');
   } catch(e){lbl.textContent='📎 Enviar';toast('Erro: '+(e.message||'tente novamente'),'err');}
 }
@@ -1057,15 +1216,198 @@ function renderKanbanEtapas(pjId) {
       <div class="kanban-col-body">${cards.length?cards.map(e=>{
         const cks=ckAll.filter(c=>c.etapa_id===e.id);
         const feitos=cks.filter(c=>c.concluido).length;
-        return `<div class="kanban-card">
+        return `<div class="kanban-card" onclick="abrirDetalheKanban('${e.id}','${pjId}')">
           <div class="kanban-card-nome">${esc(e.titulo)}</div>
           ${e.descricao?`<div class="kanban-card-desc">${esc(e.descricao.slice(0,70))}${e.descricao.length>70?'…':''}</div>`:''}
           ${cks.length?`<div class="kanban-card-ck">✅ ${feitos}/${cks.length} itens</div>`:''}
-          ${col.key!=='concluido'?`<button class="kanban-adv" onclick="ciclicStatus('${e.id}','${e.status}');setTimeout(()=>renderKanbanEtapas('${pjId}'),300)">→ Avançar</button>`:''}
+          ${col.key!=='concluido'?`<button class="kanban-adv" onclick="event.stopPropagation();ciclicStatus('${e.id}','${e.status}');setTimeout(()=>renderKanbanEtapas('${pjId}'),300)">→ Avançar</button>`:''}
         </div>`;
       }).join(''):'<div class="kanban-vazio">Vazio</div>'}</div>
     </div>`;
   }).join('')}</div>`;
+}
+
+// ── KANBAN DETALHE ────────────────────────────────────────────────────
+let kdetEtapaId=null,kdetPjId=null;
+
+function abrirDetalheKanban(etapaId,pjId){
+  kdetEtapaId=etapaId;kdetPjId=pjId;
+  renderKdetBox();
+  document.getElementById('modal-kdet').classList.add('show');
+}
+
+function renderKdetBox(){
+  const etapaId=kdetEtapaId,pjId=kdetPjId;
+  const e=(dados.etapas||[]).find(x=>x.id===etapaId);
+  if(!e)return;
+  const ckAll=(dados.checklist||[]).filter(c=>c.etapa_id===etapaId);
+  const coms=(dados.logs||[]).filter(l=>l.etapa_id===etapaId&&l.subtipo==='etapa_comentario').sort((a,b)=>new Date(a.criado_em)-new Date(b.criado_em));
+  const statusLabel={pendente:'Pendente',em_andamento:'Em andamento',bloqueado:'Bloqueado',concluido:'Concluído'}[e.status]||e.status;
+  const ckHtml=ckAll.map(c=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+    <input type="checkbox" ${c.concluido?'checked':''} onchange="toggleCkKanban('${c.id}',this.checked)" style="accent-color:var(--v1);width:15px;height:15px;cursor:pointer;flex-shrink:0">
+    <span style="font-size:13px;color:var(--texto);${c.concluido?'text-decoration:line-through;color:var(--texto3)':''}">${esc(c.texto)}</span>
+  </div>`).join('');
+  const comHtml=coms.map(c=>`<div class="et-com">
+    <div class="et-com-av${c.tipo==='cliente'||c.tipo==='parceiro'?' cli':''}">${(c.autor||'?')[0].toUpperCase()}</div>
+    <div class="et-com-b"><div class="et-com-m">${esc(c.autor)} · ${formatarData(c.criado_em)}</div><div class="et-com-t">${esc(c.texto)}</div></div>
+  </div>`).join('');
+  document.getElementById('kdet-box').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+      <div class="modal-tit" style="margin:0;flex:1;padding-right:8px">${esc(e.titulo)}</div>
+      <button onclick="fecharModais()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--texto3);padding:0;line-height:1;flex-shrink:0">×</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--texto3);margin-bottom:5px">Status</div>
+        <select id="kdet-status" class="msel" style="width:100%;margin:0" onchange="salvarCampoEtapa('${e.id}','${pjId}')">
+          <option value="pendente" ${e.status==='pendente'?'selected':''}>A Fazer</option>
+          <option value="em_andamento" ${e.status==='em_andamento'?'selected':''}>Em andamento</option>
+          <option value="bloqueado" ${e.status==='bloqueado'?'selected':''}>Bloqueado</option>
+          <option value="concluido" ${e.status==='concluido'?'selected':''}>Concluído</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:flex-end;">
+        <button class="btn-mok" style="width:100%;margin:0;font-size:12px" onclick="salvarCampoEtapa('${e.id}','${pjId}')">💾 Salvar</button>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--texto3)">Descrição / Observações</div>
+        <button id="kdet-desc-edit-btn" onclick="kdetToggleDescEdit('${e.id}','${pjId}')" style="background:none;border:none;font-size:11px;color:var(--v1);cursor:pointer;padding:0;">✏️ Editar</button>
+      </div>
+      <div id="kdet-desc-view" style="font-size:13px;color:var(--texto);line-height:1.55;min-height:24px;padding:8px 10px;background:var(--card);border:1px solid var(--borda);border-radius:8px;white-space:pre-wrap;word-break:break-word;">${e.descricao?linkify(e.descricao):'<span style="color:var(--texto3);font-style:italic;font-size:12px;">Sem descrição. Clique em Editar para adicionar.</span>'}</div>
+      <div id="kdet-desc-edit-area" style="display:none;">
+        <textarea id="kdet-desc" placeholder="Descreva esta atividade, observações, links…"
+          style="width:100%;box-sizing:border-box;border:1px solid var(--borda);border-radius:8px;padding:8px 10px;font-family:'Manrope',sans-serif;font-size:12px;color:var(--texto);resize:vertical;outline:none;background:var(--bg);min-height:80px;margin-top:6px;"
+        >${esc(e.descricao||'')}</textarea>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <button class="btn-mok" style="padding:5px 14px;margin:0;font-size:12px" onclick="salvarDescEtapa('${e.id}','${pjId}')">💾 Salvar</button>
+          <button onclick="kdetToggleDescEdit()" style="background:none;border:1px solid var(--borda);border-radius:8px;padding:5px 12px;font-size:12px;cursor:pointer;color:var(--texto2);">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="et-coms-lbl" style="margin-bottom:8px">Checklist</div>
+    <div style="margin-bottom:8px">${ckAll.length?ckHtml:'<div style="font-size:12px;color:var(--texto3);margin-bottom:4px">Nenhum item ainda.</div>'}</div>
+    <div style="display:flex;gap:6px;margin-bottom:18px;">
+      <input id="kdet-ck-inp" class="mi" placeholder="Novo item de checklist" style="margin:0;flex:1;font-size:12px"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();addCkKanban('${e.id}')}">
+      <button class="btn-mok" style="padding:0 14px;margin:0;flex-shrink:0" onclick="addCkKanban('${e.id}')">+</button>
+    </div>
+
+    <div class="et-coms-lbl" style="margin-bottom:8px">Comentários</div>
+    <div style="margin-bottom:8px">${comHtml||'<div style="font-size:12px;color:var(--texto3);margin-bottom:4px">Nenhum comentário ainda.</div>'}</div>
+    <div class="et-com-input" style="margin-top:4px;flex-direction:column;gap:6px;">
+      <textarea id="kdet-com-inp" placeholder="Escreva um comentário… (Enter para enviar)"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();salvarComKanban('${e.id}','${pjId}')}"
+        style="width:100%;box-sizing:border-box;border:1px solid var(--borda);border-radius:8px;padding:7px 10px;font-family:'Manrope',sans-serif;font-size:12px;color:var(--texto);resize:none;outline:none;background:var(--bg);min-height:52px;"></textarea>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--texto2);cursor:pointer;">
+          <input type="checkbox" id="kdet-vis-cli" style="accent-color:var(--v1);width:13px;height:13px;"> Visível ao cliente
+        </label>
+        <button class="btn-mok" style="padding:5px 16px;margin:0;font-size:12px" onclick="salvarComKanban('${e.id}','${pjId}')">Comentar</button>
+      </div>
+    </div>`;
+}
+
+function linkify(txt){
+  if(!txt)return'';
+  const urlRe=/(https?:\/\/[^\s]+)/g;
+  let out='',last=0,m;
+  while((m=urlRe.exec(txt))!==null){
+    out+=esc(txt.slice(last,m.index));
+    out+=`<a href="${m[1]}" target="_blank" rel="noopener" style="color:var(--v1);word-break:break-all;">${esc(m[1])}</a>`;
+    last=m.index+m[1].length;
+  }
+  out+=esc(txt.slice(last));
+  return out.replace(/\n/g,'<br>');
+}
+
+async function avancarKanban(etapaId,statusAtual){
+  await ciclicStatus(etapaId,statusAtual);
+  renderKdetBox();
+  renderKanbanEtapas(kdetPjId);
+}
+
+function kdetToggleDescEdit(etapaId, pjId){
+  const view=document.getElementById('kdet-desc-view');
+  const area=document.getElementById('kdet-desc-edit-area');
+  const btn=document.getElementById('kdet-desc-edit-btn');
+  if(!view||!area)return;
+  const editando=area.style.display!=='none';
+  if(editando){
+    area.style.display='none';
+    view.style.display='';
+    if(btn)btn.textContent='✏️ Editar';
+  } else {
+    area.style.display='';
+    view.style.display='none';
+    if(btn)btn.textContent='✕ Fechar';
+    document.getElementById('kdet-desc')?.focus();
+  }
+}
+
+async function salvarDescEtapa(etapaId, pjId){
+  const descricao=document.getElementById('kdet-desc')?.value?.trim()??null;
+  const campos={descricao:descricao||null};
+  const r=await apiPortal({action:'portal_etapa_update',etapa_id:etapaId,campos});
+  if(r.erro){toast(r.erro,'err');return;}
+  const et=(dados.etapas||[]).find(x=>x.id===etapaId);
+  if(et)et.descricao=campos.descricao;
+  toast('Salvo!','ok');
+  renderKdetBox();
+  renderKanbanEtapas(pjId);
+}
+
+async function salvarCampoEtapa(etapaId, pjId) {
+  const status  = document.getElementById('kdet-status')?.value;
+  const campos = {};
+  if (status) campos.status = status;
+  if (!Object.keys(campos).length) return;
+  const r = await apiPortal({ action: 'portal_etapa_update', etapa_id: etapaId, campos });
+  if (r.erro) { toast(r.erro, 'err'); return; }
+  const et = (dados.etapas || []).find(x => x.id === etapaId);
+  if (et && campos.status) et.status = campos.status;
+  toast('Salvo!', 'ok');
+  renderKdetBox();
+  renderKanbanEtapas(pjId);
+}
+
+async function salvarComKanban(etapaId,pjId){
+  const inp=document.getElementById('kdet-com-inp');
+  if(!inp)return;
+  const texto=inp.value.trim();
+  if(!texto)return;
+  const visivelCliente=document.getElementById('kdet-vis-cli')?.checked ?? false;
+  const r=await apiPortal({action:'portal_etapa_comentario',etapa_id:etapaId,projeto_id:pjId,texto,visivel_cliente:visivelCliente});
+  if(r.erro){toast(r.erro,'err');return;}
+  if(!dados.logs)dados.logs=[];
+  if(r.log)dados.logs.push(r.log);
+  renderKdetBox();
+}
+
+async function addCkKanban(etapaId){
+  const inp=document.getElementById('kdet-ck-inp');
+  if(!inp)return;
+  const txt=inp.value.trim();
+  if(!txt){toast('Informe o item.','err');return;}
+  const r=await apiPortal({action:'portal_checklist_add',etapa_id:etapaId,texto:txt});
+  if(r.erro){toast(r.erro,'err');return;}
+  if(r.item){if(!dados.checklist)dados.checklist=[];dados.checklist.push(r.item);}
+  inp.value='';
+  renderKdetBox();
+  renderKanbanEtapas(kdetPjId);
+}
+
+async function toggleCkKanban(itemId,novoValor){
+  const r=await apiPortal({action:'portal_checklist_toggle',item_id:itemId,concluido:novoValor});
+  if(r.erro){toast(r.erro,'err');return;}
+  const ck=(dados.checklist||[]).find(c=>c.id===itemId);
+  if(ck)ck.concluido=novoValor;
+  renderKdetBox();
+  renderKanbanEtapas(kdetPjId);
 }
 
 async function salvarComentarioEtapa(etapaId, projetoId, inputId) {
@@ -1127,7 +1469,7 @@ async function salvarEtapa(){
   const r=await apiPortal({action:'portal_etapa_add',projeto_id:projetoAtual.id,titulo,descricao:document.getElementById('met-desc').value.trim()||null,status:document.getElementById('met-status').value});
   if (r.erro){toast(r.erro,'err');return;}
   if (r.etapa){if(!dados.etapas)dados.etapas=[];dados.etapas.push(r.etapa);}
-  fecharModais();renderEtapas(projetoAtual.id);renderTimeline(projetoAtual.id);toast('Atividade adicionada!','ok');
+  fecharModais();renderEtapas(projetoAtual.id);renderTimeline(projetoAtual.id);renderKanbanEtapas(projetoAtual.id);toast('Atividade adicionada!','ok');
 }
 
 function abrirModalTL(){document.getElementById('mtl-data').value=new Date().toISOString().split('T')[0];document.getElementById('mtl-titulo').value='';document.getElementById('mtl-txt').value='';document.getElementById('modal-tl').classList.add('show');}
@@ -1149,7 +1491,7 @@ function abrirModalSolicDoc(){document.getElementById('msd-tit').value='';docume
 async function salvarSolicDoc(){
   const tit=document.getElementById('msd-tit').value.trim();if(!tit){toast('Informe o documento.','err');return;}if(!projetoAtual){toast('Selecione um processo.','err');return;}
   const r=await apiPortal({action:'portal_solicitar_doc',projeto_id:projetoAtual.id,titulo:tit,categoria:document.getElementById('msd-cat').value,prazo_entrega:document.getElementById('msd-prazo').value||null,descricao:document.getElementById('msd-desc').value.trim()||null,enviar_email:true});
-  if (r.erro){toast(r.erro,'err');return;}if(r.doc){if(!dados.docs)dados.docs=[];dados.docs.push(r.doc);}renderDocs(projetoAtual.id);renderPendencias();renderKPIs();fecharModais();toast('Solicitado!','ok');
+  if (r.erro){toast(r.erro,'err');return;}if(r.doc){if(!dados.docs)dados.docs=[];dados.docs.push(r.doc);}renderDocs(projetoAtual.id);renderPendencias();renderKPIs();renderInsightCards();renderSaudacao();fecharModais();toast('Solicitado!','ok');
 }
 
 function abrirModalCk(etapaId){document.getElementById('mck-etapa-id').value=etapaId;document.getElementById('mck-txt').value='';document.getElementById('modal-ck').classList.add('show');}
