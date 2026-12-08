@@ -49,11 +49,12 @@
     const corte = _desde;
     _desde = new Date().toISOString();
     try {
+      const enc = encodeURIComponent(_meuNome);
       const rows = await DB.get('notificacoes',
-        `criado_em=gt.${encodeURIComponent(corte)}&order=criado_em.asc&limit=10`);
+        `criado_em=gt.${encodeURIComponent(corte)}&or=(destinatario.is.null,destinatario.eq.${enc})&order=criado_em.asc&limit=10`);
       if (!rows || !rows.length) return;
       rows.forEach(r => {
-        if (r.autor === _meuNome) return; // não mostro minhas próprias ações
+        if (r.autor === _meuNome) return;
         mostrarToast(r);
       });
     } catch (e) {}

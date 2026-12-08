@@ -98,7 +98,8 @@ const TABELAS_PERMITIDAS = new Set([
   'diligencias',
   'carteira_contatos', 'carteira_mapa', 'carteira_demandas',
   'leads_campanha', 'leads_campanha_eventos', 'leads_listas',
-  'notificacoes', 'artigos_site', 'marketing_config'
+  'notificacoes', 'artigos_site', 'marketing_config',
+  'tarefa_comentarios', 'mencoes_lidas'
 ]);
 
 // Operações permitidas
@@ -1835,6 +1836,66 @@ module.exports = async (req, res) => {
   }
 
   // ── Upsert de configurações de marketing (admin only) ────────────
+  // ── THREADS DE COMENTÁRIOS ──────────────────────────────────────
+  if (body.action === 'inserir_comentario') {
+    const { tarefa_id, texto, mencoes } = body;
+    if (!tarefa_id || !texto) return res.status(400).json({ erro: 'tarefa_id e texto obrigatórios.' });
+    const SHc = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
+    const rC = await fetch(`${SB_URL}/rest/v1/tarefa_comentarios`, {
+      method: 'POST', headers: SHc,
+      body: JSON.stringify({ tarefa_id, autor: usuarioAtual.nome, texto, mencoes: mencoes || [], criado_em: new Date().toISOString() })
+    });
+    if (!rC.ok) { const e = await rC.text().catch(()=>''); return res.status(rC.status).json({ erro: 'Erro ao inserir comentário.', detalhe: e }); }
+    const [comentario] = await rC.json();
+    if (mencoes && mencoes.length) {
+      let tituloTarefa = '';
+      try {
+        const tR = await fetch(`${SB_URL}/rest/v1/tarefas?id=eq.${tarefa_id}&select=titulo`, { headers: SHc });
+        if (tR.ok) { const [t] = await tR.json(); if (t) tituloTarefa = t.titulo; }
+      } catch(e) {}
+      const nomeAutor = usuarioAtual.nome.split(' ')[0];
+      for (const dest of mencoes) {
+        if (dest === usuarioAtual.nome) continue;
+        await fetch(`${SB_URL}/rest/v1/notificacoes`, {
+          method: 'POST', headers: { ...SHc, 'Prefer': 'return=minimal' },
+          body: JSON.stringify({ tipo: 'comentou', mensagem: `${nomeAutor} mencionou você em "${tituloTarefa || 'uma tarefa'}"`, autor: usuarioAtual.nome, destinatario: dest, criado_em: new Date().toISOString() })
+        });
+      }
+    }
+    return res.status(200).json(comentario || { ok: true });
+  }
+
+  if (body.action === 'marcar_mencoes_lidas') {
+    const { tarefa_id } = body;
+    if (!tarefa_id) return res.status(400).json({ erro: 'tarefa_id obrigatório.' });
+    const SHm = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal,resolution=merge-duplicates' };
+    const rM = await fetch(`${SB_URL}/rest/v1/mencoes_lidas`, {
+      method: 'POST', headers: SHm,
+      body: JSON.stringify({ tarefa_id, usuario: usuarioAtual.nome, visto_em: new Date().toISOString() })
+    });
+    if (!rM.ok) return res.status(rM.status).json({ erro: 'Erro ao marcar como lida.' });
+    return res.status(200).json({ ok: true });
+  }
+
+  if (body.action === 'mencoes_pendentes') {
+    const nome = usuarioAtual.nome;
+    const SHp = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json' };
+    const encNome = encodeURIComponent(nome);
+    const rComm = await fetch(`${SB_URL}/rest/v1/tarefa_comentarios?mencoes=cs.{"${nome}"}&select=id,tarefa_id,criado_em`, { headers: SHp });
+    if (!rComm.ok) return res.status(200).json({});
+    const comentarios = await rComm.json();
+    if (!comentarios.length) return res.status(200).json({});
+    const rLidas = await fetch(`${SB_URL}/rest/v1/mencoes_lidas?usuario=eq.${encNome}&select=tarefa_id,visto_em`, { headers: SHp });
+    const lidasData = rLidas.ok ? await rLidas.json() : [];
+    const lidaMap = Object.fromEntries(lidasData.map(l => [l.tarefa_id, l.visto_em]));
+    const pendentes = {};
+    for (const c of comentarios) {
+      const visto = lidaMap[c.tarefa_id];
+      if (!visto || c.criado_em > visto) pendentes[c.tarefa_id] = (pendentes[c.tarefa_id] || 0) + 1;
+    }
+    return res.status(200).json(pendentes);
+  }
+
   if (body.action === 'upsert_config') {
     if (!usuarioAtual.is_admin) return res.status(403).json({ erro: 'Acesso negado.' });
     const { chave, valor } = body;

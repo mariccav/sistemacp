@@ -123,6 +123,27 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
 .btn-play.play:hover{background:#c8e6c9;}
 .btn-play.stop{background:#ffebee;color:#c62828;}
 .btn-play.stop:hover{background:#ffcdd2;}
+/* COMMENT THREADS */
+.cmt-sec{border-top:1px solid #e0ebe0;margin-top:20px;padding-top:16px;}
+.cmt-sec-titulo{font-size:11px;font-weight:700;color:var(--v2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;}
+.cmt-lista{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+.cmt-item{background:#f5f9f5;border-radius:8px;padding:9px 12px;}
+.cmt-meta{display:flex;align-items:center;gap:6px;margin-bottom:4px;}
+.cmt-av{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:9px;font-weight:700;flex-shrink:0;}
+.cmt-autor{font-size:11px;font-weight:700;color:var(--v1);}
+.cmt-hora{font-size:10px;color:#aaa;margin-left:4px;}
+.cmt-texto{font-size:12px;color:#333;line-height:1.5;white-space:pre-wrap;}
+.cmt-menc{color:var(--v1);font-weight:700;}
+.cmt-input-wrap{position:relative;}
+.cmt-input{width:100%;box-sizing:border-box;border:1px solid #d0ddd0;border-radius:8px;padding:9px 12px;font-size:12px;font-family:'Nunito',sans-serif;resize:none;outline:none;min-height:56px;transition:border-color .2s;}
+.cmt-input:focus{border-color:var(--v1);}
+.cmt-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+.menc-dd{position:absolute;bottom:calc(100% + 4px);left:0;background:#fff;border:1px solid #d0ddd0;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.14);z-index:1000;min-width:200px;overflow:hidden;display:none;}
+.menc-item{padding:8px 14px;font-size:12px;cursor:pointer;font-family:'Nunito',sans-serif;}
+.menc-item:hover{background:#f0f5f0;}
+.menc-item strong{color:var(--v1);}
+.menc-badge{display:inline-flex;align-items:center;justify-content:center;background:#dc2626;color:#fff;font-size:9px;font-weight:700;border-radius:10px;padding:1px 5px;margin-left:5px;line-height:1;}
+.modal{max-width:600px;}
 </style>
 </head>
 <body>
@@ -169,6 +190,7 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
     <button class="tv-btn" id="btn-lista" onclick="setView('lista')">☰ Lista</button>
     <button class="tv-btn" id="btn-cal" onclick="setView('calendario')">📅 Calendário</button>
     <button class="tv-btn" id="btn-dil" onclick="setView('diligencias')">🏛️ Diligências</button>
+    <button class="tv-btn" id="btn-menc" onclick="setView('mencoes')" style="display:none">🔔 Menções</button>
   </div>
   <button class="btn-novo" id="btn-nova-acao" onclick="acaoNova()">+ Nova Tarefa</button>
 </div>
@@ -199,6 +221,11 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
 </div>
 
 <!-- DILIGÊNCIAS -->
+<div id="view-mencoes" style="display:none;padding:16px 20px;max-width:760px;margin:0 auto;">
+  <h3 style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--v1);margin-bottom:16px">🔔 Suas Menções</h3>
+  <div id="menc-lista-view" style="display:flex;flex-direction:column;gap:10px;"></div>
+</div>
+
 <div id="view-diligencias" style="display:none;padding:16px 20px;height:calc(100vh - 120px);overflow-y:auto;">
   <!-- Filtros diligências -->
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
@@ -360,6 +387,20 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
       </div>
       <button class="btn-save" onclick="salvarTarefa()">Salvar</button>
     </div>
+
+    <!-- Seção de comentários (visível só ao editar) -->
+    <div id="cmt-sec" class="cmt-sec" style="display:none">
+      <div class="cmt-sec-titulo">💬 Comentários e Discussão</div>
+      <div class="cmt-lista" id="cmt-lista"></div>
+      <div class="cmt-input-wrap">
+        <textarea class="cmt-input" id="cmt-input" placeholder="Comente ou mencione com @Diana, @Jade, @Mariana, @Barboza, @Laila..." rows="2"></textarea>
+        <div class="menc-dd" id="menc-dd"></div>
+      </div>
+      <div class="cmt-row">
+        <span style="font-size:10px;color:#aaa">Enter para nova linha · Ctrl+Enter para enviar</span>
+        <button class="btn-save" style="font-size:12px;padding:6px 16px" onclick="enviarComentario()">Enviar</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -375,12 +416,13 @@ const COLS_DEF = [
 ];
 
 const EQUIPE = {
-  'Mariana Pinheiro': { ini:'MP', cor:'#214949', email:'mariana@cavalcantepinheiroadv.com.br' },
-  'Diana':            { ini:'DC', cor:'#1f3e3c', email:'diana@cavalcantepinheiroadv.com.br' },
-  'Jade':             { ini:'JL', cor:'#2b6052', email:'juridico@cavalcantepinheiroadv.com.br' },
-  'Mariana Barboza':  { ini:'MB', cor:'#4a7a70', email:'comercial@cavalcantepinheiroadv.com.br' },
-  'Laila Costa':      { ini:'LC', cor:'#8a9a8a', email:'lailabomfim01@gmail.com' }
+  'Mariana Pinheiro': { ini:'MP', cor:'#214949', email:'mariana@cavalcantepinheiroadv.com.br',  alias:'Mariana' },
+  'Diana':            { ini:'DC', cor:'#1f3e3c', email:'diana@cavalcantepinheiroadv.com.br',    alias:'Diana' },
+  'Jade':             { ini:'JL', cor:'#2b6052', email:'juridico@cavalcantepinheiroadv.com.br', alias:'Jade' },
+  'Mariana Barboza':  { ini:'MB', cor:'#4a7a70', email:'comercial@cavalcantepinheiroadv.com.br',alias:'Barboza' },
+  'Laila Costa':      { ini:'LC', cor:'#8a9a8a', email:'lailabomfim01@gmail.com',              alias:'Laila' }
 };
+const ALIAS_NOME = Object.fromEntries(Object.entries(EQUIPE).map(([n,e])=>[e.alias.toLowerCase(),n]));
 
 const hoje = () => new Date().toISOString().split('T')[0];
 const daqui7 = () => { const d=new Date(); d.setDate(d.getDate()+7); return d.toISOString().split('T')[0]; };
@@ -388,6 +430,7 @@ const fmtData = iso => iso ? new Date(iso+'T12:00:00').toLocaleDateString('pt-BR
 
 // ── ESTADO ─────────────────────────────────────────────────────────
 let todas = [], filtradas = [], viewAtual = 'kanban', editando = null;
+let mencoesPendentes = {};
 let dragId = null;
 
 // ── SESSÃO / TEMPORIZADOR ─────────────────────────────────────────
@@ -405,6 +448,7 @@ async function sbDelete(t,id) { await DB.delete(t,`id=eq.${id}`); }
 async function carregar() {
   await carregarSessaoAtiva();
   todas = await sbGet('tarefas_astrea?order=prazo_fatal.asc.nullslast,prazo.asc.nullslast,criado_em.desc&limit=500');
+  await carregarMencoesPendentes();
   filtrar();
   renderView();
   renderKPIs();
@@ -580,7 +624,7 @@ function renderCard(t) {
          ondragstart="dragStart(event,'${t.id}')" ondragend="dragEnd(event)"
          onclick="abrirDetalhe('${t.id}')">
       ${t.origem==='astrea'?'<div class="astrea-badge" title="Via Astrea">A</div>':''}
-      <div class="tcard-titulo">${t.titulo}</div>
+      <div class="tcard-titulo">${t.titulo}${mencoesPendentes[t.id]?`<span class="menc-badge">💬 ${mencoesPendentes[t.id]}</span>`:''}</div>
       ${t.cliente?`<div class="tcard-cli">👤 ${t.cliente}</div>`:''}
       <div class="tcard-tags">
         <span class="tag tag-resp" style="background:${eq.cor}">${eq.ini} ${t.responsavel?.split(' ')[0]||'—'}</span>
@@ -734,11 +778,14 @@ function setView(v) {
   document.getElementById('view-lista').style.display       = v==='lista'       ? 'flex'  : 'none';
   document.getElementById('view-calendario').style.display  = v==='calendario'  ? 'block' : 'none';
   document.getElementById('view-diligencias').style.display = v==='diligencias' ? 'block' : 'none';
+  document.getElementById('view-mencoes').style.display     = v==='mencoes'     ? 'block' : 'none';
   document.getElementById('btn-kanban').classList.toggle('active', v==='kanban');
   document.getElementById('btn-lista').classList.toggle('active',  v==='lista');
   document.getElementById('btn-cal').classList.toggle('active',    v==='calendario');
   document.getElementById('btn-dil').classList.toggle('active',    v==='diligencias');
+  document.getElementById('btn-menc').classList.toggle('active',   v==='mencoes');
   const btnAcao = document.getElementById('btn-nova-acao');
+  btnAcao.style.display = v==='mencoes' ? 'none' : '';
   if (v==='diligencias') {
     btnAcao.textContent = '+ Nova Diligência';
   } else {
@@ -746,6 +793,7 @@ function setView(v) {
   }
   if (v==='calendario') renderCalendario();
   else if (v==='diligencias') carregarDiligencias();
+  else if (v==='mencoes') carregarViewMencoes();
   else renderView();
 }
 
@@ -793,9 +841,16 @@ async function abrirDetalhe(id) {
   document.getElementById('m-status').value = t.status||'a_fazer';
   document.getElementById('btn-del').style.display = 'inline-block';
   document.getElementById('modal').classList.add('show');
+  await loadComentarios(t.id);
 }
 
-function fecharModal() { document.getElementById('modal').classList.remove('show'); editando=null; }
+function fecharModal() {
+  document.getElementById('modal').classList.remove('show');
+  document.getElementById('cmt-sec').style.display = 'none';
+  document.getElementById('cmt-lista').innerHTML = '';
+  document.getElementById('cmt-input').value = '';
+  editando = null;
+}
 
 async function salvarTarefa() {
   const titulo = document.getElementById('m-titulo').value.trim();
@@ -1021,6 +1076,176 @@ async function excluirDiligencia() {
   document.getElementById('modal-dil').classList.remove('show');
   editandoDilId = null;
   renderDiligencias();
+}
+
+// ── COMENTÁRIOS / THREADS ─────────────────────────────────────────
+
+function parseMencoes(texto) {
+  const matches = texto.match(/@(\w+)/g) || [];
+  const nomes = new Set();
+  for (const m of matches) {
+    const alias = m.slice(1).toLowerCase();
+    if (ALIAS_NOME[alias]) nomes.add(ALIAS_NOME[alias]);
+  }
+  return [...nomes];
+}
+
+async function carregarMencoesPendentes() {
+  try { mencoesPendentes = await DB.action('mencoes_pendentes', {}); } catch(e) { mencoesPendentes = {}; }
+  // Mostrar botão Menções se houver pendências ou o usuário já usou antes
+  const btnMenc = document.getElementById('btn-menc');
+  if (btnMenc) {
+    btnMenc.style.display = '';
+    const count = Object.values(mencoesPendentes).reduce((a,b)=>a+b,0);
+    btnMenc.textContent = count > 0 ? `🔔 Menções (${count})` : '🔔 Menções';
+  }
+}
+
+async function carregarViewMencoes() {
+  const el = document.getElementById('menc-lista-view');
+  el.innerHTML = '<div style="color:#aaa;font-size:12px;text-align:center;padding:20px">Carregando…</div>';
+  const meuNome = window.CP_USER?.nome;
+  if (!meuNome) return;
+  try {
+    const enc = encodeURIComponent(meuNome);
+    const rows = await DB.get('tarefa_comentarios',
+      `mencoes=cs.{"${meuNome}"}&order=criado_em.desc&limit=50`);
+    if (!rows || !rows.length) {
+      el.innerHTML = '<div style="color:#aaa;font-size:12px;text-align:center;padding:20px">Nenhuma menção encontrada.</div>';
+      return;
+    }
+    // Buscar títulos das tarefas
+    const ids = [...new Set(rows.map(r=>r.tarefa_id))];
+    const tarefasMap = {};
+    for (const t of todas) tarefasMap[t.id] = t;
+
+    el.innerHTML = rows.map(r => {
+      const tarefa = tarefasMap[r.tarefa_id];
+      const titulo = tarefa?.titulo || 'Tarefa';
+      const eq  = EQUIPE[r.autor] || { ini: (r.autor||'?')[0].toUpperCase(), cor:'#999' };
+      const hora = new Date(r.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+      const textoHtml = escHtml(r.texto).replace(/@(\w+)/g, (_, al) =>
+        ALIAS_NOME[al.toLowerCase()] ? `<span class="cmt-menc">@${al}</span>` : `@${al}`
+      );
+      const naoLida = mencoesPendentes[r.tarefa_id] > 0;
+      return `<div class="cmt-item" style="cursor:pointer;border-left:3px solid ${naoLida?'#dc2626':'#e0ebe0'}" onclick="setView('kanban');abrirDetalhe('${r.tarefa_id}')">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:11px;font-weight:700;color:var(--v1)">📋 ${escHtml(titulo)}</span>
+          <span style="font-size:10px;color:#aaa">${hora}</span>
+        </div>
+        <div class="cmt-meta">
+          <span class="cmt-av" style="background:${eq.cor}">${eq.ini}</span>
+          <span class="cmt-autor">${escHtml(r.autor)}</span>
+          ${naoLida?'<span class="menc-badge" style="margin-left:auto">Novo</span>':''}
+        </div>
+        <div class="cmt-texto" style="margin-top:6px">${textoHtml}</div>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    el.innerHTML = '<div style="color:#aaa;font-size:12px;text-align:center;padding:20px">Erro ao carregar menções.</div>';
+  }
+}
+
+async function loadComentarios(tarefaId) {
+  const sec = document.getElementById('cmt-sec');
+  const lista = document.getElementById('cmt-lista');
+  sec.style.display = '';
+  lista.innerHTML = '<div style="color:#aaa;font-size:11px;text-align:center;padding:8px">Carregando…</div>';
+  initCmtInput();
+  try {
+    const rows = await DB.get('tarefa_comentarios', `tarefa_id=eq.${tarefaId}&order=criado_em.asc`);
+    renderComentarios(rows || []);
+    const meuNome = window.CP_USER?.nome;
+    if (meuNome && (rows || []).some(r => (r.mencoes || []).includes(meuNome))) {
+      DB.action('marcar_mencoes_lidas', { tarefa_id: tarefaId }).catch(()=>{});
+      delete mencoesPendentes[tarefaId];
+      const badge = document.querySelector(`#tc-${tarefaId} .menc-badge`);
+      if (badge) badge.remove();
+    }
+  } catch(e) {
+    lista.innerHTML = '<div style="color:#aaa;font-size:11px;text-align:center;padding:8px">Não foi possível carregar comentários.</div>';
+  }
+}
+
+function renderComentarios(rows) {
+  const el = document.getElementById('cmt-lista');
+  if (!rows.length) {
+    el.innerHTML = '<div style="color:#aaa;font-size:11px;text-align:center;padding:8px">Nenhum comentário ainda. Seja o primeiro!</div>';
+    return;
+  }
+  el.innerHTML = rows.map(r => {
+    const eq  = EQUIPE[r.autor] || { ini: (r.autor||'?')[0].toUpperCase(), cor:'#999' };
+    const hora = new Date(r.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    const textoHtml = escHtml(r.texto).replace(/@(\w+)/g, (_, al) => {
+      return ALIAS_NOME[al.toLowerCase()] ? `<span class="cmt-menc">@${al}</span>` : `@${al}`;
+    });
+    return `<div class="cmt-item">
+      <div class="cmt-meta">
+        <span class="cmt-av" style="background:${eq.cor}">${eq.ini}</span>
+        <span class="cmt-autor">${escHtml(r.autor)}</span>
+        <span class="cmt-hora">${hora}</span>
+      </div>
+      <div class="cmt-texto">${textoHtml}</div>
+    </div>`;
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+function initCmtInput() {
+  const inp = document.getElementById('cmt-input');
+  const dd  = document.getElementById('menc-dd');
+  inp.value = '';
+  dd.style.display = 'none';
+
+  inp.oninput = () => {
+    const val = inp.value;
+    const pos = inp.selectionStart;
+    const before = val.slice(0, pos);
+    const m = before.match(/@(\w*)$/);
+    if (!m) { dd.style.display = 'none'; return; }
+    const q = m[1].toLowerCase();
+    const matches = Object.entries(EQUIPE).filter(([,e]) => e.alias.toLowerCase().startsWith(q));
+    if (!matches.length) { dd.style.display = 'none'; return; }
+    dd.innerHTML = matches.map(([nome, e]) =>
+      `<div class="menc-item" data-alias="${e.alias}"><strong>@${e.alias}</strong> — ${nome}</div>`
+    ).join('');
+    dd.style.display = 'block';
+    dd.querySelectorAll('.menc-item').forEach(item => {
+      item.addEventListener('mousedown', ev => {
+        ev.preventDefault();
+        const alias = item.dataset.alias;
+        const v = inp.value, p = inp.selectionStart;
+        const nb = v.slice(0,p).replace(/@\w*$/, '@' + alias + ' ');
+        inp.value = nb + v.slice(p);
+        inp.setSelectionRange(nb.length, nb.length);
+        dd.style.display = 'none';
+        inp.focus();
+      });
+    });
+  };
+
+  inp.onblur = () => setTimeout(() => { dd.style.display = 'none'; }, 150);
+
+  inp.onkeydown = e => {
+    if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); enviarComentario(); }
+  };
+}
+
+async function enviarComentario() {
+  const input = document.getElementById('cmt-input');
+  const texto = input.value.trim();
+  if (!texto) return;
+  const tarefaId = document.getElementById('m-id').value;
+  if (!tarefaId) return;
+  const mencoes = parseMencoes(texto);
+  const btn = document.querySelector('.cmt-row .btn-save');
+  btn.disabled = true;
+  try {
+    await DB.action('inserir_comentario', { tarefa_id: tarefaId, texto, mencoes });
+    input.value = '';
+    await loadComentarios(tarefaId);
+  } catch(e) { alert('Erro ao enviar comentário. Tente novamente.'); }
+  finally { btn.disabled = false; }
 }
 
 // ── INIT ───────────────────────────────────────────────────────────
