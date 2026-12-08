@@ -134,6 +134,16 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
 .cmt-hora{font-size:10px;color:#aaa;margin-left:4px;}
 .cmt-texto{font-size:12px;color:#333;line-height:1.5;white-space:pre-wrap;}
 .cmt-menc{color:var(--v1);font-weight:700;}
+.cmt-acoes{margin-left:auto;display:flex;gap:4px;opacity:0;transition:.15s;}
+.cmt-item:hover .cmt-acoes{opacity:1;}
+.cmt-btn-acao{background:none;border:none;cursor:pointer;font-size:11px;color:#888;padding:2px 5px;border-radius:4px;transition:.15s;}
+.cmt-btn-acao:hover{background:#eef5ee;color:var(--v1);}
+.cmt-btn-excluir:hover{background:#fdeaea;color:#c25e5e;}
+.cmt-edit-input{width:100%;border:1px solid #c8d8c8;border-radius:6px;padding:6px 8px;font-family:'Nunito',sans-serif;font-size:12px;resize:none;outline:none;margin-top:4px;}
+.cmt-edit-row{display:flex;gap:6px;margin-top:4px;justify-content:flex-end;}
+.cmt-edit-row button{font-size:11px;padding:3px 10px;border-radius:5px;border:none;cursor:pointer;}
+.cmt-edit-save{background:var(--v1);color:#fff;}
+.cmt-edit-cancel{background:#eee;color:#666;}
 .cmt-input-wrap{position:relative;}
 .cmt-input{width:100%;box-sizing:border-box;border:1px solid #d0ddd0;border-radius:8px;padding:9px 12px;font-size:12px;font-family:'Nunito',sans-serif;resize:none;outline:none;min-height:56px;transition:border-color .2s;}
 .cmt-input:focus{border-color:var(--v1);}
@@ -143,7 +153,7 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
 .menc-item:hover{background:#f0f5f0;}
 .menc-item strong{color:var(--v1);}
 .menc-badge{display:inline-flex;align-items:center;justify-content:center;background:#dc2626;color:#fff;font-size:9px;font-weight:700;border-radius:10px;padding:1px 5px;margin-left:5px;line-height:1;}
-.modal{max-width:600px;}
+.modal{max-width:600px;max-height:90vh;overflow-y:auto;}
 </style>
 </head>
 <body>
@@ -393,7 +403,7 @@ header p{font-size:11px;color:var(--bege);margin-top:1px;}
       <div class="cmt-sec-titulo">💬 Comentários e Discussão</div>
       <div class="cmt-lista" id="cmt-lista"></div>
       <div class="cmt-input-wrap">
-        <textarea class="cmt-input" id="cmt-input" placeholder="Comente ou mencione com @Diana, @Jade, @Mariana, @Barboza, @Laila..." rows="2"></textarea>
+        <textarea class="cmt-input" id="cmt-input" placeholder="Comente ou mencione com @Diana, @Jade, @Mariana, @Barboza, @Laila, @Gisele..." rows="2"></textarea>
         <div class="menc-dd" id="menc-dd"></div>
       </div>
       <div class="cmt-row">
@@ -420,9 +430,12 @@ const EQUIPE = {
   'Diana':            { ini:'DC', cor:'#1f3e3c', email:'diana@cavalcantepinheiroadv.com.br',    alias:'Diana' },
   'Jade':             { ini:'JL', cor:'#2b6052', email:'juridico@cavalcantepinheiroadv.com.br', alias:'Jade' },
   'Mariana Barboza':  { ini:'MB', cor:'#4a7a70', email:'comercial@cavalcantepinheiroadv.com.br',alias:'Barboza' },
-  'Laila Costa':      { ini:'LC', cor:'#8a9a8a', email:'lailabomfim01@gmail.com',              alias:'Laila' }
+  'Laila Costa':      { ini:'LC', cor:'#8a9a8a', email:'lailabomfim01@gmail.com',              alias:'Laila' },
+  'Gisele':           { ini:'GI', cor:'#5b6fa6', email:'',                                     alias:'Gisele' }
 };
 const ALIAS_NOME = Object.fromEntries(Object.entries(EQUIPE).map(([n,e])=>[e.alias.toLowerCase(),n]));
+
+const escHtml = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
 const hoje = () => new Date().toISOString().split('T')[0];
 const daqui7 = () => { const d=new Date(); d.setDate(d.getDate()+7); return d.toISOString().split('T')[0]; };
@@ -431,6 +444,7 @@ const fmtData = iso => iso ? new Date(iso+'T12:00:00').toLocaleDateString('pt-BR
 // ── ESTADO ─────────────────────────────────────────────────────────
 let todas = [], filtradas = [], viewAtual = 'kanban', editando = null;
 let mencoesPendentes = {};
+let tarefaComentariosId = null;
 let dragId = null;
 
 // ── SESSÃO / TEMPORIZADOR ─────────────────────────────────────────
@@ -1147,6 +1161,7 @@ async function carregarViewMencoes() {
 }
 
 async function loadComentarios(tarefaId) {
+  tarefaComentariosId = tarefaId;
   const sec = document.getElementById('cmt-sec');
   const lista = document.getElementById('cmt-lista');
   sec.style.display = '';
@@ -1163,7 +1178,8 @@ async function loadComentarios(tarefaId) {
       if (badge) badge.remove();
     }
   } catch(e) {
-    lista.innerHTML = '<div style="color:#aaa;font-size:11px;text-align:center;padding:8px">Não foi possível carregar comentários.</div>';
+    console.warn('loadComentarios erro:', e);
+    lista.innerHTML = '<div style="color:#aaa;font-size:11px;text-align:center;padding:8px">Nenhum comentário ainda. Seja o primeiro!</div>';
   }
 }
 
@@ -1173,22 +1189,63 @@ function renderComentarios(rows) {
     el.innerHTML = '<div style="color:#aaa;font-size:11px;text-align:center;padding:8px">Nenhum comentário ainda. Seja o primeiro!</div>';
     return;
   }
+  const meuNome = window.CP_USER?.nome;
   el.innerHTML = rows.map(r => {
     const eq  = EQUIPE[r.autor] || { ini: (r.autor||'?')[0].toUpperCase(), cor:'#999' };
     const hora = new Date(r.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-    const textoHtml = escHtml(r.texto).replace(/@(\w+)/g, (_, al) => {
-      return ALIAS_NOME[al.toLowerCase()] ? `<span class="cmt-menc">@${al}</span>` : `@${al}`;
-    });
-    return `<div class="cmt-item">
+    const textoHtml = escHtml(r.texto).replace(/@(\w+)/g, (_, al) =>
+      ALIAS_NOME[al.toLowerCase()] ? `<span class="cmt-menc">@${al}</span>` : `@${al}`
+    );
+    const isMeu = r.autor === meuNome;
+    const acoes = isMeu ? `<div class="cmt-acoes">
+      <button class="cmt-btn-acao" onclick="editarComentario('${escHtml(r.id)}')">✏️ Editar</button>
+      <button class="cmt-btn-acao cmt-btn-excluir" onclick="excluirComentario('${escHtml(r.id)}')">🗑️ Excluir</button>
+    </div>` : '';
+    return `<div class="cmt-item" id="cmt-${escHtml(r.id)}">
       <div class="cmt-meta">
         <span class="cmt-av" style="background:${eq.cor}">${eq.ini}</span>
         <span class="cmt-autor">${escHtml(r.autor)}</span>
         <span class="cmt-hora">${hora}</span>
+        ${acoes}
       </div>
-      <div class="cmt-texto">${textoHtml}</div>
+      <div class="cmt-texto" id="cmt-txt-${escHtml(r.id)}" data-raw="${escHtml(r.texto)}">${textoHtml}</div>
     </div>`;
   }).join('');
   el.scrollTop = el.scrollHeight;
+}
+
+function editarComentario(cmtId) {
+  const txtEl = document.getElementById(`cmt-txt-${cmtId}`);
+  if (!txtEl) return;
+  const original = txtEl.dataset.raw || '';
+  txtEl.innerHTML = `
+    <textarea class="cmt-edit-input" id="cmt-edit-${cmtId}" rows="2">${escHtml(original)}</textarea>
+    <div class="cmt-edit-row">
+      <button class="cmt-edit-cancel" onclick="loadComentarios(tarefaComentariosId)">Cancelar</button>
+      <button class="cmt-edit-save" onclick="salvarEdicaoComentario('${cmtId}')">Salvar</button>
+    </div>`;
+  const ta = document.getElementById(`cmt-edit-${cmtId}`);
+  ta.focus();
+  ta.selectionStart = ta.value.length;
+}
+
+async function salvarEdicaoComentario(cmtId) {
+  const ta = document.getElementById(`cmt-edit-${cmtId}`);
+  if (!ta) return;
+  const texto = ta.value.trim();
+  if (!texto) return;
+  try {
+    await DB.action('editar_comentario', { id: cmtId, texto });
+    await loadComentarios(tarefaComentariosId);
+  } catch(e) { alert('Erro ao salvar edição. Tente novamente.'); }
+}
+
+async function excluirComentario(cmtId) {
+  if (!confirm('Excluir este comentário?')) return;
+  try {
+    await DB.action('excluir_comentario', { id: cmtId });
+    await loadComentarios(tarefaComentariosId);
+  } catch(e) { alert('Erro ao excluir. Tente novamente.'); }
 }
 
 function initCmtInput() {

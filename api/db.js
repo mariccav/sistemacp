@@ -1896,6 +1896,39 @@ module.exports = async (req, res) => {
     return res.status(200).json(pendentes);
   }
 
+  if (body.action === 'editar_comentario') {
+    const { id, texto } = body;
+    if (!id || !texto) return res.status(400).json({ erro: 'id e texto obrigatórios.' });
+    const SHe = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
+    const rGet = await fetch(`${SB_URL}/rest/v1/tarefa_comentarios?id=eq.${encodeURIComponent(id)}&select=autor`, { headers: SHe });
+    if (!rGet.ok) return res.status(400).json({ erro: 'Comentário não encontrado.' });
+    const [cmt] = await rGet.json();
+    if (!cmt) return res.status(404).json({ erro: 'Comentário não encontrado.' });
+    if (cmt.autor !== usuarioAtual.nome) return res.status(403).json({ erro: 'Sem permissão.' });
+    const rUpd = await fetch(`${SB_URL}/rest/v1/tarefa_comentarios?id=eq.${encodeURIComponent(id)}`, {
+      method: 'PATCH', headers: SHe,
+      body: JSON.stringify({ texto })
+    });
+    if (!rUpd.ok) return res.status(rUpd.status).json({ erro: 'Erro ao editar.' });
+    return res.status(200).json({ ok: true });
+  }
+
+  if (body.action === 'excluir_comentario') {
+    const { id } = body;
+    if (!id) return res.status(400).json({ erro: 'id obrigatório.' });
+    const SHd = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json' };
+    const rGet = await fetch(`${SB_URL}/rest/v1/tarefa_comentarios?id=eq.${encodeURIComponent(id)}&select=autor`, { headers: SHd });
+    if (!rGet.ok) return res.status(400).json({ erro: 'Comentário não encontrado.' });
+    const [cmt] = await rGet.json();
+    if (!cmt) return res.status(404).json({ erro: 'Comentário não encontrado.' });
+    if (cmt.autor !== usuarioAtual.nome) return res.status(403).json({ erro: 'Sem permissão.' });
+    const rDel = await fetch(`${SB_URL}/rest/v1/tarefa_comentarios?id=eq.${encodeURIComponent(id)}`, {
+      method: 'DELETE', headers: { ...SHd, 'Prefer': 'return=minimal' }
+    });
+    if (!rDel.ok) return res.status(rDel.status).json({ erro: 'Erro ao excluir.' });
+    return res.status(200).json({ ok: true });
+  }
+
   if (body.action === 'upsert_config') {
     if (!usuarioAtual.is_admin) return res.status(403).json({ erro: 'Acesso negado.' });
     const { chave, valor } = body;
